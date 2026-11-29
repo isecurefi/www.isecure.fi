@@ -170,6 +170,28 @@ striking-distance queries, legacy results, GA4 sessions/page views, product or r
 selections, successful contacts, and session-to-contact conversion. Missing GA4 access is reported
 as unavailable, never as zero.
 
+Search reporting separates **marketing** (`www.isecure.fi`, excluding the Sympatia path) from
+**Sympatia** (`/registers/sympatia` and its descendants on the apex or `www` hostname).
+Both comparison windows and the marketing keyword opportunities use the same API page filters.
+Sympatia results do not trigger legacy redirect/removal recommendations. The separate legacy
+review still examines domain-wide query/page rows for other legacy URLs and protected paths.
+Whole-domain totals remain context only: page-filtered metrics and property totals are not
+additive, and other apex paths/subdomains are not included in either named segment. GA4 remains
+restricted to `www.isecure.fi`. The JSON report uses schema version 2 with
+`search.marketing`, `search.sympatia`, and `search.domain`, each containing `current` and `prior`
+metrics and Google's returned aggregation type. Compare like segments within the new report;
+older reports' `search.current` and `search.prior` were whole-domain totals. `yarn gsc` remains a
+raw domain-wide diagnostic pull.
+
+For marketing reviews in Google's consoles, use the existing
+[www Search Console property](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.isecure.fi%2F).
+The domain property remains the sitemap-submission and operational-monitoring property.
+The saved GA4 [Pages and screens](https://analytics.google.com/analytics/web/#/a18425424p282066512/reports/explorer?r=16288957019)
+and [Traffic acquisition](https://analytics.google.com/analytics/web/#/a18425424p282066512/reports/explorer?r=16288947937)
+reports were verified on 6 November 2026 with `Hostname exactly matches www.isecure.fi`.
+These report filters exclude apex-hosted Sympatia traffic without deleting historical data or
+changing collection. They are report-specific, not a property-wide exclusion for every GA4 view.
+
 GA collection changed to explicit consent on 21 August 2026 and back to automatic collection on
 28 August 2026. These dates describe the intended collection policy. An audit on 5 September 2026
 found that the shared tag wrapper queued arrays instead of Google's required `arguments` objects:
@@ -191,6 +213,41 @@ link URLs or search/form parameters. Append `--apply` to apply the plan with an 
 service account. Existing settings are saved to `.growth-data/analytics-settings-plan.json` first.
 The account's user-provided-data switch is read-only in the Admin API and must be disabled in
 Google tag settings; the website's detection policy also enforces this boundary locally.
+
+On 6 November 2026, `generate_lead` was marked as a GA4 key event with once-per-event
+counting. It represents a contact request accepted by the delivery service, not a qualified
+sales prospect. Historical submissions remain event counts; key-event reporting is not backfilled.
+The event-scoped dimensions `source_surface` (Website link location), `form_name` (Website form),
+and `lead_type` (Website lead type) were registered. Use Website link location with
+`eventName = select_content`, and Website form/Website lead type with `eventName = generate_lead`.
+Keep the marketing hostname filter on these breakdowns. Allow 24–48 hours for new dimension
+values to populate; older `(not set)` values do not establish that tracking has failed.
+
+`growth:report` includes these three breakdowns for both comparison windows, using the same
+`www.isecure.fi` hostname filter as the aggregate GA4 metrics. JSON schema version 2 gains additive
+`analytics.current.breakdowns` and `analytics.prior.breakdowns` fields with `sourceSurface`,
+`formName`, and `leadType` entries. Each entry records its availability; available entries include
+the queried date range, full/partial coverage, event-count rows, and Google's thresholding/aggregation
+flags. The first complete day is 7 November 2026. Earlier windows are marked `historical-unavailable`,
+and overlapping windows query only dates from that day onward. Full-period totals remain unchanged;
+partial breakdowns must not be treated as a reconciliation of those totals or compared as equal
+periods. Form and lead type are two views of the same submissions and must not be added together.
+
+The Markdown report shows up to ten named values per breakdown plus `(not set)` counts; all
+paginated rows remain in JSON. Unknown values, empty API results, and failed queries are labelled
+separately, and an unavailable breakdown does not discard the aggregate metrics or other breakdowns.
+With the three-day reporting delay, the first eligible breakdown day enters the report on
+10 November. No events or submitted form values are created or changed by this read-only report.
+
+The same review enabled email redaction, disabled the property's user-provided data collection
+and automatic-detection switches, and disabled the Google tag's user-provided-data capability.
+Automatic outbound clicks, site search,
+history-change page views, form interactions, and file downloads are disabled. Ordinary page-load
+views, scrolls, video engagement, and explicit website events remain enabled. Treat 7 November as
+the first complete day with these settings; automatic event totals and key-event rates across this
+change are not comparable. The existing session/page-view and explicit-event growth metrics keep
+their definitions. Google's per-dimension ads-personalization exclusion supports user scope only;
+these event dimensions rely on the site's existing advertising-signal and consent controls.
 
 Stable public HTML, directory aliases, sitemap/robots files, and JSON resources revalidate on each
 visit. Astro's content-hashed assets retain their one-year immutable cache. CloudFront invalidation

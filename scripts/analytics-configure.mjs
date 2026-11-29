@@ -75,7 +75,8 @@ async function main() {
           parameterName,
           displayName,
           scope: "EVENT",
-          disallowAdsPersonalization: true,
+          // Google's per-dimension ads exclusion supports USER scope only.
+          // The website disables advertising signals for all its events.
         },
       });
     }

@@ -1,10 +1,16 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { JWT } from "google-auth-library";
+import {
+  ANALYTICS_HOSTNAME as analyticsHostname,
+  ANALYTICS_HOSTNAME_FILTER as hostnameFilter,
+  queryAnalyticsBreakdowns,
+} from "./growth-analytics.mjs";
 
 import {
   buildComparisonWindows,
   buildFollowUpActions,
+  buildSearchQuery,
   ANALYTICS_METHOD_BOUNDARIES,
   findSearchOpportunities,
   renderGrowthMarkdown,
@@ -16,13 +22,6 @@ const siteUrl = process.env.GSC_SITE_URL || "sc-domain:isecure.fi";
 const ga4PropertyId = process.env.GA4_PROPERTY_ID;
 const days = Number(process.argv[2]) || 28;
 const window = buildComparisonWindows(new Date(), days);
-const analyticsHostname = "www.isecure.fi";
-const hostnameFilter = {
-  filter: {
-    fieldName: "hostName",
-    stringFilter: { matchType: "EXACT", value: analyticsHostname },
-  },
-};
 
 if (!keyFile) {
   throw new Error(
@@ -43,17 +42,16 @@ const client = new JWT({
   ],
 });
 
-async function querySearchConsole(dateRange, dimensions = []) {
+async function querySearchConsole(
+  dateRange,
+  dimensions = [],
+  segment = "domain",
+) {
   const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
   const response = await client.request({
     url,
     method: "POST",
-    data: {
-      ...dateRange,
-      dimensions,
-      rowLimit: dimensions.length === 0 ? 1 : 25_000,
-      dataState: "final",
-    },
+    data: buildSearchQuery(dateRange, dimensions, segment),
   });
   const rows = response.data.rows ?? [];
   if (dimensions.length > 0 && rows.length === 25_000) {
@@ -61,12 +59,13 @@ async function querySearchConsole(dateRange, dimensions = []) {
       `WARNING: Search Console ${dimensions.join("+")} results reached the 25,000-row cap`,
     );
   }
-  return rows;
+  return { rows, aggregationType: response.data.responseAggregationType };
 }
 
-function searchSummary(rows) {
+function searchSummary({ rows, aggregationType }) {
   const row = rows[0] ?? {};
   return {
+    aggregationType,
     clicks: Number(row.clicks ?? 0),
     impressions: Number(row.impressions ?? 0),
     ctr: Number(row.ctr ?? 0),
@@ -87,7 +86,7 @@ async function queryAnalytics(dateRange) {
   }
 
   const url = `https://analyticsdata.googleapis.com/v1beta/properties/${ga4PropertyId}:runReport`;
-  const [summaryResponse, eventResponse] = await Promise.all([
+  const [summaryResponse, eventResponse, breakdowns] = await Promise.all([
     client.request({
       url,
       method: "POST",
@@ -125,6 +124,11 @@ async function queryAnalytics(dateRange) {
         },
       },
     }),
+    queryAnalyticsBreakdowns(
+      async (data) =>
+        (await client.request({ url, method: "POST", data })).data,
+      dateRange,
+    ),
   ]);
   const summary = summaryResponse.data.rows?.[0];
   const events = Object.fromEntries(
@@ -140,6 +144,7 @@ async function queryAnalytics(dateRange) {
     activeUsers: gaMetric(summary, 2),
     selectContent: events.select_content ?? 0,
     generateLead: events.generate_lead ?? 0,
+    breakdowns,
   };
 }
 
@@ -150,14 +155,17 @@ function conciseApiError(error) {
 }
 
 async function main() {
-  const [currentSummary, priorSummary, queries, queryPages] = await Promise.all(
-    [
-      querySearchConsole(window.current),
-      querySearchConsole(window.prior),
-      querySearchConsole(window.current, ["query"]),
-      querySearchConsole(window.current, ["query", "page"]),
-    ],
-  );
+  const [marketing, sympatia, domain, queries, queryPages] = await Promise.all([
+    ...["marketing", "sympatia", "domain"].map(async (segment) => {
+      const [current, prior] = await Promise.all([
+        querySearchConsole(window.current, [], segment),
+        querySearchConsole(window.prior, [], segment),
+      ]);
+      return { current: searchSummary(current), prior: searchSummary(prior) };
+    }),
+    querySearchConsole(window.current, ["query"], "marketing"),
+    querySearchConsole(window.current, ["query", "page"]),
+  ]);
 
   let currentAnalytics;
   let priorAnalytics;
@@ -175,15 +183,16 @@ async function main() {
   }
 
   const report = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedAt: new Date().toISOString(),
     analyticsMethodBoundaries: ANALYTICS_METHOD_BOUNDARIES,
     window,
     search: {
       property: siteUrl,
-      current: searchSummary(currentSummary),
-      prior: searchSummary(priorSummary),
-      opportunities: findSearchOpportunities(queries, queryPages),
+      marketing,
+      sympatia,
+      domain,
+      opportunities: findSearchOpportunities(queries.rows, queryPages.rows),
     },
     analytics: {
       property: ga4PropertyId ?? null,

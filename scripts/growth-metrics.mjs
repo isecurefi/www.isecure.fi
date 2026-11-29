@@ -1,6 +1,55 @@
+import {
+  ANALYTICS_BREAKDOWNS,
+  BREAKDOWN_START_DATE,
+} from "./growth-analytics.mjs";
+
 const EXPECTED_CTR = [
   0, 0.28, 0.15, 0.1, 0.07, 0.05, 0.04, 0.03, 0.025, 0.02, 0.018,
 ];
+const SYMPATIA_URL =
+  "^https?://(www[.])?isecure[.]fi/registers/sympatia([/?#]|$)";
+
+export function buildSearchQuery(
+  dateRange,
+  dimensions = [],
+  segment = "domain",
+) {
+  const filters = [];
+  if (segment === "marketing") {
+    filters.push(
+      {
+        dimension: "page",
+        operator: "includingRegex",
+        expression: "^https?://www[.]isecure[.]fi/",
+      },
+      {
+        dimension: "page",
+        operator: "excludingRegex",
+        expression: SYMPATIA_URL,
+      },
+    );
+  } else if (segment === "sympatia") {
+    filters.push({
+      dimension: "page",
+      operator: "includingRegex",
+      expression: SYMPATIA_URL,
+    });
+  } else if (segment !== "domain") {
+    throw new Error(`Unknown search segment: ${segment}`);
+  }
+  return {
+    ...dateRange,
+    dimensions,
+    rowLimit: dimensions.length === 0 ? 1 : 25_000,
+    dataState: "final",
+    type: "web",
+    aggregationType: "auto",
+    ...(filters.length > 0
+      ? { dimensionFilterGroups: [{ groupType: "and", filters }] }
+      : {}),
+  };
+}
+
 export const ANALYTICS_METHOD_BOUNDARIES = [
   { date: "2026-08-21", method: "explicit-consent collection" },
   { date: "2026-08-28", method: "automatic collection" },
@@ -77,6 +126,8 @@ export function findSearchOpportunities(
     .filter((row) => {
       const page = row.keys[1];
       if (!page) return false;
+      // Sympatia is an operational application, not a retired marketing route.
+      if (new RegExp(SYMPATIA_URL).test(page)) return false;
       const url = new URL(page);
       return (
         url.hostname !== "www.isecure.fi" ||
@@ -100,6 +151,15 @@ function formatChange(value) {
 
 function formatPercent(value) {
   return `${(value * 100).toFixed(1)}%`;
+}
+
+function searchSummaryLines({ current, prior }) {
+  return [
+    `- Clicks: ${current.clicks} (${formatChange(percentageChange(current.clicks, prior.clicks))})`,
+    `- Impressions: ${current.impressions} (${formatChange(percentageChange(current.impressions, prior.impressions))})`,
+    `- CTR: ${formatPercent(current.ctr)}`,
+    `- Average position: ${current.position.toFixed(1)}`,
+  ];
 }
 
 function safeCell(value) {
@@ -128,6 +188,77 @@ function legacyTable(rows) {
         `| ${safeCell(row.keys[0])} | ${safeCell(row.keys[1])} | ${row.impressions} |`,
     ),
   ].join("\n");
+}
+
+function breakdownLines(breakdown, label) {
+  if (!breakdown)
+    return [`**${label}:** Unavailable: breakdown was not collected.`];
+  if (breakdown.status === "historical-unavailable") {
+    return [
+      `**${label}:** Historical breakdown unavailable (first complete day: ${BREAKDOWN_START_DATE}). This does not mean zero events.`,
+    ];
+  }
+  if (breakdown.status !== "available") {
+    return [
+      `**${label}:** Unavailable: ${safeCell(breakdown.reason)}. Aggregate event totals remain separate.`,
+    ];
+  }
+  const lines = [
+    `**${label}:** ${breakdown.dateRange.startDate}–${breakdown.dateRange.endDate}${breakdown.coverage === "partial" ? " — partial window; dates before registration are excluded" : ""}.`,
+    "",
+  ];
+  if (breakdown.subjectToThresholding || breakdown.dataLossFromOtherRow) {
+    lines.push(
+      "Google flags thresholding or aggregation into (other); these rows may not provide a complete breakdown.",
+      "",
+    );
+  }
+  if (breakdown.rows.length === 0) {
+    lines.push(
+      "No matching event rows returned for these dates. This does not prove zero activity; reporting may still be processing.",
+    );
+    return lines;
+  }
+  // Keep unknown values visible even when they fall outside the top ten.
+  const unknown = breakdown.rows.filter((row) => row.value === "(not set)");
+  const known = breakdown.rows.filter((row) => row.value !== "(not set)");
+  lines.push(
+    "| Value | Events |",
+    "| --- | ---: |",
+    ...[...known.slice(0, 10), ...unknown].map(
+      (row) => `| ${safeCell(row.value)} | ${row.eventCount} |`,
+    ),
+  );
+  if (known.length > 10)
+    lines.push(
+      "",
+      `Showing 10 of ${known.length} named values; all rows are retained in the JSON report.`,
+    );
+  if (unknown.length)
+    lines.push(
+      "",
+      "(not set) means the dimension value is unavailable; those events have not been assigned to a form, type, or link location.",
+    );
+  return lines;
+}
+
+export function renderAnalyticsBreakdowns(current, prior) {
+  return [
+    "",
+    "### Event breakdowns",
+    "",
+    `Dimensions were registered on 2026-11-06; the first complete reporting day is ${BREAKDOWN_START_DATE}. Historical values are not backfilled. Allow 24–48 hours for new values to appear.`,
+    "",
+    "Counts use the same marketing hostname filter as the totals. Link location counts select_content; form and request type each break down generate_lead, so do not add those two tables together. Submissions are not qualified sales leads. No percentage comparison is made between breakdown windows with different coverage.",
+    ...ANALYTICS_BREAKDOWNS.flatMap(({ key, title }) => [
+      "",
+      `#### ${title}`,
+      "",
+      ...breakdownLines(current?.[key], "Current"),
+      "",
+      ...breakdownLines(prior?.[key], "Prior"),
+    ]),
+  ];
 }
 
 export function buildFollowUpActions(report) {
@@ -168,7 +299,7 @@ export function buildFollowUpActions(report) {
 }
 
 export function renderGrowthMarkdown(report) {
-  const search = report.search;
+  const search = report.search.marketing;
   const clicksChange = percentageChange(
     search.current.clicks,
     search.prior.clicks,
@@ -191,7 +322,9 @@ export function renderGrowthMarkdown(report) {
           "",
         ]
       : []),
-    "## Search discovery",
+    "## Marketing search discovery",
+    "",
+    "Scope: www.isecure.fi, excluding /registers/sympatia and its descendants. Queries and SEO opportunities use this same filter.",
     "",
     `- Clicks: ${search.current.clicks} (${formatChange(clicksChange)})`,
     `- Impressions: ${search.current.impressions} (${formatChange(impressionsChange)})`,
@@ -200,15 +333,27 @@ export function renderGrowthMarkdown(report) {
     "",
     "### Low-CTR queries",
     "",
-    searchTable(search.opportunities.lowCtr.slice(0, 10)),
+    searchTable(report.search.opportunities.lowCtr.slice(0, 10)),
     "",
     "### Striking-distance queries",
     "",
-    searchTable(search.opportunities.strikingDistance.slice(0, 10)),
+    searchTable(report.search.opportunities.strikingDistance.slice(0, 10)),
+    "",
+    "## Sympatia operational search",
+    "",
+    "Scope: /registers/sympatia and its descendants on isecure.fi and www.isecure.fi. These results are excluded from marketing metrics and do not trigger legacy-removal actions.",
+    "",
+    ...searchSummaryLines(report.search.sympatia),
+    "",
+    "## Whole-domain search context",
+    "",
+    ...searchSummaryLines(report.search.domain),
+    "",
+    "Marketing and Sympatia are filtered by page; whole-domain totals are aggregated by property. These totals are not additive. Other apex paths and subdomains appear only in domain context. Compare each segment with its own prior period, not with older unsegmented reports.",
     "",
     "### Legacy search results",
     "",
-    legacyTable(search.opportunities.legacyPages.slice(0, 10)),
+    legacyTable(report.search.opportunities.legacyPages.slice(0, 10)),
     "",
     "## Journey measurement",
     "",
@@ -225,6 +370,7 @@ export function renderGrowthMarkdown(report) {
       `- Product/resource selections: ${current.selectContent} (${formatChange(percentageChange(current.selectContent, prior.selectContent))})`,
       `- Successful contact requests: ${current.generateLead} (${formatChange(percentageChange(current.generateLead, prior.generateLead))})`,
       `- Session-to-contact conversion: ${formatPercent(current.sessions === 0 ? 0 : current.generateLead / current.sessions)}`,
+      ...renderAnalyticsBreakdowns(current.breakdowns, prior.breakdowns),
     );
   } else {
     lines.push(`- Unavailable: ${report.analytics.reason}`);
