@@ -9,6 +9,7 @@ import {
   localizedRoutes,
 } from "../lib/seo";
 import type { Lang } from "../types";
+import { bankingPricingFaq } from "../data/bankingPricing";
 import BankingApiLanding from "./BankingApiLanding.astro";
 
 interface Props {
@@ -70,11 +71,11 @@ const structuredFaqs = {
     },
     {
       q: "Kuinka ISECure hoitaa varmenteiden uusinnan?",
-      a: "ISECure hoitaa PKI-varmenteiden elinkaaren, uusinnat ja KMS-salatun säilytyksen PCI DSS -tason järjestelmässä.",
+      a: "ISECure hoitaa PKI-varmenteiden elinkaaren, uusinnat ja KMS-salatun säilytyksen AWS:n PCI DSS -sertifioiduilla komponenteilla.",
     },
     {
       q: "Miten ISECuren hinnoittelu määräytyy?",
-      a: "Perusmaksu on 18 €/kk ja pankkitililisenssi 2 €/tili/kk. Lisenssit myydään 10 tilin paketeissa. Uuden asiakkaan tuotantokäyttöönotto on kertaluonteinen 200 €. Laskutus vuosittain, ja hintoihin lisätään arvonlisävero.",
+      a: bankingPricingFaq.fi,
     },
     {
       q: "Missä ISECuren data ja avaimet sijaitsevat?",
@@ -96,11 +97,11 @@ const structuredFaqs = {
     },
     {
       q: "How does ISECure handle certificate renewal?",
-      a: "ISECure handles the PKI certificate lifecycle, renewals, and KMS-encrypted storage in a PCI DSS level system.",
+      a: "ISECure handles the PKI certificate lifecycle, renewals, and KMS-encrypted storage using AWS PCI DSS certified components.",
     },
     {
       q: "How does ISECure pricing work?",
-      a: "The base fee is 18 €/month and bank account licenses are 2 €/account/month. Licenses are sold in packages of 10 accounts. New customer production onboarding is a one-time 200 €. Billing is annual, and VAT is added on top.",
+      a: bankingPricingFaq.en,
     },
     {
       q: "Where are ISECure data and keys hosted?",
@@ -122,11 +123,11 @@ const structuredFaqs = {
     },
     {
       q: "Hur hanterar ISECure certifikatförnyelser?",
-      a: "ISECure hanterar PKI-certifikatens livscykel, förnyelser och KMS-krypterad lagring i ett system på PCI DSS-nivå.",
+      a: "ISECure hanterar PKI-certifikatens livscykel, förnyelser och KMS-krypterad lagring med AWS-komponenter certifierade för PCI DSS.",
     },
     {
       q: "Hur fungerar ISECures prissättning?",
-      a: "Grundavgiften är 18 €/mån och bankkontolicenser kostar 2 €/konto/mån. Licenserna säljs i paket om 10 konton. Produktionsonboarding för nya kunder är en engångsavgift på 200 €. Fakturering sker årsvis och moms tillkommer.",
+      a: bankingPricingFaq.se,
     },
     {
       q: "Var finns ISECures data och nycklar?",

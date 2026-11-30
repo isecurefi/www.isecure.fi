@@ -1,5 +1,6 @@
 ---
 import type { Lang } from "../types";
+import { bankingPricingFaq } from "../data/bankingPricing";
 import BankLogos from "./BankLogos.astro";
 import OurProducts from "./OurProducts.astro";
 import References from "./References.astro";
@@ -46,7 +47,7 @@ const content = {
     eyebrow:
       "Tekoäly kirjoittaa integraatiokoodin päivissä. Pankkien hyväksyntätestaus vie silti kuukausia.",
     title: "Yksi API, kaikki pankit",
-    lead: "ISECure on jo tuotannossa tuettujen suomalaisten pankkien kanssa, joten tiimisi ei toista pankkikohtaista hyväksyntätestausta. Ohjelmistosi lähettää maksuaineistot ja noutaa tiliotteet yhden API:n kautta. Me hoidamme varmenteiden uusinnat, avaimet ja pankkiyhteyden suojatussa PCI DSS -tason ympäristössä, tuotteesi tietoturvarajan ulkopuolella.",
+    lead: "ISECure on jo tuotannossa tuettujen suomalaisten pankkien kanssa, joten tiimisi ei toista pankkikohtaista hyväksyntätestausta. Ohjelmistosi lähettää maksuaineistot ja noutaa tiliotteet yhden API:n kautta. Me hoidamme pankkiyhteyden, varmenteiden uusinnat ja pankkiavainten suojatun säilytyksen. Te vastaatte maksujen hyväksymisestä.",
     icp: "Suunniteltu ohjelmistoyrityksille: taloushallinnon, ERP:n, laskutuksen ja rahoituksen tuotteille, jotka tarvitsevat pankkiyhteydet.",
     primaryCta: "Aloita testirajapinnalla",
     secondaryCta: "Katso OpenAPI-dokumentaatio",
@@ -91,8 +92,8 @@ const content = {
         text: "Pankkiyhteys toimii erillisenä hosted-palveluna AWS:n PCI DSS -sertifioiduilla komponenteilla. Sovellustiimin ei tarvitse rakentaa omaa varmennevarastoa, pankkiyhteysvalvontaa tai korkean turvan rajapintaa.",
       },
       {
-        title: "SDK:t, OpenAPI ja PGP-turva",
-        text: "TypeScript-, Python-, C#-, Rust- ja PHP-clientit nopeuttavat toteutusta. Aineistot voidaan vaatia PGP-allekirjoitettuina, ja asiakkaan avain voidaan viedä vain asiakkaan PGP-avaimelle.",
+        title: "Maksuaineiston allekirjoitukset",
+        text: "Allekirjoitatte maksuaineiston omilla OpenPGP-avaimillanne (esim. GPG). ISECure tarkistaa allekirjoitukset pankkikohtaisen käytäntönne mukaan ennen lähetystä. Allekirjoituksenne salaiset avaimet pysyvät teillä.",
       },
     ],
     architectureTitle: "Miten integraatio toimii",
@@ -182,15 +183,15 @@ const content = {
       },
       {
         q: "Voiko SDK:ta käyttää ilman vendor lock-inia?",
-        a: "Kyllä. API tukee varmenteiden import/export-toimintoja, ja asiakkaan salainen avain voidaan viedä vain asiakkaan PGP-avaimelle.",
+        a: "Kyllä. API tukee pankkivarmenteiden tuontia ja vientiä. Pankin salainen avain viedään vain salattuna asiakkaan rekisteröidylle PGP-vientiavaimelle.",
       },
       {
         q: "Kuinka varmenteiden uusinta hoidetaan?",
-        a: "ISECure hoitaa PKI-varmenteiden elinkaaren, uusinnat ja KMS-salatun säilytyksen PCI DSS -tason järjestelmässä, jolloin tuotetiimin ei tarvitse rakentaa omaa varmennevarastoa.",
+        a: "ISECure hoitaa PKI-varmenteiden elinkaaren, uusinnat ja KMS-salatun säilytyksen AWS:n PCI DSS -sertifioiduilla komponenteilla, jolloin tuotetiimin ei tarvitse rakentaa omaa varmennevarastoa.",
       },
       {
         q: "Miten hinnoittelu määräytyy?",
-        a: "Hinnat ovat integraattoria kohden. Perusmaksu 18 €/kk kattaa kaikki loppuasiakkaanne. Pankkitililisenssi 2 €/tili/kk lasketaan loppuasiakkaidenne tileistä; jokainen loppuasiakastili on vähintään 1 lisenssi myös ilman pankkiyhteyttä. Lisenssit myydään 10 tilin paketeissa. Tuotantokäyttöönotto 200 € peritään kerran integraattorilta, ei loppuasiakkaista. Laskutus vuosittain, ja hintoihin lisätään arvonlisävero.",
+        a: bankingPricingFaq.fi,
       },
       {
         q: "Missä data ja avaimet sijaitsevat?",
@@ -204,7 +205,7 @@ const content = {
     eyebrow:
       "AI writes integration code in days. Bank verification still takes months.",
     title: "One API, all the banks",
-    lead: "ISECure is already in production with the supported Finnish banks, so your team doesn't repeat the bank-by-bank verification. Your product sends payment files and fetches statements through one API. We run certificate renewals, keys, and the bank connection in a hardened, PCI DSS level environment, outside your product's security boundary.",
+    lead: "ISECure is already in production with the supported Finnish banks, so your team doesn't repeat the bank-by-bank verification. Your product sends payment files and fetches statements through one API. We handle the bank connection, certificate renewals, and protected storage of bank keys. You remain responsible for approving payments.",
     icp: "Built for software companies: accounting, ERP, invoicing, and finance products that need bank connectivity.",
     primaryCta: "Start with the test API",
     secondaryCta: "View OpenAPI docs",
@@ -242,15 +243,15 @@ const content = {
       },
       {
         title: "Certificates and keys off the product team",
-        text: "ISECure handles PKI certificate enrollment, renewals, import/export, and KMS-encrypted storage in a PCI DSS level system.",
+        text: "ISECure handles PKI certificate enrollment, renewals, import/export, and KMS-encrypted storage using AWS PCI DSS certified components.",
       },
       {
         title: "Less exposure and compliance surface",
         text: "The bank connection runs as a separate hosted service on AWS PCI DSS certified components. Your team does not have to build its own certificate vault, bank-connection monitoring, or high-security interface.",
       },
       {
-        title: "SDKs, OpenAPI, and PGP security",
-        text: "TypeScript, Python, C#, Rust, and PHP clients speed up implementation. File material can require PGP signatures, and customer keys can be exported only to the customer's PGP key.",
+        title: "Payment file signatures",
+        text: "You sign payment files with your own OpenPGP keys (for example, GPG). ISECure checks the signatures against your per-bank policy before submission. Your private signing keys stay with you.",
       },
     ],
     architectureTitle: "What happens in the integration",
@@ -340,15 +341,15 @@ const content = {
       },
       {
         q: "Can we use the SDK without vendor lock-in?",
-        a: "Yes. The API supports certificate import/export, and the customer's private key can be exported only to the customer's PGP key.",
+        a: "Yes. The API supports bank certificate import/export. A bank private key is exported only encrypted to the customer's registered PGP export key.",
       },
       {
         q: "How is certificate renewal handled?",
-        a: "ISECure handles the PKI certificate lifecycle, renewals, and KMS-encrypted storage in a PCI DSS level system, so the product team does not have to build its own certificate vault.",
+        a: "ISECure handles the PKI certificate lifecycle, renewals, and KMS-encrypted storage using AWS PCI DSS certified components, so the product team does not have to build its own certificate vault.",
       },
       {
         q: "How does pricing work?",
-        a: "Prices are per integrator. The 18 €/month base fee covers all your end customers. Bank account licenses are 2 €/account/month, counted across your end customers' accounts; every end-customer account is at least 1 license, even without a bank connection. Licenses are sold in packages of 10. Production onboarding is a one-time 200 € per integrator, never per end customer. Billing is annual, and VAT is added on top.",
+        a: bankingPricingFaq.en,
       },
       {
         q: "Where are data and keys hosted?",
@@ -362,7 +363,7 @@ const content = {
     eyebrow:
       "AI skriver integrationskoden på några dagar. Bankernas verifiering tar fortfarande månader.",
     title: "Ett API, alla banker",
-    lead: "ISECure är redan i produktion med de finländska banker som stöds, så ert team behöver inte upprepa verifieringen bank för bank. Er produkt skickar betalningsfiler och hämtar kontoutdrag via ett API. Vi sköter certifikatförnyelser, nycklar och bankförbindelsen i en härdad miljö på PCI DSS-nivå, utanför er produkts säkerhetsgräns.",
+    lead: "ISECure är redan i produktion med de finländska banker som stöds, så ert team behöver inte upprepa verifieringen bank för bank. Er produkt skickar betalningsfiler och hämtar kontoutdrag via ett API. Vi sköter bankförbindelsen, certifikatförnyelser och skyddad lagring av banknycklar. Ni ansvarar för att godkänna betalningarna.",
     icp: "Byggt för mjukvarubolag: bokföring, ERP, fakturering och finansprodukter som behöver bankförbindelser.",
     primaryCta: "Börja med test-API:t",
     secondaryCta: "Visa OpenAPI-dokumentation",
@@ -400,15 +401,15 @@ const content = {
       },
       {
         title: "Certifikat och nycklar bort från produktteamet",
-        text: "ISECure hanterar PKI-certifikat, förnyelser, import/export och KMS-krypterad lagring i ett system på PCI DSS-nivå.",
+        text: "ISECure hanterar PKI-certifikat, förnyelser, import/export och KMS-krypterad lagring med AWS-komponenter certifierade för PCI DSS.",
       },
       {
         title: "Mindre exponering och compliance-yta",
         text: "Bankförbindelsen körs som en separat hosted-tjänst på AWS-komponenter certifierade för PCI DSS. Teamet behöver inte bygga ett eget certifikatvalv, bankövervakning eller ett högt skyddat gränssnitt.",
       },
       {
-        title: "SDK:er, OpenAPI och PGP-säkerhet",
-        text: "TypeScript-, Python-, C#-, Rust- och PHP-klienter snabbar upp implementationen. Filmaterial kan kräva PGP-signaturer, och kundnycklar kan exporteras endast till kundens PGP-nyckel.",
+        title: "Signaturer för betalningsfiler",
+        text: "Ni signerar betalningsfiler med egna OpenPGP-nycklar (till exempel GPG). ISECure kontrollerar signaturerna enligt er bankspecifika policy före överföringen. Era privata signeringsnycklar stannar hos er.",
       },
     ],
     architectureTitle: "Vad som sker i integrationen",
@@ -498,15 +499,15 @@ const content = {
       },
       {
         q: "Kan SDK:t användas utan leverantörslåsning?",
-        a: "Ja. API:t stöder import/export av certifikat, och kundens privata nyckel kan exporteras endast till kundens PGP-nyckel.",
+        a: "Ja. API:t stöder import/export av bankcertifikat. En privat banknyckel exporteras endast krypterad till kundens registrerade PGP-exportnyckel.",
       },
       {
         q: "Hur hanteras förnyelse av certifikat?",
-        a: "ISECure hanterar PKI-certifikatens livscykel, förnyelser och KMS-krypterad lagring i ett system på PCI DSS-nivå, så produktteamet behöver inte bygga ett eget certifikatvalv.",
+        a: "ISECure hanterar PKI-certifikatens livscykel, förnyelser och KMS-krypterad lagring med AWS-komponenter certifierade för PCI DSS, så produktteamet behöver inte bygga ett eget certifikatvalv.",
       },
       {
         q: "Hur fungerar prissättningen?",
-        a: "Priserna gäller per integratör. Grundavgiften 18 €/mån täcker alla era slutkunder. Bankkontolicenser kostar 2 €/konto/mån och räknas på era slutkunders konton; varje slutkundskonto är minst 1 licens, även utan bankanslutning. Licenserna säljs i paket om 10. Produktionsonboarding är en engångsavgift på 200 € per integratör, aldrig per slutkund. Fakturering sker årsvis och moms tillkommer.",
+        a: bankingPricingFaq.se,
       },
       {
         q: "Var finns data och nycklar?",
