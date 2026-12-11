@@ -1,14 +1,14 @@
 # Order and invoice backend
 
 AWS deployment and website wiring are tracked in `DEPLOYMENT.md`.
-The existing customer preview still runs with `yarn review:orders`. It does not
-silently start using these Lambdas. No emails or real invoices were sent while
-building/testing this backend.
+The isolated customer preview runs with `yarn review:orders`. The public checkout
+uses the live AWS stack; test invoices and owner-only test email delivery use a
+separate stack and `/oma-tilaus/test/`. Tests never issue live invoices.
 
 ## Architecture
 
 ```text
-Website (existing theme/components; production wiring is next)
+Website (existing theme/components; verified live API)
     │ HTTPS + rate limits + verified email session
     ▼
 API Gateway HTTP API ── API Lambda (Node.js 26, arm64)
@@ -156,8 +156,8 @@ mock: an explicitly deployed test stack can send to its allowlist through SES.
   and escrow the auth secret before claiming clean-account disaster recovery.
 - **Accounting/payment/activation:** Fennoa export/posting, bank payment reconciliation,
   refunds/credit notes and real simulator activation are deliberately not implemented
-  in this stack. A PDF or email does not mean payment or activation. Establish those
-  operational handoffs before going live. No private banking credentials are stored.
+  in this stack. A PDF or email does not mean payment or activation. The owner receives an internal
+  invoice copy for these operational handoffs. No private banking credentials are stored.
 
 ## Three review passes
 
@@ -173,11 +173,14 @@ mock: an explicitly deployed test stack can send to its allowlist through SES.
    specifically because SES lacks idempotency, ambiguous send hold, partial-batch
    retries, original PDF preserved, SES failure feedback retained/alerted, explicit
    deployment/restore prerequisites. CloudFormation, Lambda packages and local tests
-   verified; live AWS verification remains a separate release step.
+   verified. Test-stack delivery, real email login and live readiness evidence are
+   recorded in `DEPLOYMENT.md`.
 
 The public routes `/tilaa/` and `/oma-tilaus/` share `src/components/OrderPage.astro`
 with the isolated local preview. The connected client uses HttpOnly sessions; only an
 opaque unfinished submission ID is retained in sessionStorage for safe retries.
+Run `python3 -m unittest discover -s scripts/order-service -p 'test_*.py'` for
+release configuration and artifact reuse checks.
 Run `node scripts/order-service/browser-test.mjs` against the local server to verify
 email-first ordering, explicit final confirmation, duplicate-click protection and logout.
 Turnstile was removed by owner decision. Codes are protected by atomic limits:
@@ -195,6 +198,8 @@ a second invoice. Invoice numbers use `WEB-2026`; the new reference range starts
 with `9152026`. Test mode uses a separate stack, numbering and storage.
 
 All public/event integrations invoke the `current` Lambda alias. CloudFormation
-publishes immutable versions after verifying each ZIP SHA-256; old versions remain
+publishes immutable versions after verifying each ZIP SHA-256. A deterministic
+release digest covers the template and all parameters, so configuration-only changes
+also publish a version; identical releases reuse their S3 objects and versions. Old versions remain
 available for rollback. Application errors use structured JSON and matching
 CloudWatch metric filters; no email addresses, codes or secret values are logged.

@@ -1,4 +1,5 @@
 {
-  "apiUrl": "https://orders-test-api.isecure.fi",
-  "promoteCheckout": false
+  "apiUrl": "https://orders-api.isecure.fi",
+  "promoteCheckout": true,
+  "testApiUrl": "https://orders-test-api.isecure.fi"
 }

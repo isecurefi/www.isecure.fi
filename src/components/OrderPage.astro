@@ -8,9 +8,14 @@ import "../styles/order-preview.css";
 import orderConfig from "../data/order-service.json";
 interface Props {
   connected?: boolean;
+  testEnvironment?: boolean;
   initialView?: "order" | "status";
 }
-const { connected = false, initialView = "order" } = Astro.props;
+const {
+  connected = false,
+  initialView = "order",
+  testEnvironment = false,
+} = Astro.props;
 ---
 
 <Layout
@@ -36,7 +41,12 @@ const { connected = false, initialView = "order" } = Astro.props;
     <div
       class="order-preview"
       data-order-connected={connected || undefined}
-      data-api={connected ? orderConfig.apiUrl : undefined}
+      data-api={connected
+        ? testEnvironment
+          ? orderConfig.testApiUrl
+          : orderConfig.apiUrl
+        : undefined}
+      data-test-environment={testEnvironment || undefined}
       data-initial-view={initialView}
     >
       {

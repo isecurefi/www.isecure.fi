@@ -19,7 +19,9 @@ export default defineConfig({
       filter: (page) =>
         !new URL(page).pathname.startsWith("/preview/") &&
         !page.includes("/thankyou/") &&
-        !["/tilaa/", "/oma-tilaus/"].includes(new URL(page).pathname) &&
+        !["/tilaa/", "/oma-tilaus/"].some((path) =>
+          new URL(page).pathname.startsWith(path),
+        ) &&
         !draftCatalogPaths.has(new URL(page).pathname) &&
         !page.includes("/images/logo-candidates/"),
     }),

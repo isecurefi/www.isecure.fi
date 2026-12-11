@@ -485,6 +485,18 @@ test("CloudFormation safety contract: current runtime, private durable storage, 
   for (const name of ["Api", "Worker", "Relay"]) {
     assert.equal(r[`${name}Function`].Properties.Runtime, "nodejs26.x");
     assert.equal(
+      r[`${name}Function`].Properties.Environment.Variables.RELEASE_REVISION
+        .Ref,
+      "ReleaseRevision",
+    );
+    assert.equal(
+      r[`${name}Release`].Properties.Description.Ref,
+      "ReleaseRevision",
+    );
+    assert.deepEqual(r[`${name}Alias`].Properties.FunctionVersion, {
+      "Fn::GetAtt": [`${name}Release`, "Version"],
+    });
+    assert.equal(
       r[`${name}Function`].Properties.Code.S3ObjectVersion.Ref,
       `${name}Version`,
     );

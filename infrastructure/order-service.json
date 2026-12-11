@@ -130,6 +130,11 @@
     "RelayCodeSha256": {
       "Type": "String",
       "Description": "Base64 SHA-256 of exact Lambda ZIP for version publication"
+    },
+    "ReleaseRevision": {
+      "Type": "String",
+      "AllowedPattern": "[a-f0-9]{64}",
+      "Description": "Deterministic digest of release template and all deployment parameters"
     }
   },
   "Resources": {
@@ -604,6 +609,9 @@
             },
             "REFERENCE_PREFIX": {
               "Ref": "ReferencePrefix"
+            },
+            "RELEASE_REVISION": {
+              "Ref": "ReleaseRevision"
             }
           }
         },
@@ -795,6 +803,9 @@
             },
             "ORDER_OPERATIONS_EMAIL": {
               "Ref": "OperationsEmail"
+            },
+            "RELEASE_REVISION": {
+              "Ref": "ReleaseRevision"
             }
           }
         },
@@ -930,6 +941,9 @@
           "Variables": {
             "QUEUE_URL": {
               "Ref": "InvoiceQueue"
+            },
+            "RELEASE_REVISION": {
+              "Ref": "ReleaseRevision"
             }
           }
         },
@@ -1584,6 +1598,9 @@
         },
         "CodeSha256": {
           "Ref": "ApiCodeSha256"
+        },
+        "Description": {
+          "Ref": "ReleaseRevision"
         }
       }
     },
@@ -1609,6 +1626,9 @@
         },
         "CodeSha256": {
           "Ref": "WorkerCodeSha256"
+        },
+        "Description": {
+          "Ref": "ReleaseRevision"
         }
       }
     },
@@ -1634,6 +1654,9 @@
         },
         "CodeSha256": {
           "Ref": "RelayCodeSha256"
+        },
+        "Description": {
+          "Ref": "ReleaseRevision"
         }
       }
     },

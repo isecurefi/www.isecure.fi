@@ -67,3 +67,6 @@ gsc-key*.json
 .s3-backups/
 
 .order-service-build/
+
+# Python deployment helper bytecode
+__pycache__/
