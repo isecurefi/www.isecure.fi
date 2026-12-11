@@ -46,29 +46,53 @@ const connections = [
 ];
 ---
 
-<ul class="bank-logos" role="list" aria-label={labels.coverage}>
-  {
-    connections.map((connection) => (
-      <li class="bank-logo-tile">
-        <img
-          src={connection.logo}
-          alt={connection.name}
-          class:list={["bank-icon", { "bank-icon-wide": connection.wide }]}
-          width={connection.wide ? 180 : 128}
-          height="38"
-          loading="lazy"
-          decoding="async"
-        />
-        {connection.detail && (
-          <span class="service-detail">{connection.detail}</span>
-        )}
-      </li>
-    ))
-  }
-</ul>
+<div class="bank-carousel" data-bank-carousel>
+  <div class="bank-logos">
+    <div class="bank-logo-track" id={`bank-logo-track-${lang}`}>
+      {
+        [false, true].map((duplicate) => (
+          <ul
+            class="bank-logo-set"
+            role="list"
+            aria-label={duplicate ? undefined : labels.coverage}
+            aria-hidden={duplicate ? "true" : undefined}
+          >
+            {connections.map((connection) => (
+              <li class="bank-logo-tile">
+                <img
+                  src={connection.logo}
+                  alt={duplicate ? "" : connection.name}
+                  class:list={[
+                    "bank-icon",
+                    { "bank-icon-wide": connection.wide },
+                  ]}
+                  width={connection.wide ? 180 : 128}
+                  height="38"
+                  loading="lazy"
+                  decoding="async"
+                />
+                {connection.detail && (
+                  <span class="service-detail">{connection.detail}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  document
+    .querySelectorAll<HTMLElement>("[data-bank-carousel]")
+    .forEach((carousel) => {
+      carousel.dataset.ready = "true";
+    });
+</script>
 
 <style>
-  .bank-logos {
+  .bank-logo-set {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -77,6 +101,39 @@ const connections = [
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .bank-logo-set[aria-hidden="true"] {
+    display: none;
+  }
+  .bank-carousel[data-ready="true"] .bank-logos {
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 5%,
+      #000 95%,
+      transparent
+    );
+  }
+  .bank-carousel[data-ready="true"] .bank-logo-track {
+    display: flex;
+    width: max-content;
+    animation: bank-logo-flow 42s linear infinite;
+  }
+  .bank-carousel[data-ready="true"] .bank-logo-set {
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+    padding-right: 12px;
+  }
+  .bank-carousel:hover .bank-logo-track,
+  .bank-carousel:focus-within .bank-logo-track {
+    animation-play-state: paused;
+  }
+  @keyframes bank-logo-flow {
+    to {
+      transform: translateX(-50%);
+    }
   }
   .bank-logo-tile {
     display: flex;
@@ -106,6 +163,22 @@ const connections = [
     transform: scale(1.05);
   }
   @media (prefers-reduced-motion: reduce) {
+    .bank-carousel[data-ready="true"] .bank-logos {
+      overflow: visible;
+      mask-image: none;
+    }
+    .bank-carousel[data-ready="true"] .bank-logo-track {
+      animation: none;
+      display: block;
+      width: auto;
+    }
+    .bank-carousel[data-ready="true"] .bank-logo-set {
+      flex-wrap: wrap;
+      padding-right: 0;
+    }
+    .bank-carousel[data-ready="true"] .bank-logo-set[aria-hidden="true"] {
+      display: none;
+    }
     .bank-icon {
       transition: none !important;
     }

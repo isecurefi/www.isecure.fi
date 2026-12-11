@@ -97,8 +97,6 @@ const content = {
         "Kuvat sovelluksen näkymistä esimerkkitiedoilla. Ei oikeita asiakastietoja. Avaa kuva suurempana napsauttamalla.",
     },
     banksTitle: "Tuetut pankit ja palvelut",
-    servicesNote:
-      "Maventa: vastaanotettujen laskujen tiedot. Vipps MobilePay: varojen ja kulujen raportit. Palvelut edellyttävät omia palvelutunnuksia ja erillistä käyttöoikeutta.",
     banksEyebrow: "Kattavuus",
     banks:
       "ISECure yhdistää samaan integraatiomalliin pankit kuten Nordea, OP, Danske Bank, S-Pankki ja Ålandsbanken sekä Samlink- ja Crosskey-yhteyksien kautta Aktian, POP Pankin, Säästöpankin ja OmaSP:n. Pankkiaineistot kulkevat palvelun läpi ilman aineistotyyppikohtaista suodatusta tai prosessointia.",
@@ -241,8 +239,6 @@ const content = {
         "Application views with synthetic example data. No real customer information. Select an image to enlarge it.",
     },
     banksTitle: "Supported banks and services",
-    servicesNote:
-      "Maventa: received invoice data. Vipps MobilePay: funds and fees reports. These services require your own provider credentials and separate access enablement.",
     banksEyebrow: "Coverage",
     banks:
       "ISECure connects the same integration model to banks such as Nordea, OP, Danske Bank, S-Bank, and Ålandsbanken, plus Aktia, POP Bank, Savings Bank, and OmaSP through Samlink and Crosskey connections. Bank files pass through the service without file-type-specific filtering or processing.",
@@ -385,8 +381,6 @@ const content = {
         "Applikationsvyer med syntetiska exempeldata. Inga riktiga kunduppgifter. Välj en bild för att förstora den.",
     },
     banksTitle: "Stödda banker och tjänster",
-    servicesNote:
-      "Maventa: uppgifter om mottagna fakturor. Vipps MobilePay: rapporter om medel och avgifter. Tjänsterna kräver egna tjänsteuppgifter och separat aktivering av åtkomst.",
     banksEyebrow: "Täckning",
     banks:
       "ISECure kopplar samma integrationsmodell till banker som Nordea, OP, Danske Bank, S-Bank och Ålandsbanken samt Aktia, POP Banken, Sparbanken och OmaSP via Samlink- och Crosskey-förbindelser. Bankfiler passerar genom tjänsten utan filtypsspecifik filtrering eller bearbetning.",
@@ -562,7 +556,6 @@ const t = content[lang];
       <div class="bank-logo-panel">
         <BankLogos {lang} />
       </div>
-      <p class="provider-coverage-note">{t.servicesNote}</p>
     </div>
   </section>
 
@@ -937,15 +930,6 @@ const t = content[lang];
 </script>
 
 <style>
-  .provider-coverage-note {
-    max-width: 760px;
-    margin: 20px auto 0;
-    text-align: center;
-    color: var(--landing-muted);
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-
   .landing-inner {
     width: min(1180px, calc(100% - 40px));
     margin: 0 auto;
