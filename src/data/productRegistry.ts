@@ -49,6 +49,7 @@ interface CatalogRecordBase {
   readonly buyerJob: LocalizedText;
   readonly summary: LocalizedText;
   readonly stage: CatalogStage;
+  readonly showStageBadge?: boolean;
   readonly access: readonly CatalogAccessOffer[];
   readonly capabilities: readonly CatalogCapability[];
   readonly qualification: {
@@ -358,6 +359,8 @@ export const catalogRecords: readonly CatalogRecord[] = [
       "En tenantspecifik testbank skapar syntetiska kontoutdrag och betalningsrespons via File Exchange-funktionerna i det befintliga ISECure REST API:t. Styr scenarier och simuleringskörningar via Bank Simulator API.",
     ),
     stage: "beta",
+    // Product owner: omit the marketing badge; qualification and access stay explicit.
+    showStageBadge: false,
     access: subscribedTestAccess,
     visibility: "soft-launch",
     routes: routeSet("bank-simulator"),
@@ -1207,7 +1210,7 @@ export const catalogUi = {
     direction: "Suunta",
     capability: "Kyvykkyys",
     limitation: "Rajaukset",
-    faq: "Usein kysyttyä",
+    faq: "Hyviä kysymyksiä",
     glossary: "Sanasto",
     inputs: "Sisään",
     outputs: "Ulos",
@@ -1240,7 +1243,7 @@ export const catalogUi = {
     direction: "Direction",
     capability: "Capability",
     limitation: "Limitations",
-    faq: "Frequently asked questions",
+    faq: "Good questions",
     glossary: "Glossary",
     inputs: "Input",
     outputs: "Output",
@@ -1273,7 +1276,7 @@ export const catalogUi = {
     direction: "Riktning",
     capability: "Funktion",
     limitation: "Avgränsningar",
-    faq: "Vanliga frågor",
+    faq: "Bra frågor",
     glossary: "Ordlista",
     inputs: "In",
     outputs: "Ut",

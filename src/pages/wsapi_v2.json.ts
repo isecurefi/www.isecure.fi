@@ -281,6 +281,11 @@ Processing uses its separate production endpoint at https://processing-api.isecu
         "List, upload, download, and remove bank files through the WS Channel.",
     },
     {
+      name: "Providers",
+      description:
+        "Maventa and MobilePay connection setup with your own authorized provider credentials. No bank certificate is issued. Read-only invoices and reports; no shared ISECure partner credentials.",
+    },
+    {
       name: "Account",
       description:
         "Registration, verification, password recovery, and account setup.",
@@ -314,6 +319,7 @@ Processing uses its separate production endpoint at https://processing-api.isecu
   publishedSpec["x-tagGroups"] = [
     { name: "Authentication & sessions", tags: ["Session"] },
     { name: "Bank file exchange", tags: ["Files"] },
+    { name: "Maventa & MobilePay", tags: ["Providers"] },
     {
       name: "Account administration",
       tags: ["Account", "Certs", "Pgp"],

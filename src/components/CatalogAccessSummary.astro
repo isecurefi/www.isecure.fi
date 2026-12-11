@@ -14,9 +14,17 @@ interface Props {
   access: readonly CatalogAccessOffer[];
   compact?: boolean;
   card?: boolean;
+  showStageBadge?: boolean;
 }
 
-const { lang, stage, access, compact = false, card = false } = Astro.props;
+const {
+  lang,
+  stage,
+  access,
+  compact = false,
+  card = false,
+  showStageBadge = true,
+} = Astro.props;
 const ui = catalogUi[lang];
 // A product offered only in test (e.g. Bank Simulator) is test-only by nature.
 const testOnly = access.length === 1 && access[0].environment === "test";
@@ -34,17 +42,21 @@ const testOnly = access.length === 1 && access[0].environment === "test";
         <div class="catalog-card-title">
           <slot name="title" />
         </div>
-        <span
-          class:list={["catalog-stage-badge", `is-${stage}`]}
-          data-card-labels="true"
-        >
-          {stageLabel(stage, lang)}
-        </span>
+        {showStageBadge && (
+          <span
+            class:list={["catalog-stage-badge", `is-${stage}`]}
+            data-card-labels="true"
+          >
+            {stageLabel(stage, lang)}
+          </span>
+        )}
       </div>
     ) : (
-      <span class:list={["catalog-stage-badge", `is-${stage}`]}>
-        {stageLabel(stage, lang)}
-      </span>
+      showStageBadge && (
+        <span class:list={["catalog-stage-badge", `is-${stage}`]}>
+          {stageLabel(stage, lang)}
+        </span>
+      )
     )
   }
   <slot />

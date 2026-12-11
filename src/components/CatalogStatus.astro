@@ -15,7 +15,12 @@ const externalCta = /^https?:\/\//u.test(record.cta.href[lang]);
 
 <section class="catalog-status" aria-labelledby={`${record.id}-status`}>
   <div class="catalog-status-copy">
-    <CatalogAccessSummary {lang} stage={record.stage} access={record.access} />
+    <CatalogAccessSummary
+      {lang}
+      stage={record.stage}
+      showStageBadge={record.showStageBadge}
+      access={record.access}
+    />
     <h2 id={`${record.id}-status`}>{ui.qualification}</h2>
     <h3>{record.qualification.label[lang]}</h3>
     <p>{record.qualification.scope[lang]}</p>

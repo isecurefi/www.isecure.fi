@@ -19,6 +19,9 @@ is never a public availability or superiority claim.
   `/se/`.
 - Reusable page content belongs in `src/components/`; route wrappers belong in
   `src/pages/`.
+- Keep Finnish, English and Swedish copy and page structure aligned in every
+  change, including headings, hero text and removed sections. Update all existing
+  translations together unless the owner explicitly requests a language-specific change.
 - Every indexable translated page must have a self-canonical URL and reciprocal
   `fi`, `en`, `sv`, and `x-default` hreflang links.
 - Use trailing-slash canonical URLs. The CloudFront viewer-request function in
@@ -271,3 +274,20 @@ Owner decision (2026-12-11): the order portal does not use Turnstile. Preserve i
 atomic email/IP limits, 60-second cooldown and global send budget instead. The
 existing contact-form guidance is separate. Publish immutable Lambda versions and
 route API/queue/stream calls through the current alias; retain rollback versions.
+
+Owner decision (2026-12-11): omit the Bank Simulator Beta marketing badge using
+`showStageBadge: false` in the product registry. Keep its test-only access and
+synthetic-data limitations visible; this wording change does not qualify additional
+capabilities or promote the separate simulator control API.
+
+## Maventa and MobilePay provider setup
+
+Production V2 exposes these account-owned credential connections. Keep them distinct
+from bank certificate enrollment in navigation, examples and onboarding. Recommend
+PUT `/providers/{provider}/connection`; document `/certs/{provider}` only as legacy
+compatibility with a JSON-string Code, never a bank activation PIN. ISECure does not
+create partner credentials or provide shared provider keys. Provider entitlement,
+account-owned credentials and source scope are separate requirements. Maventa exposes
+received-invoice details JSON; MobilePay exposes funds/fees reports, not payment
+initiation. MobilePay uses real production reporting even through the test API.
+Keep the supported-services scope and all FI/EN/SE homepage wording aligned.

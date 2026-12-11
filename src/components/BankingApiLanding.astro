@@ -23,32 +23,12 @@ interface Props {
 
 const { lang } = Astro.props;
 const benefitIcons: IconName[] = ["bolt", "key", "shield", "code"];
-const sdkLinks = [
-  {
-    title: "TypeScript SDK",
-    href: "https://github.com/isecurefi/isecure-ts-client",
-  },
-  {
-    title: "Python SDK (Beta)",
-    href: "https://github.com/isecurefi/isecure-py-client",
-  },
-  {
-    title: "C# SDK (Beta)",
-    href: "https://github.com/isecurefi/isecure-cs-client",
-  },
-  {
-    title: "Rust SDK (Beta)",
-    href: "https://github.com/isecurefi/isecure-rust-client",
-  },
-  { title: "PHP SDK / wscli", href: "https://isecurefi.github.io/wscli-php/" },
-];
 
 const content = {
   fi: {
-    eyebrow:
-      "Tekoäly kirjoittaa integraatiokoodin päivissä. Pankkien hyväksyntätestaus vie silti kuukausia.",
-    title: "Yksi API, kaikki pankit",
-    lead: "ISECure on jo tuotannossa tuettujen suomalaisten pankkien kanssa, joten tiimisi ei toista pankkikohtaista hyväksyntätestausta. Ohjelmistosi lähettää maksuaineistot ja noutaa tiliotteet yhden API:n kautta. Me hoidamme pankkiyhteyden, varmenteiden uusinnat ja pankkiavainten suojatun säilytyksen. Te vastaatte maksujen hyväksymisestä.",
+    eyebrow: "Valmiit pankkiyhteydet – nopeammin tuotantoon",
+    title: "Pankit ja talouspalvelut – yksi API",
+    lead: "Maksuaineistot, tiliotteet, Maventan laskutiedot ja MobilePay-raportit yhden API:n kautta. Me huolehdimme yhteyksistä ja avainten turvallisesta säilytyksestä. Teillä säilyvät maksujen hyväksyntä ja omat allekirjoitusavaimet.",
     icp: "Suunniteltu ohjelmistoyrityksille: taloushallinnon, ERP:n, laskutuksen ja rahoituksen tuotteille, jotka tarvitsevat pankkiyhteydet.",
     primaryCta: "Aloita testirajapinnalla",
     secondaryCta: "Katso OpenAPI-dokumentaatio",
@@ -97,20 +77,6 @@ const content = {
         text: "Allekirjoitatte maksuaineiston omilla OpenPGP-avaimillanne (esim. GPG). ISECure tarkistaa allekirjoitukset pankkikohtaisen käytäntönne mukaan ennen lähetystä. Allekirjoituksenne salaiset avaimet pysyvät teillä.",
       },
     ],
-    architectureTitle: "Miten integraatio toimii",
-    architectureEyebrow: "Arkkitehtuuri",
-    architectureLead:
-      "Kehittäjä lähettää ja noutaa pankkiaineistoja API:n kautta. ISECure hoitaa pankkien WS-liikenteen, varmenteet, avainsäilytyksen ja operatiivisen valvonnan.",
-    flow: [
-      "Sovellus",
-      "Client-SDK",
-      "ISECure WS-Kanava API",
-      "Pankit ja WS-kanava",
-    ],
-    infrastructureOption: {
-      title: "AWS API Gateway, WAF ja asiakaskohtaiset rajat",
-      text: "Rajapinta toimii serverless AWS -arkkitehtuurissa, API Gatewayn ja WAF:n takana. Asiakaskohtaiset käyttörajat suojaavat palvelua ruuhkapiikeiltä ja estävät muiden integraatioiden häiriöitä vaikuttamasta omaan käyttöön.",
-    },
     managementApp: {
       eyebrow: "ISECure Admin",
       title: "Hallintasovellus integraattoreille",
@@ -130,7 +96,9 @@ const content = {
       screenshotsNote:
         "Kuvat sovelluksen näkymistä esimerkkitiedoilla. Ei oikeita asiakastietoja. Avaa kuva suurempana napsauttamalla.",
     },
-    banksTitle: "Tuetut pankit",
+    banksTitle: "Tuetut pankit ja palvelut",
+    servicesNote:
+      "Maventa: vastaanotettujen laskujen tiedot. MobilePay: varojen ja kulujen raportit. Palvelut edellyttävät omia palvelutunnuksia ja erillistä käyttöoikeutta.",
     banksEyebrow: "Kattavuus",
     banks:
       "ISECure yhdistää samaan integraatiomalliin pankit kuten Nordea, OP, Danske Bank, S-Pankki ja Ålandsbanken sekä Samlink- ja Crosskey-yhteyksien kautta Aktian, POP Pankin, Säästöpankin ja OmaSP:n. Pankkiaineistot kulkevat palvelun läpi ilman aineistotyyppikohtaista suodatusta tai prosessointia.",
@@ -171,7 +139,7 @@ const content = {
       "Esimerkki: loppuasiakkailla yhteensä 20 tiliä = 18 € + 40 € = 58 €/kk.",
     pricingNote:
       "Vuosilaskutus · Tililisenssit 10 lisenssin paketeissa · Hintoihin lisätään ALV",
-    faqTitle: "Usein kysyttyä",
+    faqTitle: "Hyviä kysymyksiä",
     faqEyebrow: "Kysymykset",
     faqs: [
       {
@@ -200,13 +168,11 @@ const content = {
       },
     ],
     docsCta: "WSAPI v2 dokumentaatio",
-    openApiCta: "OpenAPI JSON",
   },
   en: {
-    eyebrow:
-      "AI writes integration code in days. Bank verification still takes months.",
-    title: "One API, all the banks",
-    lead: "ISECure is already in production with the supported Finnish banks, so your team doesn't repeat the bank-by-bank verification. Your product sends payment files and fetches statements through one API. We handle the bank connection, certificate renewals, and protected storage of bank keys. You remain responsible for approving payments.",
+    eyebrow: "Ready-made bank connections – go live faster",
+    title: "Banks and financial services – one API",
+    lead: "Payment files, bank statements, Maventa invoice data and MobilePay reports through one API. We take care of the connections and secure key storage. You retain control of payment approval and your own signing keys.",
     icp: "Built for software companies: accounting, ERP, invoicing, and finance products that need bank connectivity.",
     primaryCta: "Start with the test API",
     secondaryCta: "View OpenAPI docs",
@@ -255,20 +221,6 @@ const content = {
         text: "You sign payment files with your own OpenPGP keys (for example, GPG). ISECure checks the signatures against your per-bank policy before submission. Your private signing keys stay with you.",
       },
     ],
-    architectureTitle: "What happens in the integration",
-    architectureEyebrow: "Architecture",
-    architectureLead:
-      "Developers send and retrieve bank files through the API. ISECure handles bank WS traffic, certificates, key storage, and operational monitoring.",
-    flow: [
-      "Application",
-      "Client SDK",
-      "ISECure WS-Channel API",
-      "Banks and WS-channel",
-    ],
-    infrastructureOption: {
-      title: "AWS API Gateway, WAF, and customer-specific limits",
-      text: "The API runs on a serverless AWS architecture behind API Gateway and WAF. Customer-specific rate limits protect the service from traffic spikes and keep other integrations from becoming noisy neighbours.",
-    },
     managementApp: {
       eyebrow: "ISECure Admin",
       title: "Administration app for integrators",
@@ -288,7 +240,9 @@ const content = {
       screenshotsNote:
         "Application views with synthetic example data. No real customer information. Select an image to enlarge it.",
     },
-    banksTitle: "Supported banks",
+    banksTitle: "Supported banks and services",
+    servicesNote:
+      "Maventa: received invoice data. MobilePay: funds and fees reports. These services require your own provider credentials and separate access enablement.",
     banksEyebrow: "Coverage",
     banks:
       "ISECure connects the same integration model to banks such as Nordea, OP, Danske Bank, S-Bank, and Ålandsbanken, plus Aktia, POP Bank, Savings Bank, and OmaSP through Samlink and Crosskey connections. Bank files pass through the service without file-type-specific filtering or processing.",
@@ -329,7 +283,7 @@ const content = {
       "Example: 20 end-customer accounts in total = 18 € + 40 € = 58 €/month.",
     pricingNote:
       "Annual billing · Account licenses in packages of 10 · VAT added on top",
-    faqTitle: "Frequently asked questions",
+    faqTitle: "Good questions",
     faqEyebrow: "FAQ",
     faqs: [
       {
@@ -358,13 +312,11 @@ const content = {
       },
     ],
     docsCta: "WSAPI v2 documentation",
-    openApiCta: "OpenAPI JSON",
   },
   se: {
-    eyebrow:
-      "AI skriver integrationskoden på några dagar. Bankernas verifiering tar fortfarande månader.",
-    title: "Ett API, alla banker",
-    lead: "ISECure är redan i produktion med de finländska banker som stöds, så ert team behöver inte upprepa verifieringen bank för bank. Er produkt skickar betalningsfiler och hämtar kontoutdrag via ett API. Vi sköter bankförbindelsen, certifikatförnyelser och skyddad lagring av banknycklar. Ni ansvarar för att godkänna betalningarna.",
+    eyebrow: "Färdiga bankförbindelser – snabbare till produktion",
+    title: "Banker och ekonomitjänster – ett API",
+    lead: "Betalningsfiler, kontoutdrag, fakturauppgifter från Maventa och MobilePay-rapporter via ett API. Vi tar hand om förbindelserna och säker förvaring av nycklar. Ni behåller kontrollen över godkännandet av betalningar och era egna signeringsnycklar.",
     icp: "Byggt för mjukvarubolag: bokföring, ERP, fakturering och finansprodukter som behöver bankförbindelser.",
     primaryCta: "Börja med test-API:t",
     secondaryCta: "Visa OpenAPI-dokumentation",
@@ -413,20 +365,6 @@ const content = {
         text: "Ni signerar betalningsfiler med egna OpenPGP-nycklar (till exempel GPG). ISECure kontrollerar signaturerna enligt er bankspecifika policy före överföringen. Era privata signeringsnycklar stannar hos er.",
       },
     ],
-    architectureTitle: "Vad som sker i integrationen",
-    architectureEyebrow: "Arkitektur",
-    architectureLead:
-      "Utvecklare skickar och hämtar bankfiler via API:t. ISECure hanterar bankernas WS-trafik, certifikat, nyckellagring och operativ övervakning.",
-    flow: [
-      "Applikation",
-      "Klient-SDK",
-      "ISECure WS-Kanal API",
-      "Banker och WS-kanal",
-    ],
-    infrastructureOption: {
-      title: "AWS API Gateway, WAF och kundspecifika gränser",
-      text: "API:t körs på en serverless AWS-arkitektur bakom API Gateway och WAF. Kundspecifika användningsgränser skyddar tjänsten mot trafiktoppar och hindrar andra integrationer från att störa er användning.",
-    },
     managementApp: {
       eyebrow: "ISECure Admin",
       title: "Administrationsapp för integratörer",
@@ -446,7 +384,9 @@ const content = {
       screenshotsNote:
         "Applikationsvyer med syntetiska exempeldata. Inga riktiga kunduppgifter. Välj en bild för att förstora den.",
     },
-    banksTitle: "Stödda banker",
+    banksTitle: "Stödda banker och tjänster",
+    servicesNote:
+      "Maventa: uppgifter om mottagna fakturor. MobilePay: rapporter om medel och avgifter. Tjänsterna kräver egna tjänsteuppgifter och separat aktivering av åtkomst.",
     banksEyebrow: "Täckning",
     banks:
       "ISECure kopplar samma integrationsmodell till banker som Nordea, OP, Danske Bank, S-Bank och Ålandsbanken samt Aktia, POP Banken, Sparbanken och OmaSP via Samlink- och Crosskey-förbindelser. Bankfiler passerar genom tjänsten utan filtypsspecifik filtrering eller bearbetning.",
@@ -487,7 +427,7 @@ const content = {
       "Exempel: 20 slutkundskonton totalt = 18 € + 40 € = 58 €/mån.",
     pricingNote:
       "Årsfakturering · Kontolicenser i paket om 10 · Moms tillkommer",
-    faqTitle: "Vanliga frågor",
+    faqTitle: "Bra frågor",
     faqEyebrow: "FAQ",
     faqs: [
       {
@@ -516,7 +456,6 @@ const content = {
       },
     ],
     docsCta: "WSAPI v2 dokumentation",
-    openApiCta: "OpenAPI JSON",
   },
 };
 
@@ -554,7 +493,6 @@ const t = content[lang];
     </div>
   </section>
 
-  <OrderOffer source="homepage" {lang} />
   <section class="landing-section references-section" id="references">
     <div class="landing-inner">
       <References lang={lang} />
@@ -622,10 +560,13 @@ const t = content[lang];
         lead={t.banks}
       />
       <div class="bank-logo-panel">
-        <BankLogos />
+        <BankLogos {lang} />
       </div>
+      <p class="provider-coverage-note">{t.servicesNote}</p>
     </div>
   </section>
+
+  <OrderOffer source="homepage" {lang} />
 
   <Section id="model">
     <Split sticky>
@@ -648,69 +589,6 @@ const t = content[lang];
           icon: benefitIcons[index],
         }))}
       />
-    </Split>
-  </Section>
-
-  <Section id="api" tone="band">
-    <Split reverse align="center">
-      <SectionHeading
-        slot="side"
-        eyebrow={t.architectureEyebrow}
-        title={t.architectureTitle}
-        lead={t.architectureLead}
-      >
-        <Actions>
-          <Button
-            href="/wsapi_v2/"
-            data-analytics-content-type="developer_resource"
-            data-analytics-item-id="file-exchange-api-reference"
-            data-analytics-source="homepage-architecture">{t.docsCta}</Button
-          >
-          <Button
-            variant="secondary"
-            href="/wsapi_v2.json"
-            data-analytics-content-type="developer_resource"
-            data-analytics-item-id="file-exchange-openapi"
-            data-analytics-source="homepage-architecture">{t.openApiCta}</Button
-          >
-        </Actions>
-      </SectionHeading>
-      <div class="flow-panel" aria-label={t.architectureTitle}>
-        {
-          t.flow.map((step, index) => (
-            <>
-              <div class="flow-step">
-                <span class="step-number">{index + 1}</span>
-                <div>
-                  <strong>{step}</strong>
-                  {index === 1 && (
-                    <p class="flow-links">
-                      {sdkLinks.map((sdk) => (
-                        <a
-                          href={sdk.href}
-                          target="_blank"
-                          rel="noopener"
-                          data-analytics-content-type="developer_resource"
-                          data-analytics-source="homepage-architecture"
-                        >
-                          {sdk.title}
-                        </a>
-                      ))}
-                    </p>
-                  )}
-                </div>
-              </div>
-              {index < t.flow.length - 1 && (
-                <div class="flow-line" aria-hidden="true" />
-              )}
-            </>
-          ))
-        }
-        <aside class="flow-callout flow-callout-secondary">
-          <h3>{t.infrastructureOption.title}</h3>
-          <p>{t.infrastructureOption.text}</p>
-        </aside>
-      </div>
     </Split>
   </Section>
 
@@ -847,7 +725,7 @@ const t = content[lang];
 </article>
 
 <script>
-  // One API, all the banks: payment files flow from the secured hub to every
+  // Banks and financial services – one API: payment files flow from the secured hub to every
   // bank, statements flow back, and lanes near the pointer light up.
   type Point = { x: number; y: number };
   const canvas = document.querySelector<HTMLCanvasElement>(".hero-network");
@@ -1059,6 +937,15 @@ const t = content[lang];
 </script>
 
 <style>
+  .provider-coverage-note {
+    max-width: 760px;
+    margin: 20px auto 0;
+    text-align: center;
+    color: var(--landing-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
   .landing-inner {
     width: min(1180px, calc(100% - 40px));
     margin: 0 auto;
@@ -1131,7 +1018,7 @@ const t = content[lang];
 
   .lead {
     color: var(--landing-muted);
-    font-size: clamp(1.2rem, 1.55vw, 1.38rem);
+    font-size: clamp(1.35rem, 1.9vw, 1.65rem);
     line-height: 1.6;
     margin: 24px 0 0;
     max-width: 780px;
@@ -1195,13 +1082,6 @@ const t = content[lang];
 
   .bank-section {
     background: var(--landing-band);
-  }
-
-  .flow-panel {
-    background: var(--landing-card);
-    border: 1px solid var(--landing-line);
-    border-radius: 8px;
-    padding: 22px;
   }
 
   .admin-grid {
@@ -1326,67 +1206,6 @@ const t = content[lang];
     pointer-events: none;
     position: absolute;
     z-index: -1;
-  }
-
-  .flow-step {
-    align-items: center;
-    display: grid;
-    grid-template-columns: 42px 1fr;
-    gap: 14px;
-  }
-
-  .flow-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    margin: 6px 0 0;
-  }
-
-  .flow-links a {
-    color: var(--landing-accent);
-    font-size: 0.92rem;
-    font-weight: 700;
-    text-underline-offset: 0.2em;
-  }
-
-  .step-number,
-  .flow-step .step-number {
-    align-items: center;
-    background: var(--landing-accent);
-    border-radius: 999px;
-    box-shadow: 0 0 0 6px rgba(79, 209, 197, 0.16);
-    color: var(--landing-bg);
-    display: inline-flex;
-    font-weight: 800;
-    height: 42px;
-    justify-content: center;
-    width: 42px;
-  }
-
-  .flow-line {
-    background: var(--landing-line);
-    height: 28px;
-    margin: 7px 0 7px 20px;
-    width: 2px;
-  }
-
-  .flow-callout {
-    background: rgba(79, 209, 197, 0.08);
-    border: 1px solid rgba(79, 209, 197, 0.24);
-    border-radius: 8px;
-    margin-top: 22px;
-    padding: 18px;
-  }
-
-  .flow-callout h3 {
-    font-size: 1rem;
-    margin: 0 0 8px;
-  }
-
-  .flow-callout p {
-    color: var(--landing-muted);
-    line-height: 1.65;
-    margin: 0;
   }
 
   .bank-logo-panel {

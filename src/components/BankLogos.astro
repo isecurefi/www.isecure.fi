@@ -1,5 +1,27 @@
 ---
-const banks = [
+import type { Lang } from "../types";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const labels = {
+  fi: {
+    coverage: "Tuetut pankit ja palvelut",
+    invoices: "Laskutiedot",
+    reports: "Varat ja kulut",
+  },
+  en: {
+    coverage: "Supported banks and services",
+    invoices: "Invoice data",
+    reports: "Funds and fees",
+  },
+  se: {
+    coverage: "Stödda banker och tjänster",
+    invoices: "Fakturauppgifter",
+    reports: "Medel och avgifter",
+  },
+}[lang];
+const banks: Array<{ name: string; logo?: string; detail?: string }> = [
   { name: "Aktia", logo: "/images/bank_icons/aktia_logo.png" },
   { name: "Ålandsbanken", logo: "/images/bank_icons/alandsbanken_logo.gif" },
   { name: "Danske Bank", logo: "/images/bank_icons/danske_bank_logo.png" },
@@ -10,23 +32,32 @@ const banks = [
   { name: "SEB", logo: "/images/bank_icons/SEBlogo.png" },
   { name: "Samlink", logo: "/images/bank_icons/samlink-logo.svg" },
   { name: "Crosskey", logo: "/images/bank_icons/crosskey-logo.svg" },
+  { name: "Maventa", detail: labels.invoices },
+  { name: "MobilePay", detail: labels.reports },
 ];
 ---
 
-<div class="bank-logos" aria-label="Supported bank logos">
+<div class="bank-logos" aria-label={labels.coverage}>
   <div class="bank-logo-track">
     {
       [false, true].map((duplicate) => (
         <div class="bank-logo-set" aria-hidden={duplicate ? "true" : undefined}>
           {banks.map((bank) => (
             <div class="bank-logo-tile">
-              <img
-                src={bank.logo}
-                alt={duplicate ? "" : `${bank.name} logo`}
-                class="bank-icon"
-                loading="lazy"
-                decoding="async"
-              />
+              {bank.logo ? (
+                <img
+                  src={bank.logo}
+                  alt={duplicate ? "" : `${bank.name} logo`}
+                  class="bank-icon"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="service-name">
+                  <strong>{bank.name}</strong>
+                  <small>{bank.detail}</small>
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -81,6 +112,20 @@ const banks = [
     justify-content: center;
     min-width: 112px;
     padding: 10px 14px;
+  }
+
+  .service-name {
+    display: grid;
+    gap: 2px;
+    text-align: center;
+    color: #184d56;
+  }
+  .service-name strong {
+    font-size: 19px;
+  }
+  .service-name small {
+    font-size: 12px;
+    color: #475569;
   }
 
   .bank-icon {

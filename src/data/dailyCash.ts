@@ -227,7 +227,7 @@ export const dailyCashContent = {
       action: "Keskustele design-kumppanuudesta",
     },
     faq: {
-      eyebrow: "Usein kysyttyä",
+      eyebrow: "Hyviä kysymyksiä",
       title: "Mitä Daily Cash on — ja mitä se ei ole",
       items: [
         {
@@ -443,7 +443,7 @@ export const dailyCashContent = {
       action: "Discuss a design-partner pilot",
     },
     faq: {
-      eyebrow: "Frequently asked questions",
+      eyebrow: "Good questions",
       title: "What Daily Cash is — and is not",
       items: [
         {
@@ -662,7 +662,7 @@ export const dailyCashContent = {
       action: "Diskutera ett designpartnerprojekt",
     },
     faq: {
-      eyebrow: "Vanliga frågor",
+      eyebrow: "Bra frågor",
       title: "Vad Daily Cash är — och inte är",
       items: [
         {

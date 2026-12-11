@@ -99,7 +99,7 @@ export const bankSimulatorContent: Record<Lang, SimulatorContent> = {
       {
         title: "Kiinteän File Exchange -esimerkin rajat",
         paragraphs: [
-          "Nykyinen Beta-versio käyttää yhtä kiinteää synteettistä tiliä, alkusaldoa ja determinististä oletusskenaariota.",
+          "Nykyinen versio käyttää yhtä kiinteää synteettistä tiliä, alkusaldoa ja determinististä oletusskenaariota.",
         ],
         items: [
           "Ei asiakkaan määrittämiä simulaattoripankkeja, tilejä tai alkusaldoja",
@@ -192,7 +192,7 @@ export const bankSimulatorContent: Record<Lang, SimulatorContent> = {
       {
         title: "Limits of the fixed File Exchange example",
         paragraphs: [
-          "The current Beta product uses one fixed synthetic account, opening balance, and deterministic default scenario.",
+          "The current product uses one fixed synthetic account, opening balance, and deterministic default scenario.",
         ],
         items: [
           "No custom banks, accounts or opening balances in this fixed example",
@@ -285,7 +285,7 @@ export const bankSimulatorContent: Record<Lang, SimulatorContent> = {
       {
         title: "Begränsningar i det fasta File Exchange-exemplet",
         paragraphs: [
-          "Den nuvarande Beta-produkten använder ett fast syntetiskt konto, startsaldo och deterministiskt standardscenario.",
+          "Den nuvarande produkten använder ett fast syntetiskt konto, startsaldo och deterministiskt standardscenario.",
         ],
         items: [
           "Inga kunddefinierade simulatorbanker, konton eller startsaldon",

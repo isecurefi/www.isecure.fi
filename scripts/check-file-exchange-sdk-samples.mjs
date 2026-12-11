@@ -52,6 +52,7 @@ try {
     strict: true,
     noEmit: true,
     skipLibCheck: true,
+    paths: { "isecure-ts-client": [resolve(sdk, "dist/index.d.ts")] },
     types: [],
   });
   const diagnostics = ts.getPreEmitDiagnostics(program);

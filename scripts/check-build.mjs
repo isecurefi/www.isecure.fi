@@ -688,12 +688,22 @@ for (const [
   if (
     count(
       html,
-      /<article\b[^>]*data-catalog-entry="[^"]+"[^>]*>[\s\S]*?<h3[\s\S]*?<\/h3>[\s\S]*?data-card-labels="true"[\s\S]*?data-card-content[\s\S]*?data-card-access="true"[\s\S]*?<\/article>/gu,
+      /<article\b[^>]*data-catalog-entry="[^"]+"[^>]*>[\s\S]*?<h3[\s\S]*?<\/h3>[\s\S]*?data-card-content[\s\S]*?data-card-access="true"[\s\S]*?<\/article>/gu,
     ) !== 3
   ) {
     failures.push(
-      `${relativeFile}: card order must be product name and right-side label, then content and access`,
+      `${relativeFile}: card order must be product name, then content and access`,
     );
+  }
+  for (const [, id, card] of html.matchAll(
+    /<article\b[^>]*data-catalog-entry="([^"]+)"[^>]*>([\s\S]*?)<\/article>/gu,
+  )) {
+    const hasBadge = card.includes('data-card-labels="true"');
+    if (hasBadge !== (id !== "bank-simulation")) {
+      failures.push(
+        `${relativeFile}: incorrect maturity badge visibility for ${id}`,
+      );
+    }
   }
   if (
     /Available and testable products|Developer surfaces|Products and APIs|Tuotteet ja API:t|Produkter och API:er/iu.test(
@@ -1039,7 +1049,7 @@ if (!llmsText.includes("https://www.isecure.fi/en/processing-api/")) {
   failures.push("llms.txt does not link to the Processing API guide");
 }
 for (const requiredAccessStatement of [
-  "Beta test-environment enrollment",
+  "Test-environment enrollment",
   "Beta payment preparation",
   "registration, a paid subscription, and an access request are required",
 ]) {
@@ -1091,7 +1101,7 @@ const packageManifest = JSON.parse(
   readFileSync(join(root, "package.json"), "utf8"),
 );
 const dependencyLock = readFileSync(join(root, "yarn.lock"), "utf8");
-const expectedOperations = 37;
+const expectedOperations = 51; // 37 existing operations plus 14 read/setup provider operations.
 const rendererVersion =
   packageManifest.dependencies?.["@scalar/api-reference"] ?? "";
 if (!/^\d+\.\d+\.\d+$/.test(rendererVersion)) {
@@ -1275,6 +1285,48 @@ for (const operation of publishedOperations) {
   }
 }
 
+// Provider setup must remain distinct from bank certificate enrollment and expose no file writes.
+for (const provider of ["maventa", "mobilepay"]) {
+  const expected = {
+    [`/certs/${provider}`]: ["post"],
+    [`/files/${provider}`]: ["get"],
+    [`/files/${provider}/{FileType}/{FileReference}`]: ["get"],
+    [`/providers/${provider}/check`]: ["get"],
+    [`/providers/${provider}/connection`]: ["delete", "get", "put"],
+  };
+  for (const [path, methods] of Object.entries(expected)) {
+    const actual = Object.keys(rawSpec.paths[path] ?? {})
+      .filter((m) => httpMethods.has(m))
+      .sort();
+    if (JSON.stringify(actual) !== JSON.stringify(methods))
+      failures.push(`Provider operation scope differs: ${path}`);
+    for (const method of methods) {
+      const op = rawSpec.paths[path]?.[method];
+      if (
+        JSON.stringify(op?.security) !==
+        JSON.stringify([{ "X-Api-Key": [], Authorizer: [] }])
+      )
+        failures.push(`Provider authentication differs: ${method} ${path}`);
+      if (!op?.tags?.includes("Providers"))
+        failures.push(
+          `Provider setup is missing from its own navigation: ${path}`,
+        );
+    }
+  }
+  if (
+    !rawSpec.paths[`/certs/${provider}`].post.description.includes(
+      "not a bank activation PIN",
+    )
+  )
+    failures.push(`Provider compatibility enrollment is unclear: ${provider}`);
+}
+if (
+  !rawSpec.info.description.includes(
+    "Provider setup is not bank certificate enrollment",
+  )
+)
+  failures.push("Provider setup comparison is missing");
+
 const tagGroups = rawSpec["x-tagGroups"] ?? [];
 const groupedTags = new Set(tagGroups.flatMap((group) => group.tags ?? []));
 for (const requiredTag of [
@@ -1284,6 +1336,7 @@ for (const requiredTag of [
   "Certs",
   "Pgp",
   "Integrator",
+  "Providers",
   "Audit",
   "Schemas",
 ]) {

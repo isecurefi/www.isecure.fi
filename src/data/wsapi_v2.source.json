@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/isecurefi/wsapi-v2",
-  "source": "https://raw.githubusercontent.com/isecurefi/wsapi-v2/3bf2a13b3e20cab1861fc0af69e114f13926eab8/wsapi_v2.json",
-  "ref": "3bf2a13",
-  "commit": "3bf2a13b3e20cab1861fc0af69e114f13926eab8"
+  "source": "https://raw.githubusercontent.com/isecurefi/wsapi-v2/d979f3ea51ef91a1991d8d7acbfd18cdf08e103c/wsapi_v2.json",
+  "ref": "d979f3e",
+  "commit": "d979f3ea51ef91a1991d8d7acbfd18cdf08e103c"
 }
