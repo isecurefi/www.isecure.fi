@@ -1,0 +1,377 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Section from "../components/ui/Section.astro";
+import Card from "../components/ui/Card.astro";
+import Button from "../components/ui/Button.astro";
+import "../styles/order-preview.css";
+import orderConfig from "../data/order-service.json";
+interface Props {
+  connected?: boolean;
+  initialView?: "order" | "status";
+}
+const { connected = false, initialView = "order" } = Astro.props;
+---
+
+<Layout
+  title="Pankkisimulaattorin tilaus"
+  lang="fi"
+  description="Pankkisimulaattorin tilaus ja käyttöönotto."
+  robots="noindex, nofollow, noarchive"
+  canonicalUrl={null}
+  fullWidth
+  showContact={false}
+  showLanguageSwitcher={false}
+  enableAnalytics={false}
+>
+  <PageHero
+    compact
+    eyebrow="Pankkisimulaattori · Beta · Testiympäristö"
+    title="Testaa integraatiosi rauhassa."
+    lead={connected
+      ? "150 € / 3 kk + ALV. Vahvista sähköpostisi ja tilaa yritykselle."
+      : "150 € / 3 kk + ALV. Tilaa yritykselle ilman uutta kirjautumista."}
+  />
+  <Section spacing="compact" class="order-preview-shell">
+    <div
+      class="order-preview"
+      data-order-connected={connected || undefined}
+      data-api={connected ? orderConfig.apiUrl : undefined}
+      data-sitekey={connected ? orderConfig.siteKey : undefined}
+      data-initial-view={initialView}
+    >
+      {
+        connected ? (
+          <div class="preview-banner" id="service-mode" role="status">
+            Haetaan tilauspalvelun tiedot…
+          </div>
+        ) : (
+          <div class="preview-banner">
+            Paikallinen esikatselu · Tilauksia ei lähetetä eikä kirjata
+            laskutukseen
+          </div>
+        )
+      }
+      <nav class="order-nav" aria-label="Tilauspalvelu">
+        <Button data-view="order" aria-current="page">Tilaa</Button>
+        <Button data-view="status" variant="secondary">Oma tilaus</Button>
+      </nav>
+
+      <div id="notice" role="status" aria-live="polite"></div>
+      {
+        connected && (
+          <section id="confirmation" hidden>
+            <Card>
+              <>
+                <h2>Vahvista tilaus</h2>
+                <div id="confirmation-details" />
+                <p>
+                  Saat laskun sähköpostiin. Jakso alkaa erikseen
+                  vahvistettavasta aktivoinnista.
+                </p>
+                <div class="actions">
+                  <>
+                    <Button id="confirm-order">
+                      Tilaa · 188,25 € sis. ALV
+                    </Button>
+                    <Button id="edit-order" variant="secondary">
+                      Muokkaa tietoja
+                    </Button>
+                  </>
+                </div>
+              </>
+            </Card>
+          </section>
+        )
+      }
+      <section
+        id="order-view"
+        data-order-view
+        hidden={initialView === "status"}
+      >
+        <div class="checkout-layout">
+          <Card
+            ><form id="order-form">
+              <h2>Yrityksen ja tilaajan tiedot</h2>
+              <div class="fields">
+                <label
+                  >Yrityksen nimi<input
+                    class="form-control"
+                    name="company"
+                    required
+                    maxlength="180"
+                    autocomplete="organization"
+                  /></label
+                >
+                <label
+                  >Y-tunnus<input
+                    class="form-control"
+                    name="businessId"
+                    required
+                    pattern="[0-9]{7}-[0-9]"
+                    placeholder="1234567-1"
+                  /></label
+                >
+                <label
+                  >Tilaajan nimi<input
+                    class="form-control"
+                    name="name"
+                    required
+                    maxlength="180"
+                    autocomplete="name"
+                  /></label
+                >
+                <label
+                  >Työsähköposti<input
+                    class="form-control"
+                    name="email"
+                    type="email"
+                    required
+                    maxlength="180"
+                    autocomplete="email"
+                  /></label
+                >
+              </div>
+              <h2 class="subheading">Laskutus</h2>
+              <div class="fields">
+                <label
+                  >Laskutustapa<select
+                    class="form-select"
+                    name="billing"
+                    id="billing"
+                  >
+                    <option value="email">PDF-lasku sähköpostiin</option>
+                    {
+                      !connected && (
+                        <option value="einvoice">Verkkolasku</option>
+                      )
+                    }
+                  </select></label
+                >
+                <label
+                  >Laskutuksen sähköposti<input
+                    class="form-control"
+                    name="billingEmail"
+                    type="email"
+                    maxlength="180"
+                    placeholder="Sama kuin tilaajalla, jos tyhjä"
+                  /></label
+                >
+                <label class="full"
+                  >Laskutusosoite<input
+                    class="form-control"
+                    name="address"
+                    required
+                    maxlength="180"
+                    placeholder="Katuosoite, postinumero ja kaupunki, Suomi"
+                    autocomplete="street-address"
+                  /></label
+                >
+                <div id="einvoice-fields" class="fields full" hidden>
+                  <label
+                    >Verkkolaskuosoite<input
+                      class="form-control"
+                      name="einvoice"
+                      maxlength="50"
+                    /></label
+                  >
+                  <label
+                    >Operaattoritunnus<input
+                      class="form-control"
+                      name="operator"
+                      maxlength="50"
+                    /></label
+                  >
+                </div>
+              </div>
+              <details class="account-details">
+                <summary>Onko kehittäjällä jo ISECuren testitili?</summary>
+                <label
+                  >Testitilin sähköposti (valinnainen)<input
+                    class="form-control"
+                    name="accountEmail"
+                    type="email"
+                    maxlength="180"
+                  /></label
+                >
+                <p class="muted">
+                  Vahvistamme tilin ja käyttöoikeuden ennen aktivointia.
+                  Tilaajan ei tarvitse olla kehittäjä.
+                </p>
+              </details>
+              <label class="check"
+                ><input type="checkbox" name="terms" required /><span
+                  >{
+                    connected
+                      ? "Hyväksyn alla kuvatut tilausehdot ja tilaan yrityksen puolesta."
+                      : "Hyväksyn alla kuvatut tilausehdot tätä paikallista kokeilua varten."
+                  }</span
+                ></label
+              >
+              <Button type="submit" class="wide">
+                {
+                  connected ? (
+                    "Jatka tilauksen vahvistukseen"
+                  ) : (
+                    <>
+                      Tilaa · 188,25 € sis. ALV <span class="tag">DEMO</span>
+                    </>
+                  )
+                }
+              </Button>
+              <p class="muted small">
+                {
+                  connected
+                    ? "Saat PDF-laskun sähköpostiin. Vahvistat tilauksen vielä seuraavassa vaiheessa."
+                    : "Ei maksua nyt. Tilaus tarkistetaan ennen laskun hyväksymistä."
+                }
+              </p>
+              {
+                !connected && (
+                  <Button type="button" variant="link" id="fill-demo">
+                    Täytä esimerkkitiedot
+                  </Button>
+                )
+              }
+            </form></Card
+          >
+          <aside>
+            <div class="offer">
+              <Card tone="accent">
+                <p class="eyebrow">Yksi selkeä testijakso</p>
+                <h2>Pankkisimulaattori</h2>
+                <p class="price">150 € <span>/ 3 kk + ALV</span></p>
+                <ul class="benefits">
+                  <li>File Exchange API:n simulator-pankki</li>
+                  <li>
+                    Pankkiyhteyden kehitys ja testaus synteettisellä aineistolla
+                  </li>
+                  <li>Ohjeet ja olemassa olevat SDK-esimerkit</li>
+                </ul>
+                <p class="muted">
+                  Maksuton testitilin rekisteröinti ja maksullinen simulaattorin
+                  käyttöoikeus ovat eri asioita.
+                </p>
+                <dl class="totals">
+                  <div>
+                    <dt>Kolme kuukautta</dt>
+                    <dd>150,00 €</dd>
+                  </div>
+                  <div>
+                    <dt>ALV 25,5 %</dt>
+                    <dd>38,25 €</dd>
+                  </div>
+                  <div class="total">
+                    <dt>Yhteensä</dt>
+                    <dd>188,25 €</dd>
+                  </div>
+                </dl>
+              </Card>
+            </div>
+            <section class="terms">
+              <h3>
+                {
+                  connected
+                    ? "Tilausehdot"
+                    : "Tilausehdot — ehdotus arvioitavaksi"
+                }
+              </h3>
+              <p>
+                Jakso alkaa aktivoinnista. Ei automaattista jatkoa. Tarkistamme
+                tiedot ja vahvistamme aloitusajan sähköpostitse.
+              </p>
+              <p>
+                Aktivointi maksun kohdistuksen tai erikseen hyväksytyn
+                laskutusluvan jälkeen. Tuotantoyhteydet ja erillinen
+                simulaattorin hallinta-API eivät sisälly tähän tarjoukseen.
+              </p>
+              <p>
+                Kotimaan yritystilaus. Erikoistilanteet ja muut maat: sovitaan
+                erikseen.
+              </p>
+              <a href="/bank-simulator/">Tuotteen nykyinen kuvaus →</a>
+            </section>
+          </aside>
+        </div>
+      </section>
+      <section
+        id="status-view"
+        data-order-view
+        hidden={initialView !== "status"}
+      >
+        <p class="eyebrow">Tilaus ja käyttöönotto</p>
+        <h2>Oma tilaus</h2>
+        <div id="order-status"></div>
+        <section class="login-panel">
+          <Card>
+            <h2>Avaa tilauksesi sähköpostikoodilla</h2>
+            <p class="muted">
+              {
+                connected
+                  ? "Saat kertakäyttöisen koodin tilaajan sähköpostiin."
+                  : "Valinnainen kirjautuminen tilauksiin ja laskuihin."
+              } Pankkitilien hallinta käyttää edelleen erillistä, vahvempaa tunnistautumista.
+            </p>
+            <form id="code-form" class="inline-form">
+              <label
+                >Tilaajan sähköposti<input
+                  class="form-control"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                /></label
+              ><Button type="submit" variant="secondary" disabled={connected}
+                >Pyydä koodi</Button
+              >
+            </form>
+            {
+              connected && (
+                <div
+                  id="turnstile-widget"
+                  aria-label="Vahvista, että olet ihminen"
+                />
+              )
+            }
+            <form id="login-form" class="inline-form" hidden>
+              <label
+                >Kertakäyttöinen koodi<input
+                  class="form-control"
+                  name="code"
+                  required
+                  inputmode="numeric"
+                  pattern="[0-9]{6}"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                /></label
+              ><Button type="submit" variant="primary">Kirjaudu</Button>
+            </form>
+            <p class="muted small">
+              {
+                connected
+                  ? "Koodi on voimassa 10 minuuttia. Kirjautuminen ei vielä tee tilausta."
+                  : "Paikallisessa esikatselussa sähköpostikoodeja ei vielä lähetetä."
+              }
+            </p>
+            <div id="portal-orders"></div>{
+              connected && (
+                <Button id="refresh-orders" variant="secondary" hidden>
+                  Päivitä tilaukset
+                </Button>
+              )
+            }
+            <Button id="logout" variant="link" hidden>Kirjaudu ulos</Button>
+          </Card>
+        </section>
+      </section>
+    </div>
+  </Section>
+  {
+    !connected && (
+      <script is:inline type="module" src="/__review/orders/app.js" />
+    )
+  }
+  <script>
+    import "../scripts/order-portal.js";
+  </script>
+</Layout>

@@ -1,5 +1,6 @@
 ---
 import type { Lang } from "../types";
+import orderConfig from "../data/order-service.json";
 
 interface Props {
   lang?: Lang;
@@ -139,6 +140,13 @@ const t = {
             <li><a href={`${base}about/`}>{t.about}</a></li>
             <li><a href={`${base}privacy/`}>{t.privacy}</a></li>
             <li><a href={`${base}dpa/`}>{t.dpa}</a></li>
+            {
+              lang === "fi" && orderConfig.promoteCheckout && (
+                <li>
+                  <a href="/oma-tilaus/">Oma tilaus</a>
+                </li>
+              )
+            }
           </ul>
         </div>
         <div class="footer-col">

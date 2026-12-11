@@ -1,5 +1,8 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import orderPreview, {
+  orderPreviewRoutes,
+} from "./scripts/order-preview/server.mjs";
 import { getDraftCatalogPaths } from "./src/data/productRegistry.ts";
 
 const draftCatalogPaths = new Set(getDraftCatalogPaths());
@@ -11,15 +14,18 @@ export default defineConfig({
     sourcemap: false,
   },
   integrations: [
+    orderPreviewRoutes(),
     sitemap({
       filter: (page) =>
         !new URL(page).pathname.startsWith("/preview/") &&
         !page.includes("/thankyou/") &&
+        !["/tilaa/", "/oma-tilaus/"].includes(new URL(page).pathname) &&
         !draftCatalogPaths.has(new URL(page).pathname) &&
         !page.includes("/images/logo-candidates/"),
     }),
   ],
   vite: {
+    plugins: [orderPreview()],
     build: {
       cssCodeSplit: true,
       sourcemap: false,

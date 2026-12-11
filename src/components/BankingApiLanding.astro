@@ -2,6 +2,7 @@
 import type { Lang } from "../types";
 import { bankingPricingFaq } from "../data/bankingPricing";
 import BankLogos from "./BankLogos.astro";
+import OrderOffer from "./OrderOffer.astro";
 import OurProducts from "./OurProducts.astro";
 import References from "./References.astro";
 import AdminAppScreenshots from "./AdminAppScreenshots.astro";
@@ -553,6 +554,7 @@ const t = content[lang];
     </div>
   </section>
 
+  <OrderOffer source="homepage" {lang} />
   <section class="landing-section references-section" id="references">
     <div class="landing-inner">
       <References lang={lang} />

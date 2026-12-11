@@ -131,6 +131,23 @@ CloudFront. Treat them as separate production surfaces.
 
 ## Validation
 
+The local Bank Simulator purchase prototype is documented in
+`scripts/order-preview/README.md` and starts with `yarn review:orders`. It is
+opt-in, loopback-only, and Vite serve-only. Keep simulated checkout CTAs behind both
+the dev-mode and explicit preview flag; never publish mocked checkout,
+invoices, OTP delivery or payment/activation evidence. Keep internal review,
+approval controls and debug mailboxes off the customer page and its API.
+Its state is separate from the real sales dashboard. Payment confirmation,
+invoice credit, simulator activation and File Exchange purchases remain
+distinct facts, and email order login never grants bank/tenant authority.
+The checkout must reuse `Layout`, `PageHero`, `Section`, `Card`, `Button` and
+the website theme/form controls, including light/dark mode. Do not fork a
+standalone HTML theme. Invoice previews use the actual ISECure logo and the
+Fennoa-verified seller/Nordea details in `scripts/order-preview/invoice.mjs`;
+keep them in a separate `ESI-` numbering series until real issuance is wired.
+PDF, on-screen payment details and QR must use the same issue-time snapshot.
+Never copy exported customer invoices or customer data into public assets.
+
 Use the repository's Yarn version through Corepack and Node 22.12 or newer.
 
 ```sh
@@ -227,3 +244,25 @@ versus clearing, revision conflicts, initialization consent and irreversible loc
 Keep opaque action credentials and fresh codes out of samples/logs except synthetic
 placeholders. PGP policy belongs to an account and bank; SDK publication never
 implies V2 promotion. Use public environment names and branded URLs.
+
+## Order backend
+
+The Node.js order backend and CloudFormation templates are documented in
+`scripts/order-service/README.md` and `infrastructure/order-service.json`.
+Run `yarn test:order-service`, `yarn test:orders`, `yarn build:orders` and local
+CloudFormation lint when changing it. Keep browser pricing untrusted, invoice
+snapshots immutable, sequence/order/outbox writes atomic, and purchaser access
+separate from billing contacts and bank tenants. Never treat an SES acknowledgement,
+QR scan or browser action as payment or activation. Preserve the durable hold for
+ambiguous email delivery; do not blindly retry it or allocate a replacement invoice.
+Keep test mode and recipient allowlisting as defaults. Public UI wiring, accounting,
+payment reconciliation and simulator activation require their own verified release.
+
+The owner authorised AWS deployment in account 589434896614, eu-west-1, and website
+checkout wiring. `/tilaa/` and `/oma-tilaus/` share `OrderPage` with the local preview.
+Only the preview uses simulated state. Public checkout promotion is controlled by
+`src/data/order-service.json`; enable it only against the verified live stack. Keep
+these transactional pages noindex, outside sitemaps and free of analytics/PII tracking.
+The test stack has separate invoices, customer records and auth secrets. Never copy
+test invoices into live. Use the existing CloudWatch alarm receiver and send an
+internal invoice copy for manual accounting and activation follow-up.

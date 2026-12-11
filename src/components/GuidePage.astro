@@ -1,5 +1,6 @@
 ---
 import CatalogFaqGlossary from "./CatalogFaqGlossary.astro";
+import OrderOffer from "./OrderOffer.astro";
 import CapabilityDirectionTable from "./CapabilityDirectionTable.astro";
 import CatalogStatus from "./CatalogStatus.astro";
 import ProviderDetail from "./ProviderDetail.astro";
@@ -124,6 +125,11 @@ const exampleCopy = {
   faq={t.faq}
   fullWidth
 >
+  {
+    ["camt-053", "camt-054", "pain-002"].includes(slug) && (
+      <OrderOffer source={slug} {lang} />
+    )
+  }
   <PageHero slot="hero" title={t.h1} lead={t.intro}>
     {
       exampleIndex >= 0 && (

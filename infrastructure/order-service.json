@@ -1,0 +1,1671 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "ISECure order service: verified email login, immutable invoices and private downloads. No bank activation.",
+  "Parameters": {
+    "ArtifactBucket": {
+      "Type": "String",
+      "Description": "Existing versioned release artifact bucket",
+      "MinLength": 1
+    },
+    "ApiKey": {
+      "Type": "String",
+      "Description": "Immutable S3 key for api.zip",
+      "MinLength": 1
+    },
+    "WorkerKey": {
+      "Type": "String",
+      "Description": "Immutable S3 key for worker.zip",
+      "MinLength": 1
+    },
+    "RelayKey": {
+      "Type": "String",
+      "Description": "Immutable S3 key for relay.zip",
+      "MinLength": 1
+    },
+    "ApiVersion": {
+      "Type": "String",
+      "Description": "S3 object version for API package",
+      "MinLength": 1
+    },
+    "WorkerVersion": {
+      "Type": "String",
+      "Description": "S3 object version for worker package",
+      "MinLength": 1
+    },
+    "RelayVersion": {
+      "Type": "String",
+      "Description": "S3 object version for relay package",
+      "MinLength": 1
+    },
+    "WebOrigin": {
+      "Type": "String",
+      "Description": "Exact HTTPS origin, without trailing slash",
+      "MinLength": 1,
+      "AllowedPattern": "https://[a-zA-Z0-9.-]+"
+    },
+    "PortalUrl": {
+      "Type": "String",
+      "Description": "Stable HTTPS order page URL",
+      "MinLength": 1,
+      "AllowedPattern": "https://[a-zA-Z0-9.-]+/[^#?]*"
+    },
+    "SenderEmail": {
+      "Type": "String",
+      "Description": "Verified SES sender",
+      "MinLength": 1
+    },
+    "ReplyEmail": {
+      "Type": "String",
+      "Description": "Monitored customer support address",
+      "MinLength": 1
+    },
+    "SesIdentityArn": {
+      "Type": "String",
+      "Description": "Verified SES identity ARN in this region",
+      "MinLength": 1
+    },
+    "TurnstileSecretArn": {
+      "Type": "String",
+      "Description": "Secrets Manager ARN containing raw Turnstile secret",
+      "MinLength": 1
+    },
+    "TermsVersion": {
+      "Type": "String",
+      "Description": "Reviewed terms revision accepted by the client",
+      "MinLength": 1
+    },
+    "InvoicePrefix": {
+      "Type": "String",
+      "Description": "Dedicated accounting-approved invoice series; never reuse an old stack series",
+      "MinLength": 1,
+      "AllowedPattern": "[A-Z0-9-]{3,30}",
+      "Default": "TEST-WEB-2026"
+    },
+    "Mode": {
+      "Type": "String",
+      "Default": "test",
+      "AllowedValues": ["test", "live"]
+    },
+    "TestRecipients": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Comma-separated verified test email allowlist; empty blocks all delivery in test mode"
+    },
+    "ApiDomainName": {
+      "Type": "String",
+      "Description": "Same-site API hostname, e.g. orders-api.isecure.fi; required for live browser cookies",
+      "MinLength": 1,
+      "AllowedPattern": "[a-zA-Z0-9.-]+"
+    },
+    "ApiCertificateArn": {
+      "Type": "String",
+      "Description": "ACM certificate in the same AWS region covering API hostname",
+      "MinLength": 1,
+      "AllowedPattern": "^arn:aws[a-zA-Z-]*:acm:[a-z0-9-]+:\\d{12}:certificate/.+$"
+    },
+    "HostedZoneId": {
+      "Type": "String",
+      "Description": "Route53 public hosted zone for the API hostname",
+      "MinLength": 1
+    },
+    "ReferencePrefix": {
+      "Type": "String",
+      "Default": "990026",
+      "AllowedPattern": "[1-9][0-9]{1,8}",
+      "Description": "Accounting-approved numeric reference range, unique across live invoice systems; default reserved for tests"
+    },
+    "AlarmTopicArn": {
+      "Type": "String",
+      "Default": "arn:aws:sns:eu-west-1:589434896614:cw-alarms-topic",
+      "Description": "Existing operational CloudWatch alarm receiver"
+    },
+    "OperationsEmail": {
+      "Type": "String",
+      "Default": "dan.forsberg@isecure.fi",
+      "Description": "Internal invoice copy for accounting and manual activation follow-up"
+    }
+  },
+  "Resources": {
+    "Table": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "key",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "owner",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "key",
+            "KeyType": "HASH"
+          }
+        ],
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "ByOwner",
+            "KeySchema": [
+              {
+                "AttributeName": "owner",
+                "KeyType": "HASH"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "ALL"
+            }
+          }
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        },
+        "DeletionProtectionEnabled": true,
+        "TimeToLiveSpecification": {
+          "AttributeName": "ttl",
+          "Enabled": true
+        },
+        "StreamSpecification": {
+          "StreamViewType": "NEW_IMAGE"
+        }
+      }
+    },
+    "Invoices": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        }
+      }
+    },
+    "InvoicePolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "Invoices"
+        },
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {
+                  "Fn::GetAtt": ["Invoices", "Arn"]
+                },
+                {
+                  "Fn::Sub": "${Invoices.Arn}/*"
+                }
+              ],
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "DeliveryDeadLetters": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600,
+        "VisibilityTimeout": 720
+      }
+    },
+    "RelayDeadLetters": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600,
+        "VisibilityTimeout": 720
+      }
+    },
+    "InvoiceQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600,
+        "VisibilityTimeout": 720,
+        "RedrivePolicy": {
+          "deadLetterTargetArn": {
+            "Fn::GetAtt": ["DeliveryDeadLetters", "Arn"]
+          },
+          "maxReceiveCount": 5
+        }
+      }
+    },
+    "DeliveryDeadLettersPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "DeliveryDeadLetters"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": ["DeliveryDeadLetters", "Arn"]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "RelayDeadLettersPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "RelayDeadLetters"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": ["RelayDeadLetters", "Arn"]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InvoiceQueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "InvoiceQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": ["InvoiceQueue", "Arn"]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "AuthSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{}",
+          "GenerateStringKey": "key",
+          "PasswordLength": 64,
+          "ExcludePunctuation": true
+        },
+        "Description": "Order portal authentication HMAC. Retain across recovery; rotation requires identity migration."
+      }
+    },
+    "SesEvents": {
+      "Type": "AWS::SNS::Topic"
+    },
+    "SesEventsPolicy": {
+      "Type": "AWS::SNS::TopicPolicy",
+      "Properties": {
+        "Topics": [
+          {
+            "Ref": "SesEvents"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "ses.amazonaws.com"
+              },
+              "Action": "sns:Publish",
+              "Resource": {
+                "Ref": "SesEvents"
+              },
+              "Condition": {
+                "StringEquals": {
+                  "AWS:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                },
+                "ArnEquals": {
+                  "AWS:SourceArn": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${SesConfiguration}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SesConfiguration": {
+      "Type": "AWS::SES::ConfigurationSet",
+      "Properties": {
+        "ReputationOptions": {
+          "ReputationMetricsEnabled": true
+        },
+        "SendingOptions": {
+          "SendingEnabled": true
+        }
+      }
+    },
+    "SesDestination": {
+      "Type": "AWS::SES::ConfigurationSetEventDestination",
+      "DependsOn": "SesEventsPolicy",
+      "Properties": {
+        "ConfigurationSetName": {
+          "Ref": "SesConfiguration"
+        },
+        "EventDestination": {
+          "Enabled": true,
+          "MatchingEventTypes": [
+            "send",
+            "reject",
+            "bounce",
+            "complaint",
+            "delivery",
+            "deliveryDelay"
+          ],
+          "SnsDestination": {
+            "TopicARN": {
+              "Ref": "SesEvents"
+            }
+          }
+        }
+      }
+    },
+    "ApiLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 90
+      }
+    },
+    "ApiRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ScopedOrderService",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                  "Resource": {
+                    "Fn::GetAtt": ["ApiLog", "Arn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["dynamodb:GetItem", "dynamodb:PutItem"],
+                  "Resource": {
+                    "Fn::GetAtt": ["Table", "Arn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["ses:SendEmail"],
+                  "Resource": [
+                    {
+                      "Ref": "SesIdentityArn"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${SesConfiguration}"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "ses:FromAddress": {
+                        "Ref": "SenderEmail"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["dynamodb:Query"],
+                  "Resource": {
+                    "Fn::Sub": "${Table.Arn}/index/ByOwner"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["secretsmanager:GetSecretValue"],
+                  "Resource": [
+                    {
+                      "Ref": "AuthSecret"
+                    },
+                    {
+                      "Ref": "TurnstileSecretArn"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["s3:GetObject"],
+                  "Resource": {
+                    "Fn::Sub": "${Invoices.Arn}/invoices/*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ApiFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "nodejs26.x",
+        "Architectures": ["arm64"],
+        "Handler": "index.handler",
+        "MemorySize": 512,
+        "Timeout": 25,
+        "ReservedConcurrentExecutions": 5,
+        "Role": {
+          "Fn::GetAtt": ["ApiRole", "Arn"]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ApiKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "ApiVersion"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": {
+              "Ref": "Table"
+            },
+            "INVOICE_BUCKET": {
+              "Ref": "Invoices"
+            },
+            "ORDER_MODE": {
+              "Ref": "Mode"
+            },
+            "WEB_ORIGIN": {
+              "Ref": "WebOrigin"
+            },
+            "PORTAL_URL": {
+              "Ref": "PortalUrl"
+            },
+            "INVOICE_PREFIX": {
+              "Ref": "InvoicePrefix"
+            },
+            "TERMS_VERSION": {
+              "Ref": "TermsVersion"
+            },
+            "SENDER_EMAIL": {
+              "Ref": "SenderEmail"
+            },
+            "REPLY_EMAIL": {
+              "Ref": "ReplyEmail"
+            },
+            "SES_CONFIGURATION_SET": {
+              "Ref": "SesConfiguration"
+            },
+            "TEST_RECIPIENTS": {
+              "Ref": "TestRecipients"
+            },
+            "AUTH_SECRET_ARN": {
+              "Ref": "AuthSecret"
+            },
+            "TURNSTILE_SECRET_ARN": {
+              "Ref": "TurnstileSecretArn"
+            },
+            "REFERENCE_PREFIX": {
+              "Ref": "ReferencePrefix"
+            }
+          }
+        },
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "ApiLog"
+          }
+        },
+        "RuntimeManagementConfig": {
+          "UpdateRuntimeOn": "Auto"
+        }
+      }
+    },
+    "ApiErrorAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "ApiFunction"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "WorkerLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 90
+      }
+    },
+    "WorkerRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ScopedOrderService",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                  "Resource": {
+                    "Fn::GetAtt": ["WorkerLog", "Arn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["dynamodb:GetItem", "dynamodb:PutItem"],
+                  "Resource": {
+                    "Fn::GetAtt": ["Table", "Arn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["ses:SendEmail"],
+                  "Resource": [
+                    {
+                      "Ref": "SesIdentityArn"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${SesConfiguration}"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "ses:FromAddress": {
+                        "Ref": "SenderEmail"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["s3:PutObject", "s3:GetObject"],
+                  "Resource": {
+                    "Fn::Sub": "${Invoices.Arn}/invoices/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage",
+                    "sqs:GetQueueAttributes"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": ["InvoiceQueue", "Arn"]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "WorkerFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "nodejs26.x",
+        "Architectures": ["arm64"],
+        "Handler": "index.handler",
+        "MemorySize": 512,
+        "Timeout": 120,
+        "ReservedConcurrentExecutions": 2,
+        "Role": {
+          "Fn::GetAtt": ["WorkerRole", "Arn"]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "WorkerKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "WorkerVersion"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": {
+              "Ref": "Table"
+            },
+            "INVOICE_BUCKET": {
+              "Ref": "Invoices"
+            },
+            "ORDER_MODE": {
+              "Ref": "Mode"
+            },
+            "WEB_ORIGIN": {
+              "Ref": "WebOrigin"
+            },
+            "PORTAL_URL": {
+              "Ref": "PortalUrl"
+            },
+            "INVOICE_PREFIX": {
+              "Ref": "InvoicePrefix"
+            },
+            "TERMS_VERSION": {
+              "Ref": "TermsVersion"
+            },
+            "SENDER_EMAIL": {
+              "Ref": "SenderEmail"
+            },
+            "REPLY_EMAIL": {
+              "Ref": "ReplyEmail"
+            },
+            "SES_CONFIGURATION_SET": {
+              "Ref": "SesConfiguration"
+            },
+            "TEST_RECIPIENTS": {
+              "Ref": "TestRecipients"
+            },
+            "REFERENCE_PREFIX": {
+              "Ref": "ReferencePrefix"
+            },
+            "ORDER_OPERATIONS_EMAIL": {
+              "Ref": "OperationsEmail"
+            }
+          }
+        },
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "WorkerLog"
+          }
+        },
+        "RuntimeManagementConfig": {
+          "UpdateRuntimeOn": "Auto"
+        }
+      }
+    },
+    "WorkerErrorAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "WorkerFunction"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "RelayLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 90
+      }
+    },
+    "RelayRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "ScopedOrderService",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                  "Resource": {
+                    "Fn::GetAtt": ["RelayLog", "Arn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:DescribeStream",
+                    "dynamodb:GetRecords",
+                    "dynamodb:GetShardIterator",
+                    "dynamodb:ListStreams"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": ["Table", "StreamArn"]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": ["sqs:SendMessage"],
+                  "Resource": [
+                    {
+                      "Fn::GetAtt": ["InvoiceQueue", "Arn"]
+                    },
+                    {
+                      "Fn::GetAtt": ["RelayDeadLetters", "Arn"]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "RelayFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "nodejs26.x",
+        "Architectures": ["arm64"],
+        "Handler": "index.handler",
+        "MemorySize": 512,
+        "Timeout": 30,
+        "ReservedConcurrentExecutions": 2,
+        "Role": {
+          "Fn::GetAtt": ["RelayRole", "Arn"]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "RelayKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "RelayVersion"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "QUEUE_URL": {
+              "Ref": "InvoiceQueue"
+            }
+          }
+        },
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "RelayLog"
+          }
+        },
+        "RuntimeManagementConfig": {
+          "UpdateRuntimeOn": "Auto"
+        }
+      }
+    },
+    "RelayErrorAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "RelayFunction"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "RelayMapping": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "EventSourceArn": {
+          "Fn::GetAtt": ["Table", "StreamArn"]
+        },
+        "FunctionName": {
+          "Ref": "RelayFunction"
+        },
+        "StartingPosition": "TRIM_HORIZON",
+        "BatchSize": 10,
+        "FunctionResponseTypes": ["ReportBatchItemFailures"],
+        "BisectBatchOnFunctionError": true,
+        "MaximumRetryAttempts": 10,
+        "MaximumRecordAgeInSeconds": 86400,
+        "DestinationConfig": {
+          "OnFailure": {
+            "Destination": {
+              "Fn::GetAtt": ["RelayDeadLetters", "Arn"]
+            }
+          }
+        }
+      }
+    },
+    "WorkerMapping": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "EventSourceArn": {
+          "Fn::GetAtt": ["InvoiceQueue", "Arn"]
+        },
+        "FunctionName": {
+          "Ref": "WorkerFunction"
+        },
+        "BatchSize": 1,
+        "FunctionResponseTypes": ["ReportBatchItemFailures"]
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "ProtocolType": "HTTP",
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-orders"
+        }
+      }
+    },
+    "Integration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": ["ApiFunction", "Arn"]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 29000
+      }
+    },
+    "Route0": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /offer",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route1": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /auth/code",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route2": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /auth/login",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route3": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /auth/logout",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route4": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /orders",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route5": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /orders",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route6": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /orders/{id}",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route7": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /orders/{id}/invoice",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Route8": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "OPTIONS /{proxy+}",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "ApiAccessLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "RetentionInDays": 30
+      }
+    },
+    "Stage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "StageName": "$default",
+        "AutoDeploy": true,
+        "DefaultRouteSettings": {
+          "ThrottlingBurstLimit": 10,
+          "ThrottlingRateLimit": 5
+        },
+        "AccessLogSettings": {
+          "DestinationArn": {
+            "Fn::GetAtt": ["ApiAccessLog", "Arn"]
+          },
+          "Format": "{\"requestId\":\"$context.requestId\",\"status\":\"$context.status\",\"route\":\"$context.routeKey\"}"
+        }
+      }
+    },
+    "InvokePermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "ApiFunction"
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*"
+        }
+      }
+    },
+    "DeliveryDeadLettersAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": ["DeliveryDeadLetters", "QueueName"]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "RelayDeadLettersAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": ["RelayDeadLetters", "QueueName"]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "ApiFailureMetric": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": {
+          "Ref": "ApiLog"
+        },
+        "FilterPattern": "{ $.event = \"order_api_failure\" }",
+        "MetricTransformations": [
+          {
+            "MetricNamespace": {
+              "Fn::Sub": "${AWS::StackName}/Orders"
+            },
+            "MetricName": "ApiFailures",
+            "MetricValue": "1",
+            "DefaultValue": 0
+          }
+        ]
+      }
+    },
+    "ApiFailureAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": {
+          "Fn::Sub": "${AWS::StackName}/Orders"
+        },
+        "MetricName": "ApiFailures",
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "WorkerFailureMetric": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": {
+          "Ref": "WorkerLog"
+        },
+        "FilterPattern": "{ $.event = \"invoice_job_failed\" }",
+        "MetricTransformations": [
+          {
+            "MetricNamespace": {
+              "Fn::Sub": "${AWS::StackName}/Orders"
+            },
+            "MetricName": "WorkerFailures",
+            "MetricValue": "1",
+            "DefaultValue": 0
+          }
+        ]
+      }
+    },
+    "WorkerFailureAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": {
+          "Fn::Sub": "${AWS::StackName}/Orders"
+        },
+        "MetricName": "WorkerFailures",
+        "Statistic": "Sum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "QueueAgeAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateAgeOfOldestMessage",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": ["InvoiceQueue", "QueueName"]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 3,
+        "Threshold": 600,
+        "ComparisonOperator": "GreaterThanThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "ApiDomain": {
+      "Type": "AWS::ApiGatewayV2::DomainName",
+      "Properties": {
+        "DomainName": {
+          "Ref": "ApiDomainName"
+        },
+        "DomainNameConfigurations": [
+          {
+            "CertificateArn": {
+              "Ref": "ApiCertificateArn"
+            },
+            "EndpointType": "REGIONAL",
+            "SecurityPolicy": "TLS_1_2"
+          }
+        ]
+      }
+    },
+    "ApiDomainMapping": {
+      "Type": "AWS::ApiGatewayV2::ApiMapping",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "DomainName": {
+          "Ref": "ApiDomain"
+        },
+        "Stage": {
+          "Ref": "Stage"
+        }
+      }
+    },
+    "ApiDns": {
+      "Type": "AWS::Route53::RecordSet",
+      "Properties": {
+        "HostedZoneId": {
+          "Ref": "HostedZoneId"
+        },
+        "Name": {
+          "Ref": "ApiDomainName"
+        },
+        "Type": "A",
+        "AliasTarget": {
+          "DNSName": {
+            "Fn::GetAtt": ["ApiDomain", "RegionalDomainName"]
+          },
+          "HostedZoneId": {
+            "Fn::GetAtt": ["ApiDomain", "RegionalHostedZoneId"]
+          }
+        }
+      }
+    },
+    "SesFeedbackQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "SesFeedbackPolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "SesFeedbackQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "sns.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": ["SesFeedbackQueue", "Arn"]
+              },
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Ref": "SesEvents"
+                  }
+                }
+              }
+            },
+            {
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "sqs:*",
+              "Resource": {
+                "Fn::GetAtt": ["SesFeedbackQueue", "Arn"]
+              },
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SesFeedbackSubscription": {
+      "Type": "AWS::SNS::Subscription",
+      "DependsOn": "SesFeedbackPolicy",
+      "Properties": {
+        "TopicArn": {
+          "Ref": "SesEvents"
+        },
+        "Protocol": "sqs",
+        "Endpoint": {
+          "Fn::GetAtt": ["SesFeedbackQueue", "Arn"]
+        },
+        "RawMessageDelivery": true,
+        "FilterPolicyScope": "MessageBody",
+        "FilterPolicy": {
+          "eventType": ["Bounce", "Complaint", "Reject", "DeliveryDelay"]
+        }
+      }
+    },
+    "SesFeedbackAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": ["SesFeedbackQueue", "QueueName"]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": [
+          {
+            "Ref": "AlarmTopicArn"
+          }
+        ]
+      }
+    },
+    "SessionRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /auth/session",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApiEndpoint": {
+      "Value": {
+        "Fn::GetAtt": ["Api", "ApiEndpoint"]
+      }
+    },
+    "OrdersTable": {
+      "Value": {
+        "Ref": "Table"
+      }
+    },
+    "InvoiceBucket": {
+      "Value": {
+        "Ref": "Invoices"
+      }
+    },
+    "AlarmTopic": {
+      "Value": {
+        "Ref": "AlarmTopicArn"
+      }
+    },
+    "SesEventTopic": {
+      "Value": {
+        "Ref": "SesEvents"
+      }
+    },
+    "AuthSecretArn": {
+      "Value": {
+        "Ref": "AuthSecret"
+      }
+    },
+    "InvoiceQueueUrl": {
+      "Value": {
+        "Ref": "InvoiceQueue"
+      }
+    },
+    "DeliveryDeadLettersUrl": {
+      "Value": {
+        "Ref": "DeliveryDeadLetters"
+      }
+    },
+    "RelayDeadLettersUrl": {
+      "Value": {
+        "Ref": "RelayDeadLetters"
+      }
+    },
+    "BrowserApiEndpoint": {
+      "Value": {
+        "Fn::Sub": "https://${ApiDomainName}"
+      }
+    },
+    "SesFeedbackQueueUrl": {
+      "Value": {
+        "Ref": "SesFeedbackQueue"
+      }
+    }
+  },
+  "Rules": {
+    "LiveSeries": {
+      "RuleCondition": {
+        "Fn::Equals": [
+          {
+            "Ref": "Mode"
+          },
+          "live"
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "InvoicePrefix"
+                  },
+                  "TEST-WEB-2026"
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Use an accounting-approved dedicated invoice series for live issuance."
+        },
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "ReferencePrefix"
+                  },
+                  "990026"
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Live mode requires an accounting-approved payment reference prefix."
+        }
+      ]
+    }
+  }
+}

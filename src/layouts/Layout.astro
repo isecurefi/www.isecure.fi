@@ -35,6 +35,8 @@ export interface Props {
   fullWidth?: boolean;
   bodyClass?: string;
   showLanguageSwitcher?: boolean;
+  showContact?: boolean;
+  enableAnalytics?: boolean;
 }
 
 const {
@@ -43,6 +45,8 @@ const {
   bodyClass = "",
   alternateLinks = [],
   showLanguageSwitcher = true,
+  showContact = true,
+  enableAnalytics = true,
 } = Astro.props;
 // Every page shares the site theme (tokens in styles/theme.css).
 const htmlClass = "banking-theme-root";
@@ -166,7 +170,7 @@ const structuredData = JSON.stringify(
       ))
     }
     <title>{fullTitle}</title>
-    <Analytics />
+    {enableAnalytics && <Analytics />}
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json" set:html={structuredData} />
@@ -235,7 +239,7 @@ const structuredData = JSON.stringify(
     <Navigation lang={lang} showLanguageSwitcher={showLanguageSwitcher} />
     <main class:list={["main-content", { "main-content--wide": fullWidth }]}>
       <slot />
-      <Contact lang={lang} />
+      {showContact && <Contact lang={lang} />}
     </main>
     <Footer lang={lang} />
     <script is:inline>

@@ -18,7 +18,15 @@
   },
   "devDependencies": {
     "@astrojs/sitemap": "^3.7.3",
+    "@aws-sdk/client-dynamodb": "3.1189.0",
+    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/client-sesv2": "3.1189.0",
+    "@aws-sdk/client-sqs": "3.1189.0",
+    "@aws-sdk/lib-dynamodb": "3.1189.0",
+    "@aws-sdk/s3-request-presigner": "3.1189.0",
+    "@aws-sdk/util-dynamodb": "3.996.10",
     "@eslint/js": "^10.0.1",
+    "@types/qrcode": "^1",
     "ajv": "^6.14.0",
     "astro": "^7.1.6",
     "autoprefixer": "^10.5.4",
@@ -28,9 +36,11 @@
     "eslint-plugin-astro": "^3.1.0",
     "globals": "^17.9.0",
     "google-auth-library": "^11.0.0",
+    "pdf-lib": "^1.17.1",
     "postcss": "^8.5.25",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
+    "qrcode": "^1.5.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.66.0"
   },
@@ -38,6 +48,8 @@
   "scripts": {
     "dev": "yarn api:validate && yarn astro dev",
     "start": "yarn dev",
+    "review:orders": "ISECURE_ORDER_PREVIEW=1 yarn dev --host 127.0.0.1 --port 4321",
+    "test:orders": "node --test scripts/order-preview.test.mjs",
     "build": "yarn api:validate && yarn astro build && yarn verify:build && yarn test:redirects && yarn test",
     "preview": "yarn astro preview",
     "api:sync": "node scripts/sync-openapi.mjs",
@@ -60,7 +72,10 @@
     "test:redirects": "node scripts/test-cloudfront-redirects.mjs",
     "deploy": "yarn lint && yarn format:check && yarn build && node scripts/publish-site.mjs publish",
     "api:sync:products": "node scripts/sync-platform-openapi.mjs",
-    "api:generate:products": "node scripts/platform-api-docs.mjs && yarn prettier --write src/data/processing.openapi.json src/data/bank-simulator.openapi.json"
+    "api:generate:products": "node scripts/platform-api-docs.mjs && yarn prettier --write src/data/processing.openapi.json src/data/bank-simulator.openapi.json",
+    "build:orders": "node scripts/order-service/build.mjs",
+    "test:order-service": "node --test scripts/order-service.test.mjs",
+    "test:order-packages": "node scripts/order-service/smoke-packages.mjs"
   },
   "repository": {
     "type": "git",

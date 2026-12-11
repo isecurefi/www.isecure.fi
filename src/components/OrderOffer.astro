@@ -1,0 +1,46 @@
+---
+import Card from "./ui/Card.astro";
+import Button from "./ui/Button.astro";
+import config from "../data/order-service.json";
+interface Props {
+  source: string;
+  lang: string;
+}
+const { source, lang } = Astro.props;
+const preview =
+  import.meta.env.DEV && process.env.ISECURE_ORDER_PREVIEW === "1";
+const enabled = lang === "fi" && (preview || config.promoteCheckout);
+---
+
+{
+  enabled && (
+    <aside
+      class="order-preview-offer"
+      aria-label={
+        preview
+          ? "Paikallinen tilauspolun esikatselu"
+          : "Tilaa pankkisimulaattori"
+      }
+    >
+      <Card tone="accent" title="Pankkisimulaattori · 150 € / 3 kk + ALV">
+        <>
+          <p>
+            Testitilin rekisteröinti on maksuton. Simulaattorin käyttöoikeus
+            tilataan erikseen.
+          </p>
+          <Button
+            href={`${preview ? "/__review/orders/" : "/tilaa/"}?source=${encodeURIComponent(source)}`}
+          >
+            Tutustu ja tilaa →
+          </Button>
+        </>
+      </Card>
+    </aside>
+  )
+}
+<style>
+  .order-preview-offer {
+    margin: 24px auto;
+    width: min(1180px, calc(100% - 40px));
+  }
+</style>

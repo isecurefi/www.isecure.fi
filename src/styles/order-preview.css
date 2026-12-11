@@ -1,0 +1,291 @@
+/* Checkout layout only. Colors, typography, chrome, cards, buttons and inputs
+   come from Layout, theme.css, ui/* and the existing Bootstrap form controls. */
+.order-preview-shell.ui-section {
+  padding: 24px 0 64px;
+}
+.order-preview {
+  color: var(--landing-ink);
+}
+.order-preview [hidden] {
+  display: none !important;
+}
+.order-preview .preview-banner {
+  padding: 10px 16px;
+  border: 1px solid var(--landing-line);
+  background: var(--landing-soft);
+  border-radius: 6px;
+  color: var(--landing-muted);
+  font-size: 0.85rem;
+}
+.order-preview .order-nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 20px 0 28px;
+}
+.order-preview .order-nav [aria-current="page"] {
+  border-color: var(--landing-accent);
+}
+.order-preview .checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.order-preview h2 {
+  font-size: 1.4rem;
+  margin: 0 0 18px;
+  color: var(--landing-ink);
+}
+.order-preview h3 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+.order-preview p {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+.order-preview .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.order-preview .full {
+  grid-column: 1/-1;
+}
+.order-preview label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.order-preview .form-control,
+.order-preview .form-select {
+  min-height: 44px;
+}
+.order-preview input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: var(--landing-accent);
+}
+.order-preview .subheading {
+  margin-top: 30px;
+}
+.order-preview .account-details {
+  margin: 22px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--landing-line);
+}
+.order-preview summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.order-preview details label {
+  margin-top: 16px;
+}
+.order-preview .check {
+  flex-direction: row;
+  align-items: start;
+  font-weight: 400;
+  gap: 10px;
+  margin: 20px 0;
+}
+.order-preview .wide {
+  width: 100%;
+}
+.order-preview .muted,
+.order-preview .terms {
+  color: var(--landing-muted);
+}
+.order-preview .small {
+  font-size: 0.82rem;
+}
+.order-preview .eyebrow {
+  color: var(--landing-accent);
+  font-weight: 750;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.order-preview .price {
+  font-size: 3rem;
+  font-weight: 750;
+  color: var(--landing-ink);
+  letter-spacing: -0.04em;
+}
+.order-preview .price span {
+  font-size: 1rem;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.order-preview .benefits {
+  padding-left: 22px;
+  line-height: 1.7;
+}
+.order-preview .benefits li {
+  margin: 8px 0;
+}
+.order-preview .totals {
+  margin-bottom: 0;
+}
+.order-preview .totals > div,
+.order-preview .facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+.order-preview dd {
+  margin: 0;
+  font-weight: 650;
+}
+.order-preview .total {
+  border-top: 1px solid var(--landing-line);
+  margin-top: 10px;
+  font-size: 1.15rem;
+  color: var(--landing-ink);
+}
+.order-preview .terms {
+  font-size: 0.9rem;
+  padding: 22px 6px;
+}
+.order-preview .login-panel {
+  margin-top: 24px;
+  max-width: 800px;
+}
+.order-preview .title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.order-preview .pill {
+  display: inline-block;
+  background: var(--landing-soft);
+  color: var(--landing-ink);
+  border: 1px solid var(--landing-line);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.order-preview .pill.green {
+  color: var(--landing-accent);
+  border-color: var(--landing-accent);
+}
+.order-preview .pill.blue {
+  color: var(--landing-blue);
+  border-color: var(--landing-blue);
+}
+.order-preview .timeline {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+  flex-wrap: wrap;
+}
+.order-preview .timeline li {
+  flex: 1;
+  min-width: 105px;
+  border-top: 4px solid var(--landing-line);
+  padding: 10px 6px;
+  color: var(--landing-muted);
+  font-size: 0.85rem;
+}
+.order-preview .timeline li.complete {
+  border-color: var(--landing-accent);
+  color: var(--landing-accent);
+  font-weight: 700;
+}
+.order-preview .timeline small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.order-preview .invoice-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 175px;
+  gap: 20px;
+}
+.order-preview .qr {
+  width: 160px;
+  height: 160px;
+  background: #fff;
+}
+.order-preview .facts {
+  font-size: 0.9rem;
+}
+.order-preview .facts dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.order-preview .copy {
+  font-size: 0.75rem;
+  min-height: 32px;
+  padding: 4px 8px;
+  margin-left: 8px;
+}
+.order-preview .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.order-preview .inline-form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  margin: 18px 0;
+}
+.order-preview .inline-form label {
+  flex: 1;
+}
+.order-preview .order-link {
+  display: block;
+  margin: 10px 0;
+}
+.order-preview #notice:not(:empty) {
+  border: 1px solid var(--landing-accent);
+  background: var(--landing-soft);
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+}
+.order-preview #notice.error {
+  border-color: var(--bs-danger);
+}
+@media (max-width: 850px) {
+  .order-preview .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 500px) {
+  .order-preview .fields {
+    grid-template-columns: 1fr;
+  }
+  .order-preview .full {
+    grid-column: auto;
+  }
+  .order-preview .inline-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .order-preview .invoice-layout {
+    grid-template-columns: 1fr;
+  }
+  .order-preview .facts > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .order-preview .facts dd {
+    text-align: left;
+  }
+  .order-preview .title-row {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+}

@@ -8,6 +8,7 @@ interface Props {
   align?: "start" | "center";
   // "narrow" lines the hero up with Section width="narrow" on reading pages.
   width?: "default" | "narrow";
+  compact?: boolean;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   lead,
   align = "start",
   width = "default",
+  compact = false,
 } = Astro.props;
 const hasAside = Astro.slots.has("aside");
 ---
@@ -26,6 +28,7 @@ const hasAside = Astro.slots.has("aside");
     `is-${align}`,
     `is-${width}`,
     { "has-aside": hasAside },
+    { "is-compact": compact },
   ]}
 >
   <div class="ui-hero-inner">
@@ -66,6 +69,12 @@ const hasAside = Astro.slots.has("aside");
     pointer-events: none;
     position: absolute;
     z-index: -1;
+  }
+  .ui-hero.is-compact {
+    padding: 104px 0 36px;
+  }
+  .ui-hero.is-compact h1 {
+    font-size: clamp(2rem, 3.6vw, 2.8rem);
   }
 
   .ui-hero-inner {

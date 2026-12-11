@@ -1,0 +1,59 @@
+.ui-button {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.ui-button.is-primary {
+  background: var(--landing-primary-bg);
+  color: var(--landing-primary-ink);
+}
+
+.ui-button.is-primary:hover {
+  background: var(--landing-primary-hover);
+  color: var(--landing-primary-ink);
+}
+
+.ui-button.is-secondary {
+  background: var(--landing-card);
+  border-color: var(--landing-line);
+  color: var(--landing-ink);
+}
+
+.ui-button.is-secondary:hover {
+  border-color: var(--landing-accent);
+  color: var(--landing-accent);
+}
+
+.ui-button.is-link {
+  background: transparent;
+  color: var(--landing-accent);
+  min-height: 0;
+  padding: 0;
+}
+
+.ui-button.is-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ui-button:focus-visible {
+  outline: 2px solid var(--landing-accent);
+  outline-offset: 3px;
+}
+
+.ui-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

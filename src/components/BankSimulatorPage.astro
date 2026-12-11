@@ -1,5 +1,6 @@
 ---
 import ProductApiLinks from "./ProductApiLinks.astro";
+import OrderOffer from "./OrderOffer.astro";
 import { bankSimulatorContent } from "../data/bankSimulator";
 import { getCatalogRecord } from "../data/productRegistry";
 import CatalogPageLayout from "../layouts/CatalogPageLayout.astro";
@@ -60,6 +61,7 @@ const csharpExampleUrl =
   </PageHero>
 
   <Section>
+    <OrderOffer source="simulator" {lang} />
     <CatalogStatus {lang} {record} />
     <ProductApiLinks {lang} kind="bank-simulator" />
   </Section>
