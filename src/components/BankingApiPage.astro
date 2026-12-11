@@ -20,9 +20,9 @@ const { lang } = Astro.props;
 
 const meta = {
   fi: {
-    title: "Pankki API ja SDK:t",
+    title: "Pankkiyhteydet ja talouspalvelut – API ja SDK:t",
     description:
-      "Yhdistä ohjelmistosi tukemiimme suomalaisiin pankkeihin ISECure Banking API:lla. REST API, OpenAPI sekä TypeScript-, Python-, C#-, Rust- ja PHP-SDK:t pankkiaineistoille.",
+      "Maksuaineistot, tiliotteet, Maventan laskutiedot ja Vipps MobilePay -raportit yhdellä API:lla. Omat palvelutunnukset ja turvallinen avainten säilytys.",
     keywords:
       "pankki API, banking API, TypeScript SDK, Python SDK, C# SDK, Rust SDK, PHP SDK, WS-Kanava API, pankki-integraatio, OpenAPI, SEPA, camt.053, pain.001, Nordea, OP, Danske Bank",
     faqSdk:
@@ -31,9 +31,9 @@ const meta = {
       "Voit aloittaa testirajapinnalla, OpenAPI-dokumentaatiolla ja simulator-pankilla. Tuore simulator-rekisteröinti luo ensimmäisen camt.053.001.02-tiliotteen listattavaksi ja ladattavaksi. Tuotantokäyttöön tarvitaan pankin yritysasiakassopimus, tunnukset ja varmenteet.",
   },
   en: {
-    title: "Banking API and SDKs",
+    title: "Bank connections and financial services – API and SDKs",
     description:
-      "Connect your software to supported Finnish banks with ISECure Banking API. REST API, OpenAPI, and TypeScript, Python, C#, Rust, and PHP SDKs for bank files.",
+      "Bank files, Maventa invoice data and Vipps MobilePay reports through one API. Use your own provider credentials, with secure key storage.",
     keywords:
       "banking API, TypeScript SDK, Python SDK, C# SDK, Rust SDK, PHP SDK, WS-Channel API, bank integration, OpenAPI, SEPA, camt.053, pain.001, Nordea, OP, Danske Bank",
     faqSdk:
@@ -42,9 +42,9 @@ const meta = {
       "You can start with the test API, OpenAPI documentation, and bank simulator. A fresh simulator enrollment creates the first camt.053.001.02 statement for listing and download. Production use still requires the bank's corporate agreement, credentials, and certificates.",
   },
   se: {
-    title: "Bank API och SDK:er",
+    title: "Bankförbindelser och ekonomitjänster – API och SDK:er",
     description:
-      "Anslut din programvara till finländska banker som stöds med ISECure Banking API. REST API, OpenAPI samt SDK:er för TypeScript, Python, C#, Rust och PHP.",
+      "Bankfiler, fakturauppgifter från Maventa och rapporter från Vipps MobilePay via ett API. Egna tjänsteuppgifter och säker förvaring av nycklar.",
     keywords:
       "bank API, TypeScript SDK, Python SDK, C# SDK, Rust SDK, PHP SDK, WS-Kanal API, bankintegration, OpenAPI, SEPA, camt.053, pain.001, Nordea, OP, Danske Bank",
     faqSdk:
@@ -140,7 +140,7 @@ const pageUrl = absoluteUrl(routes[lang]);
 const softwareApplication = {
   "@type": "SoftwareApplication",
   "@id": `${SITE_ORIGIN}/#banking-api`,
-  name: "ISECure Banking API and SDKs",
+  name: "ISECure Bank connections and financial services – API and SDKs",
   url: pageUrl,
   applicationCategory: "BusinessApplication",
   operatingSystem: "Cloud",

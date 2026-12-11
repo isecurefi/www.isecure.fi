@@ -21,7 +21,7 @@ const labels = {
     reports: "Medel och avgifter",
   },
 }[lang];
-const banks: Array<{ name: string; logo?: string; detail?: string }> = [
+const connections = [
   { name: "Aktia", logo: "/images/bank_icons/aktia_logo.png" },
   { name: "Ålandsbanken", logo: "/images/bank_icons/alandsbanken_logo.gif" },
   { name: "Danske Bank", logo: "/images/bank_icons/danske_bank_logo.png" },
@@ -32,146 +32,85 @@ const banks: Array<{ name: string; logo?: string; detail?: string }> = [
   { name: "SEB", logo: "/images/bank_icons/SEBlogo.png" },
   { name: "Samlink", logo: "/images/bank_icons/samlink-logo.svg" },
   { name: "Crosskey", logo: "/images/bank_icons/crosskey-logo.svg" },
-  { name: "Maventa", detail: labels.invoices },
-  { name: "MobilePay", detail: labels.reports },
+  {
+    name: "Maventa",
+    logo: "/images/bank_icons/maventa-logo.svg",
+    detail: labels.invoices,
+  },
+  {
+    name: "Vipps MobilePay",
+    logo: "/images/bank_icons/vipps-mobilepay-logo.svg",
+    detail: labels.reports,
+    wide: true,
+  },
 ];
 ---
 
-<div class="bank-logos" aria-label={labels.coverage}>
-  <div class="bank-logo-track">
-    {
-      [false, true].map((duplicate) => (
-        <div class="bank-logo-set" aria-hidden={duplicate ? "true" : undefined}>
-          {banks.map((bank) => (
-            <div class="bank-logo-tile">
-              {bank.logo ? (
-                <img
-                  src={bank.logo}
-                  alt={duplicate ? "" : `${bank.name} logo`}
-                  class="bank-icon"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <span class="service-name">
-                  <strong>{bank.name}</strong>
-                  <small>{bank.detail}</small>
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      ))
-    }
-  </div>
-</div>
+<ul class="bank-logos" role="list" aria-label={labels.coverage}>
+  {
+    connections.map((connection) => (
+      <li class="bank-logo-tile">
+        <img
+          src={connection.logo}
+          alt={connection.name}
+          class:list={["bank-icon", { "bank-icon-wide": connection.wide }]}
+          width={connection.wide ? 180 : 128}
+          height="38"
+          loading="lazy"
+          decoding="async"
+        />
+        {connection.detail && (
+          <span class="service-detail">{connection.detail}</span>
+        )}
+      </li>
+    ))
+  }
+</ul>
 
 <style>
   .bank-logos {
-    align-items: center;
-    display: block;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 5%,
-      #000 95%,
-      transparent
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 5%,
-      #000 95%,
-      transparent
-    );
-  }
-
-  .bank-logo-track {
-    animation: bank-logo-flow 42s linear infinite;
     display: flex;
-    width: max-content;
-    will-change: transform;
-  }
-
-  .bank-logo-set {
-    display: flex;
-    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
     gap: 12px;
-    padding-right: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-
   .bank-logo-tile {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    background: #ffffff;
+    justify-content: center;
+    gap: 4px;
+    min-height: 76px;
+    padding: 10px 14px;
+    background: #fff;
     border: 1px solid #dce5ea;
     border-radius: 6px;
-    display: inline-flex;
-    flex: 0 0 auto;
-    height: 60px;
-    justify-content: center;
-    min-width: 112px;
-    padding: 10px 14px;
   }
-
-  .service-name {
-    display: grid;
-    gap: 2px;
-    text-align: center;
-    color: #184d56;
-  }
-  .service-name strong {
-    font-size: 19px;
-  }
-  .service-name small {
-    font-size: 12px;
-    color: #475569;
-  }
-
   .bank-icon {
-    max-height: 38px;
-    max-width: 128px;
+    width: 128px;
+    height: 38px;
     object-fit: contain;
-    transition: transform 0.2s ease;
-    width: auto;
   }
-
+  .bank-icon-wide {
+    width: 180px;
+  }
+  .service-detail {
+    color: #475569;
+    font-size: 12px;
+  }
   .bank-logo-tile:hover .bank-icon {
     transform: scale(1.05);
   }
-
-  .bank-logos:hover .bank-logo-track,
-  .bank-logos:focus-within .bank-logo-track {
-    animation-play-state: paused;
-  }
-
-  @keyframes bank-logo-flow {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .bank-logos {
-      -webkit-mask-image: none;
-      mask-image: none;
-      overflow: visible;
+    .bank-icon {
+      transition: none !important;
     }
-
-    .bank-logo-track {
-      animation: none;
-      width: 100%;
-    }
-
-    .bank-logo-set {
-      flex-wrap: wrap;
-      justify-content: center;
-      padding-right: 0;
-      width: 100%;
-    }
-
-    .bank-logo-set[aria-hidden="true"] {
-      display: none;
+    .bank-logo-tile:hover .bank-icon {
+      transform: none;
     }
   }
 </style>
