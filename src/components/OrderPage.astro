@@ -37,7 +37,6 @@ const { connected = false, initialView = "order" } = Astro.props;
       class="order-preview"
       data-order-connected={connected || undefined}
       data-api={connected ? orderConfig.apiUrl : undefined}
-      data-sitekey={connected ? orderConfig.siteKey : undefined}
       data-initial-view={initialView}
     >
       {
@@ -325,14 +324,7 @@ const { connected = false, initialView = "order" } = Astro.props;
                 >Pyydä koodi</Button
               >
             </form>
-            {
-              connected && (
-                <div
-                  id="turnstile-widget"
-                  aria-label="Vahvista, että olet ihminen"
-                />
-              )
-            }
+
             <form id="login-form" class="inline-form" hidden>
               <label
                 >Kertakäyttöinen koodi<input

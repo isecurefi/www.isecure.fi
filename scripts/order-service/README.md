@@ -9,7 +9,7 @@ building/testing this backend.
 
 ```text
 Website (existing theme/components; production wiring is next)
-    │ HTTPS + Turnstile + verified email session
+    │ HTTPS + rate limits + verified email session
     ▼
 API Gateway HTTP API ── API Lambda (Node.js 26, arm64)
                          │ one DynamoDB transaction
@@ -55,7 +55,7 @@ corepack yarn build
 manifest. No AWS calls are made. Tests use an atomic in-memory database port and
 recording AWS clients plus an isolated AWS protocol stub for the extracted ZIPs; they cover concurrency, replay, isolation, snapshots,
 failures and SDK request construction. They do **not** prove deployed IAM, SES,
-DNS, Turnstile or actual AWS delivery. A test-stack smoke test remains mandatory.
+DNS or actual AWS delivery. A test-stack smoke test remains mandatory.
 
 ## HTTP contract
 
@@ -65,7 +65,7 @@ All calls send the exact configured `Origin`. JSON POSTs require
 | Method/path                | Request / result                                                                                                                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | GET `/offer`               | Current price, offer version, terms version and test/live mode.                                                                         |
-| POST `/auth/code`          | `{email, turnstileToken}` → `{challenge}`. Turnstile action must be `order-login`.                                                      |
+| POST `/auth/code`          | `{email}` → `{challenge, retryAfter}`. One code per 60 seconds.                                                                         |
 | POST `/auth/login`         | `{challenge, code}` → HttpOnly/Secure/SameSite=Strict cookie, 30 min.                                                                   |
 | POST `/auth/logout`        | Revokes session in DynamoDB and clears cookie.                                                                                          |
 | POST `/orders`             | Verified purchaser, customer/billing fields, `terms: true`, current `offerVersion` and `termsVersion`; unique `Idempotency-Key` header. |
@@ -92,8 +92,7 @@ Template: `infrastructure/order-service.json` (plain CloudFormation, no SAM tran
    and a payment-reference range unique across all live invoicing systems (`ReferencePrefix`), plus the accounting workflow. Current offer is Bank Simulator: 3 × €50 + 25.5% VAT,
    total €188.25. It does not include the separate simulator-management API.
 2. Provision/verify the prerequisites: versioned private artifact bucket, regional
-   SES identity with DKIM/SPF/DMARC and required SES sending access; a Turnstile site
-   and Secrets Manager secret holding its raw secret; regional ACM certificate;
+   SES identity with DKIM/SPF/DMARC and required SES sending access; regional ACM certificate;
    Route53 zone. Domain verification and DNS ownership cannot be invented by the stack.
 3. Build the three ZIPs. Upload to immutable release keys in the artifact bucket;
    record SHA-256 and **S3 VersionId** for every package. Supply those exact keys and
@@ -107,11 +106,11 @@ Template: `infrastructure/order-service.json` (plain CloudFormation, no SAM tran
    domain/mapping and Route53 alias using `ApiCertificateArn` and `HostedZoneId`.
    The raw execute-api hostname is for diagnostics, not the browser cookie flow.
 6. Configure `SenderEmail`, monitored `ReplyEmail`, `SesIdentityArn`,
-   `TurnstileSecretArn`, and `TermsVersion`. The `AlarmTopicArn` parameter reuses the existing CloudWatch alarm receiver. Verify its subscription before release.
+   `TermsVersion`. The `AlarmTopicArn` parameter reuses the existing CloudWatch alarm receiver. Verify its subscription before release.
 7. On the test stack verify email code delivery, login/logout, cross-account denial,
    duplicate submission, invoice attachment and download, link expiry, SQS retries,
    dead-letter alarms, and a synthetic SES bounce. Never pay the synthetic invoice.
-8. Wire the existing website customer UI to the tested API, including Turnstile,
+8. Wire the existing website customer UI to the tested API, including rate-limit feedback,
    login before checkout, final purchase confirmation and useful errors. Publish only
    through the existing website release process after approval.
 9. Only after accounting and delivery are accepted, provision live with `Mode=live`
@@ -168,7 +167,7 @@ mock: an explicitly deployed test stack can send to its allowlist through SES.
    and failed writes tested. A preview refactor export regression was caught and fixed.
 2. **Access security:** purchaser identity from session only, separate billing contact,
    atomic single-use code redemption/attempt limits, expiry despite TTL lag, origin and
-   content checks, Turnstile server verification, secure cookie and same-site API DNS,
+   content checks, durable abuse limits, secure cookie and same-site API DNS,
    private downloads, narrow API/worker/relay roles and no internal customer controls.
 3. **Failure recovery:** durable outbox, lease/replay handling, SDK SES retry disabled
    specifically because SES lacks idempotency, ambiguous send hold, partial-batch
@@ -181,9 +180,12 @@ with the isolated local preview. The connected client uses HttpOnly sessions; on
 opaque unfinished submission ID is retained in sessionStorage for safe retries.
 Run `node scripts/order-service/browser-test.mjs` against the local server to verify
 email-first ordering, explicit final confirmation, duplicate-click protection and logout.
-The Turnstile credential is held in Secrets Manager; the widget site key is public.
-The foundation template creates the release bucket, both API certificates and a secret
-slot. `AWS_PROFILE=dforsber AWS_REGION=eu-west-1 python3 scripts/order-service/deploy.py
+Turnstile was removed by owner decision. Codes are protected by atomic limits:
+60-second resend cooldown, 5/address/hour, 20/IP/hour, 100 login emails/hour and a
+shared daily budget of 300 recipient deliveries. Each invoice reserves three recipient
+slots; orders are also capped at 5/buyer/day and 20 globally/day. Failed delivery does
+not refund the budget, and retries cannot bypass it.
+The foundation template creates the release bucket, both API certificates. `AWS_PROFILE=dforsber AWS_REGION=eu-west-1 python3 scripts/order-service/deploy.py
 --mode test` prepares a change set with content-addressed, version-pinned ZIPs; inspect
 it before execution. Use `--execute` for subsequent reviewed deployments.
 
@@ -191,3 +193,8 @@ Live invoices are copied internally to `OperationsEmail` for manual accounting a
 activation follow-up. Import the original invoice into bookkeeping without issuing
 a second invoice. Invoice numbers use `WEB-2026`; the new reference range starts
 with `9152026`. Test mode uses a separate stack, numbering and storage.
+
+All public/event integrations invoke the `current` Lambda alias. CloudFormation
+publishes immutable versions after verifying each ZIP SHA-256; old versions remain
+available for rollback. Application errors use structured JSON and matching
+CloudWatch metric filters; no email addresses, codes or secret values are logged.

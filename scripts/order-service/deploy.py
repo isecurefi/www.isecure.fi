@@ -3,6 +3,7 @@
 Use AWS_PROFILE=dforsber AWS_REGION=eu-west-1. Executes only with --execute.
 """
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -33,7 +34,7 @@ def main():
         'ArtifactBucket': outputs['ArtifactBucket'], 'WebOrigin': 'https://www.isecure.fi',
         'PortalUrl': 'https://www.isecure.fi/oma-tilaus/', 'SenderEmail': 'orders@isecure.fi',
         'ReplyEmail': 'support@isecure.fi', 'SesIdentityArn': 'arn:aws:ses:eu-west-1:589434896614:identity/isecure.fi',
-        'TurnstileSecretArn': outputs['TurnstileSecretArn'], 'TermsVersion': 'simulator-2026-12-11-v1',
+        'TermsVersion': 'simulator-2026-12-11-v1',
         'Mode': args.mode, 'TestRecipients': 'dan.forsberg@isecure.fi',
         'InvoicePrefix': 'TEST-WEB-2026' if args.mode == 'test' else 'WEB-2026',
         'ReferencePrefix': '990026' if args.mode == 'test' else '9152026',
@@ -48,6 +49,7 @@ def main():
         key = f'orders/{digest}/{name}.zip'
         # Release keys are content-addressed; every template also pins the S3 VersionId.
         put = aws('s3api', 'put-object', '--bucket', outputs['ArtifactBucket'], '--key', key, '--body', str(blob), '--server-side-encryption', 'AES256')
+        params[name.title() + 'CodeSha256'] = base64.b64encode(bytes.fromhex(digest)).decode()
         params[name.title() + 'Key'] = key
         params[name.title() + 'Version'] = put['VersionId']
     parameter_path = build / f'{args.mode}-parameters.json'

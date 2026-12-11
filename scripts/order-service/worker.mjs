@@ -8,13 +8,11 @@ export function queueHandler(run) {
       try {
         await run(JSON.parse(item.body).orderId);
       } catch {
-        console.error(
-          JSON.stringify({
-            event: "invoice_job_failed",
-            code: "INVOICE_DELIVERY_ATTENTION",
-            messageId: item.messageId,
-          }),
-        );
+        console.error({
+          event: "invoice_job_failed",
+          code: "INVOICE_DELIVERY_ATTENTION",
+          messageId: item.messageId,
+        });
         batchItemFailures.push({ itemIdentifier: item.messageId });
       }
     }

@@ -24,8 +24,7 @@ function startPortal(root) {
     challenge,
     pending,
     key = sessionStorage.getItem("isecure-order-submission"),
-    widget,
-    captcha = "",
+    resendAt = 0,
     busy = false;
   let selected = /^#order=([a-f0-9]{64})$/.exec(location.hash)?.[1];
   const notice = (text = "", error = false) => {
@@ -51,7 +50,7 @@ function startPortal(root) {
     if (!response.ok)
       throw Object.assign(
         new Error(data.error || "Palvelu ei vastannut. Yritä uudelleen."),
-        { status: response.status },
+        { status: response.status, retryAfter: data.retryAfter },
       );
     return data;
   }
@@ -62,6 +61,8 @@ function startPortal(root) {
     try {
       await fn();
     } catch (e) {
+      if (e.retryAfter && button === $("#code-form button"))
+        resendAt = Date.now() + e.retryAfter * 1000;
       notice(e.message, true);
     } finally {
       busy = false;
@@ -70,7 +71,11 @@ function startPortal(root) {
     }
   }
   function syncCode() {
-    $("#code-form button").disabled = busy || !captcha;
+    const left = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+    $("#code-form button").disabled = busy || left > 0;
+    $("#code-form button").textContent = left
+      ? `Uusi koodi ${left} s`
+      : "Pyydä koodi";
   }
   function view(name) {
     $("#confirmation").hidden = true;
@@ -87,7 +92,6 @@ function startPortal(root) {
   function signedIn() {
     $("#code-form").hidden = !!user;
     $("#login-form").hidden = true;
-    $("#turnstile-widget").hidden = !!user;
     $("#logout").hidden = !user;
     $("#refresh-orders").hidden = !user;
     const email = $("#order-form [name=email]");
@@ -131,17 +135,12 @@ function startPortal(root) {
     event.preventDefault();
     run(event.submitter, async () => {
       const email = new FormData(event.currentTarget).get("email");
-      try {
-        challenge = (
-          await api("/auth/code", { email, turnstileToken: captcha })
-        ).challenge;
-        $("#login-form").hidden = false;
-        $("#login-form input").focus();
-        notice("Koodi lähetetty sähköpostiisi.");
-      } finally {
-        captcha = "";
-        window.turnstile?.reset(widget);
-      }
+      const result = await api("/auth/code", { email });
+      challenge = result.challenge;
+      resendAt = Date.now() + result.retryAfter * 1000;
+      $("#login-form").hidden = false;
+      $("#login-form input").focus();
+      notice("Koodi lähetetty sähköpostiisi.");
     });
   });
   $("#login-form").addEventListener("submit", (event) => {
@@ -246,35 +245,7 @@ function startPortal(root) {
       }
     });
   });
-  window.isecureOrderTurnstileReady = () => {
-    widget = window.turnstile.render($("#turnstile-widget"), {
-      sitekey: root.dataset.sitekey,
-      action: "order-login",
-      theme: "auto",
-      callback: (token) => {
-        captcha = token;
-        syncCode();
-      },
-      "expired-callback": () => {
-        captcha = "";
-        syncCode();
-      },
-      "error-callback": () => {
-        captcha = "";
-        syncCode();
-        notice(
-          "Ihmisen vahvistus ei onnistunut. Päivitä sivu tai ota yhteyttä.",
-          true,
-        );
-      },
-    });
-  };
-  const script = document.createElement("script");
-  script.src =
-    "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=isecureOrderTurnstileReady&render=explicit";
-  script.async = true;
-  script.defer = true;
-  document.head.append(script);
+  setInterval(syncCode, 1000);
   view(selected ? "status" : root.dataset.initialView);
   run(null, async () => {
     offer = await api("/offer");

@@ -67,14 +67,18 @@ export function createService({
   };
   async function rates(keys) {
     const changes = [];
-    for (const [key, limit, window] of keys) {
+    for (const [key, limit, window, cost = 1] of keys) {
       const old = await db.get(key);
       const active = old?.data.until > seconds();
       const count = active ? old.data.count : 0;
-      if (count >= limit) fail("Liian monta yritystä. Yritä myöhemmin.", 429);
+      if (count + cost > limit)
+        throw Object.assign(
+          new Error("Liian monta yritystä. Yritä myöhemmin."),
+          { status: 429, retryAfter: Math.max(1, old.data.until - seconds()) },
+        );
       const until = active ? old.data.until : seconds() + window;
       changes.push(
-        record(key, { count: count + 1, until }, old, { ttl: until + 3600 }),
+        record(key, { count: count + cost, until }, old, { ttl: until + 3600 }),
       );
     }
     return changes;
@@ -85,8 +89,11 @@ export function createService({
     const code = String(randomInt(1000000)).padStart(6, "0");
     await retry(async () => {
       const changes = await rates([
+        [`rate/cooldown/${customer(address)}`, 1, 60],
         [`rate/email/${customer(address)}`, 5, 3600],
         [`rate/ip/${mac(ip)}`, 20, 3600],
+        ["rate/login/hour", 100, 3600],
+        ["rate/mail/day", 300, 86400],
       ]);
       changes.push(
         record(
@@ -109,7 +116,7 @@ export function createService({
       subject: "ISECure – kirjautumiskoodi",
       text: `Kirjautumiskoodi: ${code}\nVoimassa 10 minuuttia. Jos et pyytänyt koodia, voit ohittaa viestin.`,
     });
-    return { challenge: id };
+    return { challenge: id, retryAfter: 60 };
   }
   async function login(input) {
     if (
@@ -219,7 +226,11 @@ export function createService({
       };
       // Reject unsupported characters/layout before committing a legally numbered invoice.
       await render(order);
-      const limits = await rates([[`rate/orders/${user.owner}`, 5, 86400]]);
+      const limits = await rates([
+        [`rate/orders/${user.owner}`, 5, 86400],
+        ["rate/orders/day", 20, 86400],
+        ["rate/mail/day", 300, 86400, 3],
+      ]);
       const oldCustomer = await db.get(`customer/${user.owner}`);
       await db.transact([
         ...limits,

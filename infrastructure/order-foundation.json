@@ -1,6 +1,6 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
-  "Description": "Order service prerequisite resources: immutable releases, DNS-validated certificate and Turnstile secret slot.",
+  "Description": "Order service prerequisite resources: immutable releases and DNS-validated certificates.",
   "Parameters": {
     "DomainName": {
       "Type": "String",
@@ -63,15 +63,6 @@
         ]
       }
     },
-    "TurnstileSecret": {
-      "Type": "AWS::SecretsManager::Secret",
-      "DeletionPolicy": "Retain",
-      "UpdateReplacePolicy": "Retain",
-      "Properties": {
-        "Name": "isecure/website-orders/turnstile",
-        "Description": "Raw Turnstile secret. Populate securely before enabling customer login."
-      }
-    },
     "ArtifactsPolicy": {
       "Type": "AWS::S3::BucketPolicy",
       "Properties": {
@@ -128,11 +119,6 @@
     "ApiCertificateArn": {
       "Value": {
         "Ref": "Certificate"
-      }
-    },
-    "TurnstileSecretArn": {
-      "Value": {
-        "Ref": "TurnstileSecret"
       }
     },
     "TestCertificateArn": {

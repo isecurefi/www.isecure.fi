@@ -26,7 +26,7 @@ const server = createServer(async (req, res) => {
             ? invalidSecret
               ? "SECRET_MUST_NOT_LEAK"
               : JSON.stringify({ key: "synthetic-only-secret".repeat(4) })
-            : "synthetic-turnstile",
+            : "unexpected-secret",
       }),
     );
   else if (target?.includes("SendMessage"))
@@ -53,7 +53,6 @@ try {
     AWS_EC2_METADATA_DISABLED: "true",
     AWS_ENDPOINT_URL: `http://127.0.0.1:${server.address().port}`,
     AUTH_SECRET_ARN: "auth",
-    TURNSTILE_SECRET_ARN: "turnstile",
     ORDER_MODE: "test",
     WEB_ORIGIN: "https://www.example.com",
     PORTAL_URL: "https://www.example.com/oma-tilaus/",
@@ -105,7 +104,7 @@ try {
   );
   assert.equal(
     requests.filter((r) => r.target?.includes("GetSecretValue")).length,
-    2,
+    1,
   );
   assert.equal(
     requests.filter((r) => r.target?.includes("SendMessage")).length,
@@ -119,7 +118,7 @@ try {
   const logs = [],
     originalError = console.error;
   try {
-    console.error = (value) => logs.push(String(value));
+    console.error = (value) => logs.push(JSON.stringify(value));
     const cold = await import(
       pathToFileURL(join(directory, "api", "index.mjs")).href +
         "?invalid-secret"

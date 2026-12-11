@@ -103,6 +103,7 @@ test("email verification, one-use codes, attempts, expiry, logout and no token i
   );
   await f.service.logout(signed.token);
   await assert.rejects(f.service.authenticate(signed.token), { status: 401 });
+  f.tick(60000);
   const second = await f.login();
   f.tick(1800000);
   await assert.rejects(f.service.authenticate(second.token), { status: 401 });
@@ -122,6 +123,7 @@ test("email verification, one-use codes, attempts, expiry, logout and no token i
   await assert.rejects(f.service.login({ ...challenge, code }), {
     status: 401,
   });
+  f.tick(60000);
   const expiring = await f.service.requestCode(
     { email: input.email },
     "127.0.0.1",
@@ -149,7 +151,7 @@ test("durable rate limits survive service restart and limit concurrent requests"
       f.service.requestCode({ email: input.email }, "ip"),
     ),
   );
-  assert.equal(results.filter((r) => r.status === "fulfilled").length, 5);
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
   await assert.rejects(
     createService(f.ports).requestCode({ email: input.email }, "ip"),
     { status: 429 },
@@ -315,17 +317,9 @@ test("parallel worker deliveries cannot send twice; expired rendering lease can 
   f.tick(180001);
   await createWorker(f.ports)(next.id);
 });
-test("HTTP auth, cookies, origin, Turnstile, parser and route boundary", async () => {
+test("HTTP auth, cookies, origin, resend limit, parser and route boundary", async () => {
   const f = fixture();
-  let verified = 0;
-  const api = createApi(f.service, {
-    origin: f.ports.config.origin,
-    verifyHuman: async (value) => {
-      if (value !== "verified")
-        throw Object.assign(new Error("robot"), { status: 400 });
-      verified++;
-    },
-  });
+  const api = createApi(f.service, { origin: f.ports.config.origin });
   const request = (path, body, extra = {}) => ({
     rawPath: path,
     headers: {
@@ -350,13 +344,15 @@ test("HTTP auth, cookies, origin, Turnstile, parser and route boundary", async (
     403,
   );
   assert.equal(
-    (await api(request("/auth/code", { email: input.email }))).statusCode,
+    (await api(request("/auth/code", { email: "invalid" }))).statusCode,
     400,
   );
-  const c = await api(
-    request("/auth/code", { email: input.email, turnstileToken: "verified" }),
+  const c = await api(request("/auth/code", { email: input.email }));
+  assert.equal(c.statusCode, 200);
+  assert.equal(
+    (await api(request("/auth/code", { email: input.email }))).statusCode,
+    429,
   );
-  assert.equal(verified, 1);
   const code = f.messages[0].text.match(/\d{6}/)[0];
   const logged = await api(
     request("/auth/login", { ...JSON.parse(c.body), code }),
@@ -596,4 +592,81 @@ test("live invoices omit preview marking; separate approved reference ranges can
     signed = await other.login();
   const sample = await order(other, signed.user);
   assert.notEqual(sample.reference, live.reference);
+});
+
+test("email cooldown and hourly limit are durable, exact-boundary and concurrency safe", async () => {
+  const f = fixture();
+  await f.service.requestCode({ email: input.email }, "ip");
+  await assert.rejects(
+    createService(f.ports).requestCode({ email: input.email }, "ip"),
+    { status: 429, retryAfter: 60 },
+  );
+  f.tick(59999);
+  await assert.rejects(f.service.requestCode({ email: input.email }, "ip"), {
+    status: 429,
+  });
+  f.tick(1);
+  for (let i = 0; i < 4; i++) {
+    await f.service.requestCode({ email: input.email }, "ip");
+    f.tick(60000);
+  }
+  await assert.rejects(f.service.requestCode({ email: input.email }, "ip"), {
+    status: 429,
+  });
+  assert.equal(f.messages.length, 5);
+  f.tick(3600000);
+  await f.service.requestCode({ email: input.email }, "ip");
+  assert.equal(f.messages.length, 6);
+});
+test("rotating email addresses cannot bypass the per-IP cap", async () => {
+  const f = fixture();
+  for (let i = 0; i < 20; i++)
+    await f.service.requestCode({ email: `buyer${i}@example.test` }, "same-ip");
+  await assert.rejects(
+    f.service.requestCode({ email: "extra@example.test" }, "same-ip"),
+    { status: 429 },
+  );
+  assert.equal(f.messages.length, 20);
+});
+test("global hourly and daily budgets cannot be bypassed with new emails and IPs", async () => {
+  const f = fixture();
+  for (let hour = 0; hour < 3; hour++) {
+    for (let i = 0; i < 100; i++)
+      await f.service.requestCode(
+        { email: `buyer${hour}-${i}@example.test` },
+        `ip-${hour}-${i}`,
+      );
+    await assert.rejects(
+      f.service.requestCode(
+        { email: `blocked${hour}@example.test` },
+        "different-ip",
+      ),
+      { status: 429 },
+    );
+    f.tick(3600000);
+  }
+  await assert.rejects(
+    createService(f.ports).requestCode(
+      { email: "daily@example.test" },
+      "new-ip",
+    ),
+    { status: 429 },
+  );
+  assert.equal(f.messages.length, 300);
+  f.tick(86400000);
+  await f.service.requestCode({ email: "reset@example.test" }, "new-ip");
+  assert.equal(f.messages.length, 301);
+});
+test("invoice recipient budget is reserved atomically and duplicate submissions consume it once", async () => {
+  const f = fixture(),
+    { user } = await f.login();
+  await Promise.all([order(f, user), order(f, user)]);
+  assert.equal(f.rows.get("rate/mail/day").data.count, 4);
+  f.rows.get("rate/mail/day").data.count = 299;
+  await assert.rejects(order(f, user, "new-submission-key-2"), { status: 429 });
+  assert.equal(f.rows.get("counter/invoices").data.value, 1);
+  assert.equal(
+    [...f.rows.keys()].filter((k) => k.startsWith("job/")).length,
+    1,
+  );
 });

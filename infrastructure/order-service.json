@@ -64,11 +64,6 @@
       "Description": "Verified SES identity ARN in this region",
       "MinLength": 1
     },
-    "TurnstileSecretArn": {
-      "Type": "String",
-      "Description": "Secrets Manager ARN containing raw Turnstile secret",
-      "MinLength": 1
-    },
     "TermsVersion": {
       "Type": "String",
       "Description": "Reviewed terms revision accepted by the client",
@@ -123,6 +118,18 @@
       "Type": "String",
       "Default": "dan.forsberg@isecure.fi",
       "Description": "Internal invoice copy for accounting and manual activation follow-up"
+    },
+    "ApiCodeSha256": {
+      "Type": "String",
+      "Description": "Base64 SHA-256 of exact Lambda ZIP for version publication"
+    },
+    "WorkerCodeSha256": {
+      "Type": "String",
+      "Description": "Base64 SHA-256 of exact Lambda ZIP for version publication"
+    },
+    "RelayCodeSha256": {
+      "Type": "String",
+      "Description": "Base64 SHA-256 of exact Lambda ZIP for version publication"
     }
   },
   "Resources": {
@@ -517,14 +524,9 @@
                 {
                   "Effect": "Allow",
                   "Action": ["secretsmanager:GetSecretValue"],
-                  "Resource": [
-                    {
-                      "Ref": "AuthSecret"
-                    },
-                    {
-                      "Ref": "TurnstileSecretArn"
-                    }
-                  ]
+                  "Resource": {
+                    "Ref": "AuthSecret"
+                  }
                 },
                 {
                   "Effect": "Allow",
@@ -600,9 +602,6 @@
             "AUTH_SECRET_ARN": {
               "Ref": "AuthSecret"
             },
-            "TURNSTILE_SECRET_ARN": {
-              "Ref": "TurnstileSecretArn"
-            },
             "REFERENCE_PREFIX": {
               "Ref": "ReferencePrefix"
             }
@@ -611,7 +610,10 @@
         "LoggingConfig": {
           "LogGroup": {
             "Ref": "ApiLog"
-          }
+          },
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "INFO"
         },
         "RuntimeManagementConfig": {
           "UpdateRuntimeOn": "Auto"
@@ -799,7 +801,10 @@
         "LoggingConfig": {
           "LogGroup": {
             "Ref": "WorkerLog"
-          }
+          },
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "INFO"
         },
         "RuntimeManagementConfig": {
           "UpdateRuntimeOn": "Auto"
@@ -931,7 +936,10 @@
         "LoggingConfig": {
           "LogGroup": {
             "Ref": "RelayLog"
-          }
+          },
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "INFO"
         },
         "RuntimeManagementConfig": {
           "UpdateRuntimeOn": "Auto"
@@ -971,7 +979,7 @@
           "Fn::GetAtt": ["Table", "StreamArn"]
         },
         "FunctionName": {
-          "Ref": "RelayFunction"
+          "Ref": "RelayAlias"
         },
         "StartingPosition": "TRIM_HORIZON",
         "BatchSize": 10,
@@ -995,7 +1003,7 @@
           "Fn::GetAtt": ["InvoiceQueue", "Arn"]
         },
         "FunctionName": {
-          "Ref": "WorkerFunction"
+          "Ref": "WorkerAlias"
         },
         "BatchSize": 1,
         "FunctionResponseTypes": ["ReportBatchItemFailures"]
@@ -1018,7 +1026,7 @@
         },
         "IntegrationType": "AWS_PROXY",
         "IntegrationUri": {
-          "Fn::GetAtt": ["ApiFunction", "Arn"]
+          "Ref": "ApiAlias"
         },
         "PayloadFormatVersion": "2.0",
         "TimeoutInMillis": 29000
@@ -1235,7 +1243,7 @@
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
-          "Ref": "ApiFunction"
+          "Ref": "ApiAlias"
         },
         "Principal": "apigateway.amazonaws.com",
         "SourceArn": {
@@ -1301,7 +1309,7 @@
         "LogGroupName": {
           "Ref": "ApiLog"
         },
-        "FilterPattern": "{ $.event = \"order_api_failure\" }",
+        "FilterPattern": "{ $.message.event = \"order_api_failure\" }",
         "MetricTransformations": [
           {
             "MetricNamespace": {
@@ -1340,7 +1348,7 @@
         "LogGroupName": {
           "Ref": "WorkerLog"
         },
-        "FilterPattern": "{ $.event = \"invoice_job_failed\" }",
+        "FilterPattern": "{ $.message.event = \"invoice_job_failed\" }",
         "MetricTransformations": [
           {
             "MetricNamespace": {
@@ -1563,6 +1571,81 @@
               }
             ]
           ]
+        }
+      }
+    },
+    "ApiRelease": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ApiFunction"
+        },
+        "CodeSha256": {
+          "Ref": "ApiCodeSha256"
+        }
+      }
+    },
+    "ApiAlias": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "current",
+        "FunctionName": {
+          "Ref": "ApiFunction"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": ["ApiRelease", "Version"]
+        }
+      }
+    },
+    "WorkerRelease": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "WorkerFunction"
+        },
+        "CodeSha256": {
+          "Ref": "WorkerCodeSha256"
+        }
+      }
+    },
+    "WorkerAlias": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "current",
+        "FunctionName": {
+          "Ref": "WorkerFunction"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": ["WorkerRelease", "Version"]
+        }
+      }
+    },
+    "RelayRelease": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "RelayFunction"
+        },
+        "CodeSha256": {
+          "Ref": "RelayCodeSha256"
+        }
+      }
+    },
+    "RelayAlias": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "current",
+        "FunctionName": {
+          "Ref": "RelayFunction"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": ["RelayRelease", "Version"]
         }
       }
     }

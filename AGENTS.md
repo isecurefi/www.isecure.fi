@@ -266,3 +266,8 @@ these transactional pages noindex, outside sitemaps and free of analytics/PII tr
 The test stack has separate invoices, customer records and auth secrets. Never copy
 test invoices into live. Use the existing CloudWatch alarm receiver and send an
 internal invoice copy for manual accounting and activation follow-up.
+
+Owner decision (2026-12-11): the order portal does not use Turnstile. Preserve its
+atomic email/IP limits, 60-second cooldown and global send budget instead. The
+existing contact-form guidance is separate. Publish immutable Lambda versions and
+route API/queue/stream calls through the current alias; retain rollback versions.

@@ -1,14 +1,10 @@
 import { createService } from "./service.mjs";
 import { dependencies } from "./aws.mjs";
-import {
-  SecretsManagerClient,
-  GetSecretValueCommand,
-} from "@aws-sdk/client-secrets-manager";
 
 const cookieName = "__Host-isecure-order";
 const cookie = (value, age) =>
   `${cookieName}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
-export function createApi(service, { origin, verifyHuman }) {
+export function createApi(service, { origin }) {
   return async (event) => {
     const headers = {
       "content-type": "application/json; charset=utf-8",
@@ -80,10 +76,6 @@ export function createApi(service, { origin, verifyHuman }) {
       });
       if (method === "GET" && path === "/offer") return ok(service.offer());
       if (method === "POST" && path === "/auth/code") {
-        await verifyHuman(
-          input.turnstileToken,
-          event.requestContext?.http?.sourceIp,
-        );
         return ok(
           await service.requestCode(input, event.requestContext.http.sourceIp),
         );
@@ -128,17 +120,21 @@ export function createApi(service, { origin, verifyHuman }) {
     } catch (error) {
       const status = error.status || 503;
       if (status >= 500)
-        console.error(
-          JSON.stringify({
-            event: "order_api_failure",
-            requestId: event.requestContext?.requestId,
-            code: "ORDER_API_UNAVAILABLE",
-          }),
-        );
+        console.error({
+          event: "order_api_failure",
+          requestId: event.requestContext?.requestId,
+          code: "ORDER_API_UNAVAILABLE",
+        });
       return {
         statusCode: status,
-        headers,
+        headers: {
+          ...headers,
+          ...(error.retryAfter
+            ? { "retry-after": String(error.retryAfter) }
+            : {}),
+        },
         body: JSON.stringify({
+          ...(error.retryAfter ? { retryAfter: error.retryAfter } : {}),
           error:
             status < 500
               ? error.message
@@ -153,55 +149,16 @@ export async function handler(event) {
   try {
     if (!api) {
       const deps = await dependencies({ authentication: true });
-      const secret = await new SecretsManagerClient({}).send(
-        new GetSecretValueCommand({
-          SecretId: process.env.TURNSTILE_SECRET_ARN,
-        }),
-      );
-      api = createApi(createService(deps), {
-        origin: deps.config.origin,
-        verifyHuman: async (token, ip) => {
-          if (typeof token !== "string" || token.length > 2048)
-            throw Object.assign(new Error("Vahvista, että olet ihminen."), {
-              status: 400,
-            });
-          const response = await fetch(
-            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-            {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              signal: AbortSignal.timeout(5000),
-              body: JSON.stringify({
-                secret: secret.SecretString,
-                response: token,
-                remoteip: ip,
-              }),
-            },
-          );
-          const result = await response.json();
-          if (
-            !response.ok ||
-            !result.success ||
-            result.hostname !== new URL(deps.config.origin).hostname ||
-            result.action !== "order-login"
-          )
-            throw Object.assign(
-              new Error("Vahvistus epäonnistui. Yritä uudelleen."),
-              { status: 400 },
-            );
-        },
-      });
+      api = createApi(createService(deps), { origin: deps.config.origin });
     }
     return await api(event);
   } catch {
     // Never log a SecretString JSON parse error: its message can contain the secret.
-    console.error(
-      JSON.stringify({
-        event: "order_api_failure",
-        code: "ORDER_API_INITIALIZATION_FAILED",
-        requestId: event.requestContext?.requestId,
-      }),
-    );
+    console.error({
+      event: "order_api_failure",
+      code: "ORDER_API_INITIALIZATION_FAILED",
+      requestId: event.requestContext?.requestId,
+    });
     return {
       statusCode: 503,
       headers: {

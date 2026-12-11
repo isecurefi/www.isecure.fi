@@ -37,26 +37,13 @@ try {
       const result = (data,status=200) => Promise.resolve(new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}}));
       if (path === '/offer') return result({...${JSON.stringify(OFFER)},version:'v1',termsVersion:'t1',mode:'test'});
       if (path === '/auth/session') return window.uiEvidence.authenticated ? result({email:'buyer@example.com'}) : result({error:'Kirjaudu'},401);
-      if (path === '/auth/code') return result({challenge:'b'.repeat(64)});
+      if (path === '/auth/code') return result({challenge:'b'.repeat(64),retryAfter:60});
       if (path === '/auth/login') { window.uiEvidence.authenticated=true; return result({}); }
       if (path === '/auth/logout') { window.uiEvidence.authenticated=false; return result({}); }
       if (path === '/orders' && options.method === 'POST') { window.uiEvidence.created++; return result(order,201); }
       if (path === '/orders') return result({orders:window.uiEvidence.created ? [order] : []});
       if (path === '/orders/'+order.id) return result(order);
       return result({error:'Unknown mock path'},404);
-    };
-    const append = Node.prototype.appendChild;
-    const appendMany = Element.prototype.append;
-    Element.prototype.append = function(...nodes) {
-      if (nodes.length === 1 && nodes[0].tagName === "SCRIPT" && nodes[0].src.includes("challenges.cloudflare.com")) return this.appendChild(nodes[0]);
-      return appendMany.apply(this, nodes);
-    };
-    Node.prototype.appendChild = function(node) {
-      if (node.tagName === 'SCRIPT' && node.src.includes('challenges.cloudflare.com')) {
-        window.turnstile = {render:(_node,opts)=>{setTimeout(()=>opts.callback('local-mock-only'),0);return 'mock';},reset:()=>{}};
-        queueMicrotask(()=>window.isecureOrderTurnstileReady()); return node;
-      }
-      return append.call(this,node);
     };
   })();`,
   );
