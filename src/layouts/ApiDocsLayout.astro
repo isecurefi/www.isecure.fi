@@ -1,12 +1,16 @@
 ---
 import "../styles/api-docs.css";
+import ApiReferenceScript from "../components/ApiReferenceScript.astro";
+import type { ApiOperation } from "../lib/api-operations";
 import Analytics from "../components/Analytics.astro";
 
 interface Props {
   title: string;
   description: string;
   version: string;
-  operationCount: number;
+  operations: ApiOperation[];
+  schemaCount: number;
+  specUrl: string;
   canonicalPath?: string;
   specPath?: string;
   apiName?: string;
@@ -16,12 +20,15 @@ const {
   title,
   description,
   version,
-  operationCount,
+  operations,
+  schemaCount,
+  specUrl,
   canonicalPath = "/wsapi_v2/",
   specPath = "/wsapi_v2.json",
   apiName = "ISECure WS Channel API",
 } = Astro.props;
 const canonicalUrl = `https://www.isecure.fi${canonicalPath}`;
+const groups = Object.groupBy(operations, (operation) => operation.tag);
 const structuredData = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "TechArticle",
@@ -42,7 +49,7 @@ const structuredData = JSON.stringify({
   },
   mainEntity: {
     "@type": "ItemList",
-    numberOfItems: operationCount,
+    numberOfItems: operations.length,
   },
 });
 ---
@@ -78,6 +85,69 @@ const structuredData = JSON.stringify({
   </head>
   <body data-analytics-language="en">
     <a class="skip-link" href="#api-reference">Skip to API reference</a>
+    <main
+      id="api-reference"
+      tabindex="-1"
+      data-renderer="scalar"
+      data-reference-only="true"
+      data-spec-url={specUrl}
+      data-api-name={apiName}
+    >
+      <div class="docs-loading" role="status">
+        <span aria-hidden="true"></span>
+        <div>
+          <strong>Loading API reference</strong>
+          <small>{operations.length} operations · {schemaCount} schemas</small>
+        </div>
+      </div>
+      <article class="api-index">
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <p><a href={specPath}>OpenAPI JSON document</a> · Version {version}</p>
+        {
+          canonicalPath === "/wsapi_v2/" && (
+            <p>
+              <a href="/apis/pgp-policy/">PGP authorization guide</a> ·{" "}
+              <a href="/ws-api-terms/">API service terms</a>
+            </p>
+          )
+        }
+        {
+          canonicalPath === "/apis/pgp-policy/" && (
+            <p>
+              <a href="/wsapi_v2/">File Exchange API reference</a>
+            </p>
+          )
+        }
+        {
+          Object.entries(groups).map(([tag, entries]) => (
+            <section>
+              <h2>{tag === "Pgp" ? "PGP" : tag}</h2>
+              <ul>
+                {entries?.map(({ method, path, operationId, summary }) => (
+                  <li id={`operation/${operationId}`}>
+                    <strong>{summary}</strong>{" "}
+                    <code>
+                      {method.toUpperCase()} {path}
+                    </code>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </article>
+    </main>
+    <section class="reference-error" id="reference-error" role="alert" hidden>
+      <strong>The API reference could not be loaded.</strong>
+      <span
+        >The complete contract remains available as <a href={specPath}
+          >OpenAPI JSON</a
+        >, or contact <a href="mailto:support@isecure.fi">developer support</a
+        >.</span
+      >
+    </section>
     <slot />
+    <ApiReferenceScript />
   </body>
 </html>

@@ -50,9 +50,9 @@ export function organizationNode(): JsonLdNode {
     url: SITE_ORIGIN,
     logo: {
       "@type": "ImageObject",
-      url: `${SITE_ORIGIN}/images/isecure-small-logo.png`,
-      width: 161,
-      height: 61,
+      url: `${SITE_ORIGIN}/images/isecure-icon-256.png`,
+      width: 256,
+      height: 256,
     },
     address: {
       "@type": "PostalAddress",

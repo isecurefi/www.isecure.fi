@@ -18,6 +18,7 @@
   if (!container) {
     if (errorMessage) errorMessage.hidden = false;
   } else {
+    container.setAttribute("aria-busy", "true");
     container.replaceChildren();
     const specUrl = container.dataset.specUrl;
 

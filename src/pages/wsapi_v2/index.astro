@@ -1,32 +1,9 @@
 ---
 import { sourceSpec, sourceRevision } from "../../lib/api-docs-source";
-import ApiReferenceScript from "../../components/ApiReferenceScript.astro";
+import { apiOperations } from "../../lib/api-operations";
 import ApiDocsLayout from "../../layouts/ApiDocsLayout.astro";
 
-const HTTP_METHODS = new Set([
-  "delete",
-  "get",
-  "head",
-  "options",
-  "patch",
-  "post",
-  "put",
-]);
-
-const operations = Object.entries(sourceSpec.paths).flatMap(
-  ([path, pathItem]) =>
-    Object.entries(pathItem)
-      .filter(
-        ([method, operation]) =>
-          HTTP_METHODS.has(method) && "operationId" in operation,
-      )
-      .map(([method, operation]) => ({
-        method,
-        path,
-        operationId: "operationId" in operation ? operation.operationId : "",
-        tag: "tags" in operation ? (operation.tags?.[0] ?? "Other") : "Other",
-      })),
-);
+const operations = apiOperations(sourceSpec.paths);
 
 const legacyHashMap = Object.fromEntries([
   ...operations.flatMap((operation) => [
@@ -52,58 +29,20 @@ const serializedLegacyHashMap = JSON.stringify(legacyHashMap).replace(
 const schemaCount = Object.keys(sourceSpec.definitions).length;
 const specUrl = `/wsapi_v2.json?revision=${sourceRevision}`;
 const description =
-  "Complete API reference for the ISECure WS Channel API: authentication, Finnish bank file exchange, certificates, MFA, integrator workflows, code examples, and schemas.";
+  "Integrate Finnish bank files, PGP signatures, Maventa invoice data and Vipps MobilePay reports with the ISECure File Exchange API. Includes SDK examples.";
 ---
 
 <ApiDocsLayout
   title="ISECure WS Channel API documentation"
   description={description}
   version={sourceSpec.info.version}
-  operationCount={operations.length}
+  {operations}
+  {schemaCount}
+  {specUrl}
 >
-  <main
-    id="api-reference"
-    tabindex="-1"
-    data-renderer="scalar"
-    data-reference-only="true"
-    data-spec-url={specUrl}
-    aria-busy="true"
-  >
-    <div class="docs-loading" role="status">
-      <span aria-hidden="true"></span>
-      <div>
-        <strong>Loading API reference</strong>
-        <small>{operations.length} operations · {schemaCount} schemas</small>
-      </div>
-    </div>
-
-    <noscript>
-      <section class="noscript-message">
-        <h1>ISECure WS Channel API documentation</h1>
-        <p>
-          JavaScript is required for the browsable reference. You can still read
-          or download the complete <a href="/wsapi_v2.json"
-            >OpenAPI JSON document</a
-          >.
-        </p>
-      </section>
-    </noscript>
-  </main>
-
-  <section class="reference-error" id="reference-error" role="alert" hidden>
-    <strong>The API reference could not be loaded.</strong>
-    <span>
-      The complete contract remains available as <a href="/wsapi_v2.json"
-        >OpenAPI JSON</a
-      >, or contact <a href="mailto:support@isecure.fi">developer support</a>.
-    </span>
-  </section>
-
   <script
     id="legacy-hash-map"
     type="application/json"
     set:html={serializedLegacyHashMap}
   />
-
-  <ApiReferenceScript />
 </ApiDocsLayout>

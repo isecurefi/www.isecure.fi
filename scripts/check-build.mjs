@@ -61,6 +61,20 @@ function localTargetExists(target, sourceFile) {
   return candidates.some((candidate) => existsSync(candidate));
 }
 
+// A zero-byte icon still returns HTTP 200. Check the PNG header and dimensions.
+function checkIcon(path, width, height) {
+  const png = readFileSync(join(dist, path));
+  if (
+    png.length < 33 ||
+    png.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
+    png.readUInt32BE(16) !== width ||
+    png.readUInt32BE(20) !== height
+  )
+    failures.push(`${path}: expected a ${width} × ${height} PNG`);
+}
+checkIcon("apple-touch-icon.png", 180, 180);
+checkIcon("images/isecure-icon-256.png", 256, 256);
+
 const htmlFiles = findFiles(dist, ".html");
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
@@ -1157,6 +1171,39 @@ const publishedApiReferences = [
     JSON.parse(readFileSync(join(dist, "apis", kind, "openapi.json"), "utf8")),
   ]),
 ];
+// Inspect the HTML before JavaScript runs, against the final public contracts.
+for (const [route, spec] of [
+  ...publishedApiReferences,
+  [
+    "/apis/pgp-policy/",
+    JSON.parse(
+      readFileSync(join(dist, "apis/pgp-policy/openapi.json"), "utf8"),
+    ),
+  ],
+]) {
+  const html = readFileSync(join(dist, route, "index.html"), "utf8").replace(
+    /<noscript[\s\S]*?<\/noscript>/gi,
+    "",
+  );
+  const anchors = [...html.matchAll(/<li id="operation\/([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  const expected = Object.values(spec.paths)
+    .flatMap(Object.values)
+    .map((op) => op?.operationId)
+    .filter(Boolean);
+  if (
+    !html.includes("<h1") ||
+    anchors.length !== expected.length ||
+    expected.some((id) => !anchors.includes(id))
+  )
+    failures.push(
+      `${route}: static operation index does not match the public API`,
+    );
+  if (route === "/wsapi_v2/" && !html.includes('href="/apis/pgp-policy/"'))
+    failures.push("File Exchange reference has no HTML link to the PGP guide");
+}
+
 for (const [route, spec] of publishedApiReferences) {
   for (const [otherRoute] of publishedApiReferences) {
     if (

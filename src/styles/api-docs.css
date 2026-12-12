@@ -49,13 +49,32 @@ a {
   outline: none;
 }
 
+.api-index {
+  max-width: 720px;
+  margin: 2.5rem auto;
+  padding: 0 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.api-index li {
+  margin-bottom: 0.6rem;
+}
+.api-index code {
+  display: block;
+}
 .docs-loading {
-  display: flex;
+  display: none;
   min-height: 100vh;
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
   color: #182a33;
+}
+
+@media (scripting: enabled) {
+  .docs-loading {
+    display: flex;
+  }
 }
 
 .docs-loading > span {
@@ -83,8 +102,7 @@ a {
   }
 }
 
-.reference-error,
-.noscript-message {
+.reference-error {
   max-width: 720px;
   margin: 2.5rem auto;
   border: 1px solid #efb9b4;
@@ -92,9 +110,6 @@ a {
   background: #fff7f6;
   padding: 1rem;
   color: #6e211c;
-}
-
-.reference-error {
   display: grid;
   gap: 0.35rem;
 }
@@ -103,8 +118,7 @@ a {
   display: none;
 }
 
-.reference-error a,
-.noscript-message a {
+.reference-error a {
   font-weight: 700;
 }
 
