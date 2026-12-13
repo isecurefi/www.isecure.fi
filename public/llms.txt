@@ -48,7 +48,7 @@ The current Processing and Bank Simulator examples run separately and do not cor
 ## SDKs and tooling
 
 - [TypeScript SDK v5](https://github.com/isecurefi/isecure-ts-client): official TypeScript client; npm latest defaults to the stronger password profile, with explicit legacy selection
-- [Python SDK (Beta)](https://github.com/isecurefi/isecure-py-client): Python 1.0.0 wheel available from GitHub Releases; stronger password profile by default, explicit legacy selection; see its README for API coverage
+- [Python SDK 2.0.0](https://github.com/isecurefi/isecure-py-client/releases/tag/v2.0.0) supports Python 3.10–3.14. Install the wheel from GitHub Releases. Use Admin for manual setup and Data for automated file exchange. Stronger password authentication remains the default. Legacy authentication requires explicit selection.
 - [C# SDK (Beta)](https://github.com/isecurefi/isecure-cs-client): .NET 1.0.0 package available from GitHub Releases; stronger password profile by default, explicit legacy selection, and password reset; see its README for API coverage
 - [Rust SDK (Beta)](https://github.com/isecurefi/isecure-rust-client): transport-neutral Rust client; see its README for source installation and current API coverage; not published on crates.io
 - [PHP SDK and wscli](https://github.com/isecurefi/wscli-php): PHP 3.0.0 PasswordProfile helper defaults to the stronger profile; the existing `wscli` command-line tool and raw generated client retain legacy authentication
