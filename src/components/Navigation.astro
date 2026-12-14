@@ -1,4 +1,5 @@
 ---
+import { WORDMARK_PATH } from "../lib/seo";
 import { catalogUi } from "../data/productRegistry";
 import { getText } from "../store/translations";
 import type { Lang } from "../types";
@@ -33,10 +34,10 @@ const navItems = [
   <div class="container">
     <a class="navbar-brand" href={landingBase}>
       <img
-        src="/images/isecure-small-logo.png"
+        src={WORDMARK_PATH}
         width="161"
         height="61"
-        alt="iSecure"
+        alt="ISECure"
         decoding="async"
       />
     </a>

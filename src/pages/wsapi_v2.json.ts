@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 
 import pgpPolicySpec from "../data/pgp-policy.openapi.json";
 
+import { absoluteUrl, WORDMARK_PATH } from "../lib/seo";
 import { sourceSpec } from "../lib/api-docs-source";
 import { CSHARP_SDK_SAMPLES, CSHARP_SDK_URL } from "../lib/csharp-sdk-samples";
 
@@ -236,8 +237,7 @@ export const GET: APIRoute = () => {
   ) as PublishedSpec;
   publishedSpec.info.termsOfService = "https://www.isecure.fi/ws-api-terms/";
   publishedSpec.info.contact.email = "support@isecure.fi";
-  publishedSpec.info["x-logo"].url =
-    "https://www.isecure.fi/images/isecure-small-logo.png";
+  publishedSpec.info["x-logo"].url = absoluteUrl(WORDMARK_PATH);
   const baseDescription = publishedSpec.info.description.replace(
     "Browser-compatible TypeScript SDK is available on GitHub [dforsber/isecure-ts-client](https://github.com/dforsber/isecure-ts-client).",
     `The [official ISECure TypeScript SDK](${TYPESCRIPT_SDK_URL}) supports Node.js and modern browser bundlers. Install it with \`npm install isecure-ts-client\`.`,

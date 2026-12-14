@@ -75,10 +75,24 @@ function checkIcon(path, width, height) {
 checkIcon("apple-touch-icon.png", 180, 180);
 checkIcon("images/isecure-icon-256.png", 256, 256);
 
+const wordmark = "/images/isecure-logo.svg";
+const svg = readFileSync(join(dist, wordmark), "utf8");
+if (
+  !svg.includes('viewBox="0 0 161 61"') ||
+  /<(?:image|script|text|foreignObject)\b/i.test(svg)
+) {
+  failures.push(
+    "Expected a self-contained vector wordmark with the original aspect ratio",
+  );
+}
+
 const htmlFiles = findFiles(dist, ".html");
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
   const page = relative(dist, file).split(sep).join("/");
+  if (html.includes("/images/isecure-small-logo.png")) {
+    failures.push(page + ": legacy raster wordmark still in use");
+  }
   const isSiteVerification = html
     .trim()
     .startsWith("google-site-verification:");
@@ -1164,6 +1178,9 @@ if (/forceDarkModeState:/.test(docsSource)) {
 }
 
 const rawSpec = JSON.parse(readFileSync(join(dist, "wsapi_v2.json"), "utf8"));
+if (rawSpec.info["x-logo"]?.url !== "https://www.isecure.fi" + wordmark) {
+  failures.push("File Exchange reference must use the website wordmark");
+}
 const publishedApiReferences = [
   ["/wsapi_v2/", rawSpec],
   ...["processing", "bank-simulator"].map((kind) => [

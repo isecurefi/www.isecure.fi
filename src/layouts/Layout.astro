@@ -6,6 +6,7 @@ import Contact from "../components/Contact.astro";
 import Analytics from "../components/Analytics.astro";
 import {
   SITE_ORIGIN,
+  WORDMARK_PATH,
   absoluteUrl,
   breadcrumbNode,
   localizedRoutes,
@@ -179,7 +180,8 @@ const structuredData = JSON.stringify(
     <link
       rel="preload"
       as="image"
-      href="/images/isecure-small-logo.png"
+      href={WORDMARK_PATH}
+      type="image/svg+xml"
       fetchpriority="high"
     />
 

@@ -107,8 +107,6 @@ body.banking-theme-page .lang-link {
 
 body.banking-theme-page .navbar-brand {
   align-items: center;
-  background: url("/images/isecure-small-logo.png") center calc(50% - 4px) /
-    contain no-repeat;
   display: inline-flex;
   flex: 0 0 69px;
   font-size: 0;
@@ -122,13 +120,9 @@ body.banking-theme-page .navbar-brand {
 
 body.banking-theme-page .navbar-brand img {
   display: block;
-  height: 1px;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  padding: 0;
-  position: absolute;
-  width: 1px;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
 }
 
 body.banking-theme-page .navbar .nav-link {

@@ -4,6 +4,7 @@
 import type { Lang } from "../types";
 
 export const SITE_ORIGIN = "https://www.isecure.fi";
+export const WORDMARK_PATH = "/images/isecure-logo.svg";
 export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 

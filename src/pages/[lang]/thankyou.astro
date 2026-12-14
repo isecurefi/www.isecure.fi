@@ -1,4 +1,5 @@
 ---
+import { WORDMARK_PATH } from "../../lib/seo";
 import Layout from "../../layouts/Layout.astro";
 import PageHero from "../../components/ui/PageHero.astro";
 import { languages } from "../../utils/languages";
@@ -56,8 +57,10 @@ const messages = {
     </p>
     <img
       class="thankyou-logo"
-      src="/images/isecure-small-logo.png"
-      alt="iSecure"
+      src={WORDMARK_PATH}
+      width="161"
+      height="61"
+      alt="ISECure"
     />
   </PageHero>
 </Layout>

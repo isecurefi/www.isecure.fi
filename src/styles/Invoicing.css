@@ -52,7 +52,6 @@ body.invoicing-product-page[data-isecure-theme="dark"] .navbar-toggler-icon {
   filter: invert(1) grayscale(1) brightness(1.8);
 }
 
-body.invoicing-product-page .navbar-brand img,
 body.invoicing-product-page .footer-logo img {
   background: #fff;
   border-radius: 8px;
