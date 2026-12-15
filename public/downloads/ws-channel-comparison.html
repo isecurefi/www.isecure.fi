@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Who should hold the bank connection? | ISECure</title>
+    <style>
+      :root {
+        --ink: #172a3d;
+        --sub: #44586c;
+        --rule: #d8e1e6;
+        --own: #354e9d;
+        --shared: #026b5c;
+        --bg: #f4f7f8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          17px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      main {
+        width: min(1090px, 94%);
+        margin: 0 auto;
+        padding: 24px 0 42px;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+        padding: 0 0 16px;
+      }
+      header svg {
+        width: 93px;
+        height: auto;
+      }
+      .meta,
+      small,
+      .fine {
+        font-size: 0.87rem;
+        color: var(--sub);
+      }
+      .meta {
+        text-align: right;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.13;
+        letter-spacing: -0.032em;
+      }
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        margin: 27px 0 12px;
+      }
+      h2 {
+        font-size: clamp(1.48rem, 3vw, 2rem);
+        margin: 0 0 12px;
+      }
+      h3 {
+        font-size: 1.43rem;
+      }
+      strong {
+        font-weight: 680;
+      }
+      .lead {
+        font-size: 1.19rem;
+        max-width: 84ch;
+        color: #354b5e;
+      }
+      .lead strong {
+        color: var(--ink);
+      }
+      .twins {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 24px;
+      }
+      article,
+      .calc,
+      .sheet {
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        background: white;
+        overflow: hidden;
+      }
+      .own {
+        --accent: var(--own);
+        --wash: #edf1fc;
+      }
+      .shared {
+        --accent: var(--shared);
+        --wash: #e6f5ef;
+      }
+      article {
+        border-top: 4px solid var(--accent);
+        padding: 21px 23px;
+      }
+      .cap {
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-size: 0.77rem;
+        font-weight: 750;
+        margin: 0 0 6px;
+      }
+      .map {
+        display: grid;
+        grid-template-columns: 1fr 8% 1.2fr 8% 0.75fr;
+        grid-template-rows: 35px 35px;
+        align-items: stretch;
+        gap: 8px 0;
+        margin: 20px 0;
+      }
+      .map span,
+      .map b {
+        display: grid;
+        place-items: center;
+        font-size: 0.9rem;
+        line-height: 1.15;
+        text-align: center;
+        border-radius: 7px;
+      }
+      .map span {
+        background: #f3f5f8;
+      }
+      .map b {
+        background: var(--wash);
+        color: var(--accent);
+        padding: 4px;
+      }
+      .map .end {
+        grid-area: 1/5/3/6;
+        border: 1px solid var(--rule);
+        background: white;
+        font-weight: 600;
+      }
+      .map .one {
+        grid-area: 1/3/3/4;
+      }
+      .map i {
+        align-self: center;
+        border-top: 2px solid var(--accent);
+        opacity: 0.72;
+      }
+      .map .mid {
+        grid-area: 1/4/3/5;
+      }
+      dl {
+        margin: 0;
+      }
+      dt {
+        font-weight: 680;
+        font-size: 0.98rem;
+        color: var(--accent);
+      }
+      dd {
+        margin: 2px 0 12px;
+        line-height: 1.4;
+      }
+      dd:last-child {
+        margin-bottom: 0;
+      }
+      .pick {
+        margin: 18px -23px -21px;
+        padding: 14px 23px;
+        background: var(--wash);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .note {
+        padding: 15px 19px;
+        background: #fff6e5;
+        border-left: 4px solid #c6811d;
+        border-radius: 3px 10px 10px 3px;
+        margin: 17px 0 11px;
+        color: #543d1d;
+      }
+      section {
+        margin-top: 37px;
+      }
+      .calc {
+        padding: 20px 24px;
+        margin-top: 16px;
+      }
+      .controls {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 0.93rem;
+        display: grid;
+        gap: 5px;
+      }
+      .controls label {
+        flex: 1 1 250px;
+      }
+      input {
+        font: inherit;
+        font-weight: 450;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #aebfc9;
+        border-radius: 7px;
+        padding: 9px;
+        min-height: 44px;
+        width: 100%;
+        min-width: 0;
+      }
+      input {
+        max-width: 165px;
+      }
+      :focus-visible {
+        outline: 3px solid #a65506;
+        outline-offset: 3px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 10px 8px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--rule);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      th small {
+        font-weight: 400;
+        display: block;
+      }
+      thead {
+        font-size: 0.93rem;
+        color: var(--sub);
+      }
+      tr:last-child > * {
+        border-bottom: 0;
+      }
+      td:nth-child(2),
+      thead th:nth-child(2) {
+        color: var(--own);
+      }
+      td:nth-child(3),
+      thead th:nth-child(3) {
+        color: var(--shared);
+      }
+      td {
+        font-weight: 660;
+      }
+      td:last-child {
+        background: #f3f6f7;
+      }
+      #explain {
+        margin: 13px 0 6px;
+        font-weight: 650;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        padding: 13px 0;
+      }
+      details {
+        margin-top: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      .sheet {
+        padding: 6px 23px;
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 10px;
+        border-bottom: 1px solid var(--rule);
+        padding: 13px 0;
+      }
+      .entry:last-child {
+        border: 0;
+      }
+      sup {
+        font-size: 0.69em;
+        color: var(--sub);
+        white-space: nowrap;
+      }
+      ol {
+        margin: 10px 0 0;
+        padding-left: 1.5em;
+      }
+      li {
+        margin: 6px 0;
+      }
+      li::marker {
+        font-weight: bold;
+        color: var(--shared);
+      }
+      .refs {
+        font-size: 0.93rem;
+      }
+      .refs li {
+        padding: 4px 0;
+      }
+      a {
+        display: block;
+        color: var(--sub);
+        text-underline-offset: 2px;
+        overflow-wrap: anywhere;
+        font:
+          0.84rem/1.45 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      footer {
+        margin-top: 25px;
+        padding-top: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      @media (max-width: 780px) {
+        .twins {
+          grid-template-columns: 1fr;
+        }
+        .entry {
+          grid-template-columns: 1fr;
+          gap: 3px;
+        }
+        article,
+        .calc,
+        .sheet {
+          padding: 16px;
+        }
+        .pick {
+          margin: 16px -16px -16px;
+          padding: 14px 16px;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        input {
+          max-width: none;
+        }
+        label {
+          min-width: 0;
+        }
+        .map span,
+        .map b {
+          font-size: 0.81rem;
+        }
+        .meta {
+          font-size: 0.76rem;
+        }
+        thead {
+          position: absolute;
+          clip-path: inset(100%);
+          height: 1px;
+          width: 1px;
+          overflow: hidden;
+        }
+        tbody,
+        tr {
+          display: block;
+        }
+        tbody tr {
+          border-top: 1px solid var(--rule);
+          padding: 10px 0;
+        }
+        tbody th,
+        td {
+          display: block;
+          padding: 4px;
+          border: 0;
+        }
+        td {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        td:before {
+          content: attr(data-label);
+          font-weight: 450;
+          text-align: left;
+        }
+        footer {
+          display: block;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 13mm;
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 10pt;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        main {
+          width: 100%;
+          padding: 0;
+        }
+        header {
+          padding-bottom: 8px;
+        }
+        header svg {
+          width: 70px;
+        }
+        h1 {
+          font-size: 25pt;
+          margin: 17px 0 10px;
+        }
+        h2 {
+          font-size: 17pt;
+        }
+        .lead {
+          font-size: 11.5pt;
+        }
+        .fine,
+        small,
+        .meta {
+          font-size: 8.7pt;
+        }
+        .twins {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-top: 15px;
+        }
+        article,
+        .sheet,
+        .calc {
+          padding: 12px;
+        }
+        .pick {
+          margin: 10px -12px -12px;
+          padding: 10px 12px;
+        }
+        .map {
+          margin: 10px 0;
+          grid-template-rows: 26px 26px;
+        }
+        .map span,
+        .map b {
+          font-size: 8pt;
+        }
+        dt {
+          font-size: 10pt;
+        }
+        dd {
+          margin-bottom: 9px;
+        }
+        h3 {
+          font-size: 15pt;
+        }
+        .note {
+          margin: 10px 0;
+          padding: 10px;
+        }
+        section {
+          margin-top: 18px;
+        }
+        .entry {
+          grid-template-columns: 115px 1fr;
+          padding: 8px 0;
+        }
+        .controls {
+          display: none;
+        }
+        #scenario {
+          display: block;
+        }
+        #cost,
+        .refs {
+          break-before: page;
+          margin-top: 0;
+        }
+        tr,
+        li,
+        .entry {
+          break-inside: avoid;
+        }
+        summary {
+          display: none;
+        }
+        details::details-content {
+          content-visibility: visible;
+          display: block;
+        }
+        details > ol,
+        details > p {
+          display: block !important;
+        }
+        .refs,
+        .refs a {
+          font-size: 8pt;
+        }
+        .refs li {
+          margin: 2px 0;
+        }
+        th,
+        td {
+          padding: 7px 4px;
+        }
+        thead {
+          font-size: 9pt;
+        }
+        footer {
+          font-size: 8pt;
+        }
+      }
+      @media screen and (min-width: 781px), print {
+        @supports (grid-template-rows: subgrid) {
+          .twins {
+            row-gap: 0;
+          }
+          article {
+            display: grid;
+            grid-template-rows: subgrid;
+            grid-row: span 12;
+          }
+          dl {
+            display: contents;
+          }
+          .pick {
+            align-self: stretch;
+          }
+        }
+      }
+      @media screen and (max-width: 780px) {
+        .controls label {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+      }
+      @media screen and (min-width: 781px) {
+        .controls input {
+          max-width: none;
+        }
+      }
+      @media print {
+        html {
+          font-size: 13px;
+        }
+        body {
+          line-height: 1.28;
+          font-size: 9.5pt;
+        }
+        article,
+        .sheet,
+        .calc {
+          padding: 10px;
+        }
+        dd {
+          line-height: 1.27;
+          margin: 1px 0 7px;
+        }
+        .pick {
+          padding: 8px 10px;
+          margin: 9px -10px -10px;
+        }
+        h3 {
+          font-size: 13pt;
+        }
+        .lead {
+          font-size: 10.5pt;
+          max-width: none;
+        }
+        .entry {
+          padding: 4px 0;
+        }
+        .note {
+          margin: 7px 0;
+          break-inside: avoid;
+        }
+        section {
+          margin-top: 11px;
+        }
+        .sheet,
+        .calc {
+          padding: 6px 10px;
+        }
+        .calc details {
+          margin-top: 6px;
+        }
+        #explain {
+          margin: 6px 0 3px;
+        }
+        th,
+        td {
+          padding: 5px 3px;
+        }
+        .refs {
+          padding-top: 2px;
+        }
+        .refs:before {
+          content: "Bank sources and forms";
+          font-size: 15pt;
+          font-weight: bold;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="805"
+          height="305"
+          viewBox="0 0 161 61"
+          role="img"
+          aria-labelledby="brand"
+        >
+          <title id="brand">ISECure.fi</title>
+          <g fill="#bf0810">
+            <path d="M1.5 26h8v29.5h-8z" />
+            <path d="M38.5 26h13.4v5.9h-5.5v5.8h5.1v5.6h-5.1v6.3h6v5.9H38.5z" />
+            <path
+              d="M72.9 38.9H65v-5.2c0-2.55-.23-3.4-1.6-3.4-1.48 0-1.62 1.07-1.62 3.68v13.64c0 2.48.17 3.54 1.58 3.54 1.38 0 1.64-1.06 1.64-3.76v-3.57h7.9v1.13c0 4.27-.42 6.31-1.88 8.04-1.66 1.96-4.2 3.12-7.57 3.12-3.49 0-6.15-1.04-7.66-2.94-1.56-1.94-1.92-4.63-1.92-8.67v-8.64c0-3.14.07-5.83 1.95-7.93 1.56-1.77 4.11-2.64 7.42-2.64 3.57 0 6.2 1.09 7.78 3.08 1.54 1.94 1.88 4.04 1.88 8.33z"
+            />
+            <path
+              d="M92.6 31.25V55.5h-7.7l.13-2.01c-.6.84-1.3 1.47-2.1 1.88-.8.42-1.7.63-2.72.63-2.22 0-3.87-.94-4.65-2.55-.62-1.27-.73-2.91-.73-5.92V31.25h7.61v16.42c0 3.11.14 3.7 1.29 3.7 1.23 0 1.27-.72 1.27-3.93V31.25z"
+            />
+            <path
+              d="M95.1 31.25h7.65l-.29 3.16c1.1-2.26 2.68-3.47 4.79-3.65v8.09c-2.1 0-3.38.45-4.02 1.51-.49.82-.58 2.04-.58 5.19v9.95H95.1z"
+            />
+            <path
+              fill-rule="evenodd"
+              d="M126 43.81h-10.02v5.24c0 1.87.29 2.52 1.39 2.52 1.3 0 1.58-.86 1.58-3.05V46H126v1.45c0 2.34-.18 3.78-1.31 5.39-1.36 1.94-3.76 3.16-7.25 3.16-3.55 0-6.14-1.03-7.6-3.22-1.03-1.55-1.42-3.33-1.42-6.33v-7.12c0-5.68 2.74-8.57 8.63-8.57 3.79 0 6.43 1.36 7.8 3.79.86 1.53 1.15 3.37 1.15 6.28zm-10.02-3.96h2.52v-1.77c0-2.04-.22-2.92-1.22-2.92-1.17 0-1.3.74-1.3 2.92z"
+            />
+            <path
+              d="M128 49.5h5.5v6H128zM135.7 26h13.35v5.9h-5.45v5.8h4.87v5.6h-4.87v12.2h-7.9zM151 26h8v29.5h-8z"
+            />
+          </g>
+          <path fill="#000" d="M11.8 1.5h24.3V57H11.8z" />
+          <circle cx="23.65" cy="11.5" r="5.32" fill="#47840e" />
+          <path
+            fill="#fff"
+            d="M16.95 49.1c1.62 1.05 3.97 1.9 6.46 1.9 3.68 0 5.82-1.88 5.82-4.69 0-2.55-1.48-4.06-5.25-5.5-4.57-1.62-7.39-4.01-7.39-7.91 0-4.35 3.61-7.58 9.03-7.58 2.86 0 4.95.66 6.18 1.37l-1 2.98c-.91-.54-2.77-1.33-5.3-1.33-3.79 0-5.22 2.28-5.22 4.19 0 2.61 1.7 3.89 5.55 5.38 4.72 1.85 7.11 4.13 7.11 8.19 0 4.31-3.19 8-9.83 8-2.72 0-5.68-.79-7.16-1.82z"
+          />
+        </svg>
+        <div class="meta">Finland · Bank connections<br />15 December 2026</div>
+      </header>
+      <h1>Who should hold the bank connection?</h1>
+      <p class="lead">
+        <strong
+          >Customers can open a new Web Services (WS) channel or authorise the
+          software provider to use its shared channel.</strong
+        >
+        Both require the customer’s approval through the bank. We assume the
+        private key in the old software cannot be exported.
+      </p>
+      <div class="twins">
+        <article class="own">
+          <p class="cap">Customer’s WS agreement</p>
+          <h3>Each customer opens a new channel</h3>
+          <div
+            class="map"
+            role="img"
+            aria-label="Companies A and B each connect to the same bank through a separate WS channel."
+          >
+            <span>Company A</span><i></i><b>A’s channel</b><i></i
+            ><span class="end">Bank</span><span>Company B</span><i></i
+            ><b>B’s channel</b><i></i>
+          </div>
+          <dl>
+            <dt>What the customer signs</dt>
+            <dd>
+              The customer signs a new WS agreement with the bank and chooses
+              the accounts and services.
+            </dd>
+            <dt>What the customer sets up</dt>
+            <dd>
+              The customer registers a WS user with the bank. That user
+              activates a new certificate in the software. The provider can
+              manage it if the bank permits this.
+            </dd>
+            <dt>What can interrupt service</dt>
+            <dd>
+              An expired customer certificate affects that connection. Agree who
+              renews it and who receives bank notices.
+            </dd>
+            <dt>When the customer leaves</dt>
+            <dd>
+              Arrange the new connection with the bank. Agree when to revoke the
+              old certificate and close the old channel.
+            </dd>
+          </dl>
+          <p class="pick">
+            Choose this if the customer wants a separate contract and control
+            over its own certificate.
+          </p>
+        </article>
+        <article class="shared">
+          <p class="cap">Provider’s WS agreement</p>
+          <h3>One shared channel at each bank</h3>
+          <div
+            class="map"
+            role="img"
+            aria-label="Companies A and B separately authorise the same provider to use its WS channel at this bank."
+          >
+            <span>Company A</span><i></i
+            ><b class="one">Provider’s<br />channel</b><i class="mid"></i
+            ><span class="end">Bank</span><span>Company B</span><i></i>
+          </div>
+          <dl>
+            <dt>What the customer signs</dt>
+            <dd>
+              They authorise the provider for named accounts and services. The
+              bank may also ask them to sign new or amended service agreements.
+            </dd>
+            <dt>What the customer sets up</dt>
+            <dd>
+              The provider uses its own WS ID and certificate. Each customer
+              grants separate permission. The customer needs no WS activation
+              code for this route.
+            </dd>
+            <dt>What can interrupt service</dt>
+            <dd>
+              A provider certificate problem can affect several customers at
+              that bank. The provider must keep each customer’s files separate.
+            </dd>
+            <dt>When the customer leaves</dt>
+            <dd>
+              Revoke the old mandate with the bank. Arrange a new route and
+              check the last and first statement dates for gaps or duplicates.
+            </dd>
+          </dl>
+          <p class="pick">
+            Choose this for simpler setup if the bank accepts the provider and
+            the total cost suits the customer.
+          </p>
+        </article>
+      </div>
+      <p class="note">
+        <strong>Who receives the activation code?</strong> Keep the customer’s
+        signatory details separate from the technical contact. Use the
+        provider’s phone or email only where the bank approves that role. Nordea
+        sends an SMS to the registered main user. OP splits the code in two.
+        Have the designated person activate it securely. Never ask customers to
+        email a PIN. <sup>[1–3]</sup>
+      </p>
+      <section>
+        <h2>Example · One account, statements only</h2>
+        <ol>
+          <li>
+            <strong>The customer</strong> requests monthly XML statements
+            (<code>camt.053</code>) for one IBAN, specifying the first date and
+            recipient. Leave payment uploads (<code>pain.001</code>) disabled.
+          </li>
+          <li>
+            <strong>The provider</strong> helps prepare the bank’s form. For a
+            shared channel, include the provider’s bank identifier. The
+            customer’s authorised representatives sign as the bank requires.
+          </li>
+          <li>
+            <strong>The bank</strong> enables the service and routes the files.
+            Verify the first expected statement against the IBAN and period. A
+            working certificate alone cannot prove that statements will arrive.
+          </li>
+        </ol>
+      </section>
+      <section id="cost">
+        <h2>What would the customer pay?</h2>
+        <p>
+          The customer pays for a new channel or for authorising the provider.
+          Statement fees apply to both. The table covers banks where we could
+          verify both prices.
+        </p>
+        <div class="calc">
+          <div class="controls">
+            <label
+              >XML statements / month<input
+                id="count"
+                type="number"
+                min="0"
+                max="31"
+                step="1"
+                value="1"
+                required
+            /></label>
+            <label
+              >Extra provider fee for sharing / month (€)<input
+                id="extra"
+                type="number"
+                min="0"
+                max="9999"
+                step=".01"
+                value="0"
+                required
+            /></label>
+          </div>
+          <noscript
+            >Example with one monthly statement and no extra provider fee.
+            Enable JavaScript to change the figures.</noscript
+          >
+          <p id="scenario" class="fine"></p>
+          <table aria-label="Estimated recurring cost to one customer in euros">
+            <thead>
+              <tr>
+                <th scope="col">Bank</th>
+                <th scope="col">Own / month</th>
+                <th scope="col">Shared / month</th>
+                <th scope="col">Sharing over 12 months</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  Pohjanmaan Osuuspankki (POP) <sup>[5]</sup
+                  ><small>WS €10 · Mandate €10</small>
+                </th>
+                <td data-label="Own / month">€12.30</td>
+                <td data-label="Shared / month">€12.30</td>
+                <td data-label="Sharing over 12 months">Same cost</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  OmaSp <sup>[6]</sup><small>WS €10 · Mandate €7</small>
+                </th>
+                <td data-label="Own / month">€12.80</td>
+                <td data-label="Shared / month">€9.80</td>
+                <td data-label="Sharing over 12 months">€36 less</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Someron Säästöpankki <sup>[7]</sup
+                  ><small>WS €10 · Mandate €8</small>
+                </th>
+                <td data-label="Own / month">€13.90</td>
+                <td data-label="Shared / month">€11.90</td>
+                <td data-label="Sharing over 12 months">€24 less</td>
+              </tr>
+            </tbody>
+          </table>
+          <p id="explain" aria-live="polite">
+            At OmaSp, sharing saves the customer €3 per month.
+          </p>
+          <p class="fine">
+            One company and one account. The shared option includes one
+            authorisation. Estimates assume the bank charges the customer the
+            listed fee for the chosen route. Check the billing unit, fee payer
+            and package discounts with the bank. Excludes account fees, setup,
+            payments and software costs common to both.
+          </p>
+          <details open>
+            <summary>How the totals work</summary>
+            <p class="fine">
+              For a new channel, add the WS fee to the statement fees. For a
+              shared channel, add the authorisation fee and any provider
+              surcharge to the statement fees. Pohjanmaan Osuuspankki charges
+              €2/month plus €0.30 per XML statement. OmaSp charges €2/month plus
+              €0.80 each and Someron Säästöpankki €3/month plus €0.90 each.
+              Local bank prices apply only to the named bank.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section>
+        <h2>Will the bank accept the provider’s form?</h2>
+        <p style="margin-bottom: 14px">
+          <strong>Sometimes. Ask the bank before relying on it.</strong> The
+          banks reviewed use different approval processes. There is no single
+          three-party form that works everywhere. The customer still contracts
+          with its bank for account services. A private software contract alone
+          gives no bank access.
+          <strong
+            >Delegating access can leave the customer responsible for the
+            provider’s actions and fees</strong
+          >
+          under Aktia and Säästöpankki terms. <sup>[11, 13]</sup>
+        </p>
+        <div class="sheet">
+          <div class="entry">
+            <strong>Aktia <sup>[4, 13]</sup></strong>
+            <p>
+              The provider can prepare the bank form or submit its own
+              authorisation form through Aktia’s specified route. The bank still
+              needs the customer’s signatories, accounts, provider WS number and
+              services.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>Nordea <sup>[3, 14]</sup></strong>
+            <p>
+              Either party can start the digital request. The company signs
+              Nordea’s agreements electronically. Nordea estimates about ten
+              banking days. Its PDF route for software firms requires a separate
+              arrangement.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>OmaSp <sup>[8]</sup></strong>
+            <p>
+              Explicitly allows a software provider. The customer can authorise
+              selected services and remove a previous provider in the same
+              request.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>OP <sup>[2, 9]</sup></strong>
+            <p>
+              The customer’s service agreement must identify the provider as an
+              allowed sender or recipient. OP offers an online authorisation
+              process.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>POP Pankki <sup>[10]</sup></strong>
+            <p>
+              When opening its channel, the provider must tell the bank it will
+              handle other customers’ files. Confirm the bank has enabled that
+              role for the provider.
+            </p>
+          </div>
+          <div class="entry">
+            <strong
+              >Säästöpankki <sup>[11]</sup><br />Danske Bank
+              <sup>[12]</sup></strong
+            >
+            <p>
+              Säästöpankki describes linking accounts to a provider’s
+              connection. Danske recognises an authorised representative.
+              Confirm the provider’s eligibility and form with the specific
+              bank.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>S-Pankki <sup>[15]</sup><br />Ålandsbanken</strong>
+            <p>
+              Public material reviewed did not establish the onboarding steps
+              for a new software provider using one shared WS channel. Ask
+              before offering it.
+            </p>
+          </div>
+        </div>
+        <p class="note">
+          <strong>Before quoting a customer, ask their bank</strong><br />“Can
+          this software provider use its shared WS channel for our account?
+          Which form do you accept, who submits and signs it, and what will you
+          charge us for each option? Who can receive activation codes if we open
+          a new channel?”
+        </p>
+      </section>
+      <details class="refs">
+        <summary>Bank sources and forms · 15 references</summary>
+        <ol>
+          <li>
+            Nordea · WS certificate and SMS delivery<a
+              href="https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/web-services.html"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/web-services.html</a
+            >
+          </li>
+          <li>
+            OP · WS guide, sections 1.2 and 3.7<a
+              href="https://www.op.fi/documents/10208/2980783/WebServices_sovellusohje%20helmikuu%202026%20suomi.pdf/dcc66747-f139-3efc-de52-8a57ee4d9a06?t=1729664070975"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.op.fi/documents/10208/2980783/WebServices_sovellusohje%20helmikuu%202026%20suomi.pdf/dcc66747-f139-3efc-de52-8a57ee4d9a06?t=1729664070975</a
+            >
+          </li>
+          <li>
+            Nordea · Digital mandate, signing and PDF exception<a
+              href="https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/valtakirja.html"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/valtakirja.html</a
+            >
+          </li>
+          <li>
+            Aktia · Who can submit a mandate and which information is needed<a
+              href="https://www.aktia.fi/fi/yritysasiakkaat/usein-kysytyt-kysymykset/kategoria/maksuliikenne/maksuliikenne/miten-tilinkayttovaltuutus-yritysten-valilla-tehdaan"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.aktia.fi/fi/yritysasiakkaat/usein-kysytyt-kysymykset/kategoria/maksuliikenne/maksuliikenne/miten-tilinkayttovaltuutus-yritysten-valilla-tehdaan</a
+            >
+          </li>
+          <li>
+            Pohjanmaan Osuuspankki (POP) · Business tariff, WS access and
+            electronic statements<a
+              href="https://www.poppankki.fi/pohjanmaan-osuuspankki/hinnasto"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.poppankki.fi/pohjanmaan-osuuspankki/hinnasto</a
+            >
+          </li>
+          <li>
+            OmaSp · Business tariff, 1 November 2025, page 4<a
+              href="https://www.omasp.fi/asiakirjat/hinnastot/yritysasiakkaiden-paivittaiset-raha-asiat-1112025-alkaen"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.omasp.fi/asiakirjat/hinnastot/yritysasiakkaiden-paivittaiset-raha-asiat-1112025-alkaen</a
+            >
+          </li>
+          <li>
+            Someron Säästöpankki · Business tariff, 1 January 2026<a
+              href="https://www.saastopankki.fi/-/media/files/pankit/somero/hinnasto/hinnasto_yritykset.pdf?r=6390338938"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.saastopankki.fi/-/media/files/pankit/somero/hinnasto/hinnasto_yritykset.pdf?r=6390338938</a
+            >
+          </li>
+          <li>
+            OmaSp · Authorising a software provider and removing previous
+            access<a
+              href="https://www.omasp.fi/yritysasiakas/arjen-raha-asiat/tilit-ja-maksuliikenne/pankkiyhteysvaltuutus"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.omasp.fi/yritysasiakas/arjen-raha-asiat/tilit-ja-maksuliikenne/pankkiyhteysvaltuutus</a
+            >
+          </li>
+          <li>
+            OP · Online authorisation, sign-in required<a
+              href="https://www.op.fi/yritykset/maksuliike-ja-kassanhallinta/yrityksen-sahkoiset-palvelut/pankkiyhteysvaltuutus"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.op.fi/yritykset/maksuliike-ja-kassanhallinta/yrityksen-sahkoiset-palvelut/pankkiyhteysvaltuutus</a
+            >
+          </li>
+          <li>
+            POP Pankki · File transfer terms and the service provider role<a
+              href="https://www.poppankki.fi/ehdot/aineistosiirtopalvelun-ehdot"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.poppankki.fi/ehdot/aineistosiirtopalvelun-ehdot</a
+            >
+          </li>
+          <li>
+            Säästöpankki · Bank connection terms, account rights and
+            responsibility<a
+              href="https://www.saastopankki.fi/-/media/ehdot/ehdot-fi/sp_pankkiyhteyssopimus_fi_saav.pdf?r=63843567411"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.saastopankki.fi/-/media/ehdot/ehdot-fi/sp_pankkiyhteyssopimus_fi_saav.pdf?r=63843567411</a
+            >
+          </li>
+          <li>
+            Danske Bank · File transfer terms and representative role<a
+              href="https://www.danskebank.fi/PDF/fi/Yritysasiakkaat/Maksuliike/Aineistosiirtopalvelu_sopimusehdotFI.pdf"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.danskebank.fi/PDF/fi/Yritysasiakkaat/Maksuliike/Aineistosiirtopalvelu_sopimusehdotFI.pdf</a
+            >
+          </li>
+          <li>
+            Aktia · File transfer terms, customer and provider
+            responsibilities<a
+              href="https://www.aktia.fi/docs/default-source/yritysasiakkaat/maksuliikenne/aineistosiirto-yleiset-ehdot.pdf"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.aktia.fi/docs/default-source/yritysasiakkaat/maksuliikenne/aineistosiirto-yleiset-ehdot.pdf</a
+            >
+          </li>
+          <li>
+            Nordea · Mandate example with intermediary, WS agreement and service
+            choices<a
+              href="https://www.nordea.fi/Images/146-417493/valtakirja-yrityksen-maksuliikepalvelut.pdf"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.nordea.fi/Images/146-417493/valtakirja-yrityksen-maksuliikepalvelut.pdf</a
+            >
+          </li>
+          <li>
+            S-Pankki · Business pricing, limited evidence on third-party
+            access<a
+              href="https://dokumentit.s-pankki.fi/tiedostot/maksuliikepalveluiden-palveluhinnasto-yritysasiakkaille-fi"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://dokumentit.s-pankki.fi/tiedostot/maksuliikepalveluiden-palveluhinnasto-yritysasiakkaille-fi</a
+            >
+          </li>
+        </ol>
+      </details>
+      <footer class="fine">
+        <strong>ISECure</strong
+        ><span
+          >Public tariffs are examples. Confirm the customer’s actual offer
+          before quoting prices.</span
+        >
+      </footer>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const count = byId("count"),
+        extra = byId("extra");
+      const rows = document.querySelectorAll("tbody tr");
+      const fees = [
+        [1000, 1000, 200, 30],
+        [1000, 700, 200, 80],
+        [1000, 800, 300, 90],
+      ];
+      const money = (c, short = false) =>
+        "€" + (c / 100).toFixed(short && c % 100 === 0 ? 0 : 2);
+      function render() {
+        const valid = count.validity.valid && extra.validity.valid;
+        const surcharge = Math.round(extra.valueAsNumber * 100);
+        byId("scenario").textContent = valid
+          ? count.valueAsNumber +
+            " XML statement" +
+            (count.valueAsNumber === 1 ? "" : "s") +
+            " per month · Extra provider fee for sharing " +
+            money(surcharge, true) +
+            "/month"
+          : "";
+        const diffs = fees.map(([ws, mandate, base, unit], i) => {
+          const statements = base + unit * count.valueAsNumber;
+          const own = ws + statements,
+            shared = mandate + statements + surcharge;
+          const diff = own - shared;
+          const result =
+            diff === 0
+              ? "Same cost"
+              : money(12 * Math.abs(diff), true) +
+                (diff > 0 ? " less" : " more");
+          [money(own), money(shared), result].forEach(
+            (value, k) =>
+              (rows[i].cells[k + 1].textContent = valid ? value : "—"),
+          );
+          return diff;
+        });
+        byId("explain").textContent = !valid
+          ? "Enter 0–31 whole statements and a fee from €0 to €9,999 with up to two decimals."
+          : diffs[1] === 0
+            ? "At OmaSp the two routes cost the same."
+            : diffs[1] > 0
+              ? "At OmaSp, sharing saves the customer " +
+                money(diffs[1], true) +
+                " per month."
+              : "At OmaSp, using the customer’s own channel now costs " +
+                money(-diffs[1], true) +
+                " less each month.";
+      }
+      [count, extra].forEach((el) => el.addEventListener("input", render));
+      render();
+      const refs = document.querySelector(".refs");
+      let wasOpen;
+      window.addEventListener("beforeprint", () => {
+        wasOpen = refs.open;
+        refs.open = true;
+      });
+      window.addEventListener("afterprint", () => {
+        refs.open = wasOpen;
+      });
+    </script>
+  </body>
+</html>

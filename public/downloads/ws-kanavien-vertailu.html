@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Oma vai ohjelmistotalon pankkiyhteys? | ISECure</title>
+    <style>
+      :root {
+        --ink: #172a3d;
+        --sub: #44586c;
+        --rule: #d8e1e6;
+        --own: #354e9d;
+        --shared: #026b5c;
+        --bg: #f4f7f8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          17px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      main {
+        width: min(1090px, 94%);
+        margin: 0 auto;
+        padding: 24px 0 42px;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+        padding: 0 0 16px;
+      }
+      header svg {
+        width: 93px;
+        height: auto;
+      }
+      .meta,
+      small,
+      .fine {
+        font-size: 0.87rem;
+        color: var(--sub);
+      }
+      .meta {
+        text-align: right;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.13;
+        letter-spacing: -0.032em;
+      }
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        margin: 27px 0 12px;
+      }
+      h2 {
+        font-size: clamp(1.48rem, 3vw, 2rem);
+        margin: 0 0 12px;
+      }
+      h3 {
+        font-size: 1.43rem;
+      }
+      strong {
+        font-weight: 680;
+      }
+      .lead {
+        font-size: 1.19rem;
+        max-width: 84ch;
+        color: #354b5e;
+      }
+      .lead strong {
+        color: var(--ink);
+      }
+      .twins {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 24px;
+      }
+      article,
+      .calc,
+      .sheet {
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        background: white;
+        overflow: hidden;
+      }
+      .own {
+        --accent: var(--own);
+        --wash: #edf1fc;
+      }
+      .shared {
+        --accent: var(--shared);
+        --wash: #e6f5ef;
+      }
+      article {
+        border-top: 4px solid var(--accent);
+        padding: 21px 23px;
+      }
+      .cap {
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-size: 0.77rem;
+        font-weight: 750;
+        margin: 0 0 6px;
+      }
+      .map {
+        display: grid;
+        grid-template-columns: 1fr 8% 1.2fr 8% 0.75fr;
+        grid-template-rows: 35px 35px;
+        align-items: stretch;
+        gap: 8px 0;
+        margin: 20px 0;
+      }
+      .map span,
+      .map b {
+        display: grid;
+        place-items: center;
+        font-size: 0.9rem;
+        line-height: 1.15;
+        text-align: center;
+        border-radius: 7px;
+      }
+      .map span {
+        background: #f3f5f8;
+      }
+      .map b {
+        background: var(--wash);
+        color: var(--accent);
+        padding: 4px;
+      }
+      .map .end {
+        grid-area: 1/5/3/6;
+        border: 1px solid var(--rule);
+        background: white;
+        font-weight: 600;
+      }
+      .map .one {
+        grid-area: 1/3/3/4;
+      }
+      .map i {
+        align-self: center;
+        border-top: 2px solid var(--accent);
+        opacity: 0.72;
+      }
+      .map .mid {
+        grid-area: 1/4/3/5;
+      }
+      dl {
+        margin: 0;
+      }
+      dt {
+        font-weight: 680;
+        font-size: 0.98rem;
+        color: var(--accent);
+      }
+      dd {
+        margin: 2px 0 12px;
+        line-height: 1.4;
+      }
+      dd:last-child {
+        margin-bottom: 0;
+      }
+      .pick {
+        margin: 18px -23px -21px;
+        padding: 14px 23px;
+        background: var(--wash);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .note {
+        padding: 15px 19px;
+        background: #fff6e5;
+        border-left: 4px solid #c6811d;
+        border-radius: 3px 10px 10px 3px;
+        margin: 17px 0 11px;
+        color: #543d1d;
+      }
+      section {
+        margin-top: 37px;
+      }
+      .calc {
+        padding: 20px 24px;
+        margin-top: 16px;
+      }
+      .controls {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 0.93rem;
+        display: grid;
+        gap: 5px;
+      }
+      .controls label {
+        flex: 1 1 250px;
+      }
+      input {
+        font: inherit;
+        font-weight: 450;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #aebfc9;
+        border-radius: 7px;
+        padding: 9px;
+        min-height: 44px;
+        width: 100%;
+        min-width: 0;
+      }
+      input {
+        max-width: 165px;
+      }
+      :focus-visible {
+        outline: 3px solid #a65506;
+        outline-offset: 3px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 10px 8px;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--rule);
+      }
+      th:first-child {
+        text-align: left;
+      }
+      th small {
+        font-weight: 400;
+        display: block;
+      }
+      thead {
+        font-size: 0.93rem;
+        color: var(--sub);
+      }
+      tr:last-child > * {
+        border-bottom: 0;
+      }
+      td:nth-child(2),
+      thead th:nth-child(2) {
+        color: var(--own);
+      }
+      td:nth-child(3),
+      thead th:nth-child(3) {
+        color: var(--shared);
+      }
+      td {
+        font-weight: 660;
+      }
+      td:last-child {
+        background: #f3f6f7;
+      }
+      #explain {
+        margin: 13px 0 6px;
+        font-weight: 650;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        padding: 13px 0;
+      }
+      details {
+        margin-top: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      .sheet {
+        padding: 6px 23px;
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 10px;
+        border-bottom: 1px solid var(--rule);
+        padding: 13px 0;
+      }
+      .entry:last-child {
+        border: 0;
+      }
+      sup {
+        font-size: 0.69em;
+        color: var(--sub);
+        white-space: nowrap;
+      }
+      ol {
+        margin: 10px 0 0;
+        padding-left: 1.5em;
+      }
+      li {
+        margin: 6px 0;
+      }
+      li::marker {
+        font-weight: bold;
+        color: var(--shared);
+      }
+      .refs {
+        font-size: 0.93rem;
+      }
+      .refs li {
+        padding: 4px 0;
+      }
+      a {
+        display: block;
+        color: var(--sub);
+        text-underline-offset: 2px;
+        overflow-wrap: anywhere;
+        font:
+          0.84rem/1.45 ui-monospace,
+          Menlo,
+          monospace;
+      }
+      footer {
+        margin-top: 25px;
+        padding-top: 12px;
+        border-top: 1px solid var(--rule);
+      }
+      @media (max-width: 780px) {
+        .twins {
+          grid-template-columns: 1fr;
+        }
+        .entry {
+          grid-template-columns: 1fr;
+          gap: 3px;
+        }
+        article,
+        .calc,
+        .sheet {
+          padding: 16px;
+        }
+        .pick {
+          margin: 16px -16px -16px;
+          padding: 14px 16px;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        input {
+          max-width: none;
+        }
+        label {
+          min-width: 0;
+        }
+        .map span,
+        .map b {
+          font-size: 0.81rem;
+        }
+        .meta {
+          font-size: 0.76rem;
+        }
+        thead {
+          position: absolute;
+          clip-path: inset(100%);
+          height: 1px;
+          width: 1px;
+          overflow: hidden;
+        }
+        tbody,
+        tr {
+          display: block;
+        }
+        tbody tr {
+          border-top: 1px solid var(--rule);
+          padding: 10px 0;
+        }
+        tbody th,
+        td {
+          display: block;
+          padding: 4px;
+          border: 0;
+        }
+        td {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+        }
+        td:before {
+          content: attr(data-label);
+          font-weight: 450;
+          text-align: left;
+        }
+        footer {
+          display: block;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 13mm;
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 10pt;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        main {
+          width: 100%;
+          padding: 0;
+        }
+        header {
+          padding-bottom: 8px;
+        }
+        header svg {
+          width: 70px;
+        }
+        h1 {
+          font-size: 25pt;
+          margin: 17px 0 10px;
+        }
+        h2 {
+          font-size: 17pt;
+        }
+        .lead {
+          font-size: 11.5pt;
+        }
+        .fine,
+        small,
+        .meta {
+          font-size: 8.7pt;
+        }
+        .twins {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-top: 15px;
+        }
+        article,
+        .sheet,
+        .calc {
+          padding: 12px;
+        }
+        .pick {
+          margin: 10px -12px -12px;
+          padding: 10px 12px;
+        }
+        .map {
+          margin: 10px 0;
+          grid-template-rows: 26px 26px;
+        }
+        .map span,
+        .map b {
+          font-size: 8pt;
+        }
+        dt {
+          font-size: 10pt;
+        }
+        dd {
+          margin-bottom: 9px;
+        }
+        h3 {
+          font-size: 15pt;
+        }
+        .note {
+          margin: 10px 0;
+          padding: 10px;
+        }
+        section {
+          margin-top: 18px;
+        }
+        .entry {
+          grid-template-columns: 115px 1fr;
+          padding: 8px 0;
+        }
+        .controls {
+          display: none;
+        }
+        #scenario {
+          display: block;
+        }
+        #cost,
+        .refs {
+          break-before: page;
+          margin-top: 0;
+        }
+        tr,
+        li,
+        .entry {
+          break-inside: avoid;
+        }
+        summary {
+          display: none;
+        }
+        details::details-content {
+          content-visibility: visible;
+          display: block;
+        }
+        details > ol,
+        details > p {
+          display: block !important;
+        }
+        .refs,
+        .refs a {
+          font-size: 8pt;
+        }
+        .refs li {
+          margin: 2px 0;
+        }
+        th,
+        td {
+          padding: 7px 4px;
+        }
+        thead {
+          font-size: 9pt;
+        }
+        footer {
+          font-size: 8pt;
+        }
+      }
+      @media screen and (min-width: 781px), print {
+        @supports (grid-template-rows: subgrid) {
+          .twins {
+            row-gap: 0;
+          }
+          article {
+            display: grid;
+            grid-template-rows: subgrid;
+            grid-row: span 12;
+          }
+          dl {
+            display: contents;
+          }
+          .pick {
+            align-self: stretch;
+          }
+        }
+      }
+      @media screen and (max-width: 780px) {
+        .controls label {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+      }
+      @media screen and (min-width: 781px) {
+        .controls input {
+          max-width: none;
+        }
+      }
+      @media print {
+        html {
+          font-size: 13px;
+        }
+        body {
+          line-height: 1.28;
+          font-size: 9.5pt;
+        }
+        article,
+        .sheet,
+        .calc {
+          padding: 10px;
+        }
+        dd {
+          line-height: 1.27;
+          margin: 1px 0 7px;
+        }
+        .pick {
+          padding: 8px 10px;
+          margin: 9px -10px -10px;
+        }
+        h3 {
+          font-size: 13pt;
+        }
+        .lead {
+          font-size: 10.5pt;
+          max-width: none;
+        }
+        .entry {
+          padding: 4px 0;
+        }
+        .note {
+          margin: 7px 0;
+          break-inside: avoid;
+        }
+        section {
+          margin-top: 11px;
+        }
+        .sheet,
+        .calc {
+          padding: 6px 10px;
+        }
+        .calc details {
+          margin-top: 6px;
+        }
+        #explain {
+          margin: 6px 0 3px;
+        }
+        th,
+        td {
+          padding: 5px 3px;
+        }
+        .refs {
+          padding-top: 2px;
+        }
+        .refs:before {
+          content: "Pankkien ohjeet, lomakkeet ja hinnastot";
+          font-size: 15pt;
+          font-weight: bold;
+        }
+      }
+      h1,
+      h2,
+      h3,
+      .map b,
+      .entry strong,
+      label,
+      td,
+      th {
+        overflow-wrap: anywhere;
+      }
+      @media screen and (max-width: 780px) {
+        .controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        td {
+          flex-wrap: wrap;
+          gap: 4px 12px;
+        }
+        .map .one {
+          font-size: 0.77rem;
+        }
+      }
+      @media print {
+        .entry {
+          grid-template-columns: 122px 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="805"
+          height="305"
+          viewBox="0 0 161 61"
+          role="img"
+          aria-labelledby="brand"
+        >
+          <title id="brand">ISECure.fi</title>
+          <g fill="#bf0810">
+            <path d="M1.5 26h8v29.5h-8z" />
+            <path d="M38.5 26h13.4v5.9h-5.5v5.8h5.1v5.6h-5.1v6.3h6v5.9H38.5z" />
+            <path
+              d="M72.9 38.9H65v-5.2c0-2.55-.23-3.4-1.6-3.4-1.48 0-1.62 1.07-1.62 3.68v13.64c0 2.48.17 3.54 1.58 3.54 1.38 0 1.64-1.06 1.64-3.76v-3.57h7.9v1.13c0 4.27-.42 6.31-1.88 8.04-1.66 1.96-4.2 3.12-7.57 3.12-3.49 0-6.15-1.04-7.66-2.94-1.56-1.94-1.92-4.63-1.92-8.67v-8.64c0-3.14.07-5.83 1.95-7.93 1.56-1.77 4.11-2.64 7.42-2.64 3.57 0 6.2 1.09 7.78 3.08 1.54 1.94 1.88 4.04 1.88 8.33z"
+            />
+            <path
+              d="M92.6 31.25V55.5h-7.7l.13-2.01c-.6.84-1.3 1.47-2.1 1.88-.8.42-1.7.63-2.72.63-2.22 0-3.87-.94-4.65-2.55-.62-1.27-.73-2.91-.73-5.92V31.25h7.61v16.42c0 3.11.14 3.7 1.29 3.7 1.23 0 1.27-.72 1.27-3.93V31.25z"
+            />
+            <path
+              d="M95.1 31.25h7.65l-.29 3.16c1.1-2.26 2.68-3.47 4.79-3.65v8.09c-2.1 0-3.38.45-4.02 1.51-.49.82-.58 2.04-.58 5.19v9.95H95.1z"
+            />
+            <path
+              fill-rule="evenodd"
+              d="M126 43.81h-10.02v5.24c0 1.87.29 2.52 1.39 2.52 1.3 0 1.58-.86 1.58-3.05V46H126v1.45c0 2.34-.18 3.78-1.31 5.39-1.36 1.94-3.76 3.16-7.25 3.16-3.55 0-6.14-1.03-7.6-3.22-1.03-1.55-1.42-3.33-1.42-6.33v-7.12c0-5.68 2.74-8.57 8.63-8.57 3.79 0 6.43 1.36 7.8 3.79.86 1.53 1.15 3.37 1.15 6.28zm-10.02-3.96h2.52v-1.77c0-2.04-.22-2.92-1.22-2.92-1.17 0-1.3.74-1.3 2.92z"
+            />
+            <path
+              d="M128 49.5h5.5v6H128zM135.7 26h13.35v5.9h-5.45v5.8h4.87v5.6h-4.87v12.2h-7.9zM151 26h8v29.5h-8z"
+            />
+          </g>
+          <path fill="#000" d="M11.8 1.5h24.3V57H11.8z" />
+          <circle cx="23.65" cy="11.5" r="5.32" fill="#47840e" />
+          <path
+            fill="#fff"
+            d="M16.95 49.1c1.62 1.05 3.97 1.9 6.46 1.9 3.68 0 5.82-1.88 5.82-4.69 0-2.55-1.48-4.06-5.25-5.5-4.57-1.62-7.39-4.01-7.39-7.91 0-4.35 3.61-7.58 9.03-7.58 2.86 0 4.95.66 6.18 1.37l-1 2.98c-.91-.54-2.77-1.33-5.3-1.33-3.79 0-5.22 2.28-5.22 4.19 0 2.61 1.7 3.89 5.55 5.38 4.72 1.85 7.11 4.13 7.11 8.19 0 4.31-3.19 8-9.83 8-2.72 0-5.68-.79-7.16-1.82z"
+          />
+        </svg>
+        <div class="meta">Suomi · Pankkiyhteydet<br />15.12.2026</div>
+      </header>
+      <h1>Oma vai ohjelmistotalon pankkiyhteys?</h1>
+      <p class="lead">
+        <strong
+          >Asiakas voi avata uuden oman Web Services -kanavan (WS-kanavan) tai
+          valtuuttaa ohjelmistotalon käyttämään yhteistä kanavaansa.</strong
+        >
+        Molemmissa tapauksissa asiakas sopii käyttöoikeuksista pankin kanssa.
+        Oletamme, ettei yksityistä avainta saa siirrettyä vanhasta
+        ohjelmistosta.
+      </p>
+      <div class="twins">
+        <article class="own">
+          <p class="cap">Asiakkaan WS-sopimus</p>
+          <h3>Asiakas avaa oman kanavan</h3>
+          <div
+            class="map"
+            role="img"
+            aria-label="Yrityksillä A ja B on kummallakin oma WS-kanava samaan pankkiin."
+          >
+            <span>Yritys A</span><i></i><b>A:n kanava</b><i></i
+            ><span class="end">Pankki</span><span>Yritys B</span><i></i
+            ><b>B:n kanava</b><i></i>
+          </div>
+          <dl>
+            <dt>Mitä asiakas allekirjoittaa?</dt>
+            <dd>
+              Asiakas tekee pankin kanssa uuden WS-sopimuksen ja valitsee tilit
+              ja palvelut.
+            </dd>
+            <dt>Mitä käyttöönotto vaatii?</dt>
+            <dd>
+              Asiakas ilmoittaa pankille WS-käyttäjän, joka ottaa uuden
+              varmenteen käyttöön ohjelmistossa. Ohjelmistotalo voi hoitaa tämän
+              pankin luvalla.
+            </dd>
+            <dt>Mikä voi katkaista yhteyden?</dt>
+            <dd>
+              Jos varmenne vanhenee, kyseinen yhteys lakkaa toimimasta. Sopikaa,
+              kuka uusii varmenteen ja kenelle pankki lähettää ilmoitukset.
+            </dd>
+            <dt>Kun asiakas vaihtaa ohjelmistotaloa</dt>
+            <dd>
+              Sopikaa pankin kanssa uudesta yhteydestä sekä siitä, milloin vanha
+              varmenne mitätöidään ja vanha kanava suljetaan.
+            </dd>
+          </dl>
+          <p class="pick">
+            Sopii asiakkaalle, joka haluaa oman sopimuksen ja päättää itse
+            varmenteensa käytöstä.
+          </p>
+        </article>
+        <article class="shared">
+          <p class="cap">Ohjelmistotalon WS-sopimus</p>
+          <h3>Yksi yhteinen kanava pankkia kohti</h3>
+          <div
+            class="map"
+            role="img"
+            aria-label="Yritykset A ja B valtuuttavat kumpikin saman ohjelmistotalon käyttämään sen omaa WS-kanavaa tässä pankissa."
+          >
+            <span>Yritys A</span><i></i><b class="one">Yhteinen<br />kanava</b
+            ><i class="mid"></i><span class="end">Pankki</span
+            ><span>Yritys B</span><i></i>
+          </div>
+          <dl>
+            <dt>Mitä asiakas allekirjoittaa?</dt>
+            <dd>
+              Asiakas valtuuttaa ohjelmistotalon käyttämään valittuja tilejä ja
+              palveluja. Pankki voi pyytää allekirjoittamaan myös uudet tai
+              päivitetyt palvelusopimukset.
+            </dd>
+            <dt>Mitä käyttöönotto vaatii?</dt>
+            <dd>
+              Kukin asiakas antaa oman valtuutuksensa. Ohjelmistotalo käyttää
+              omaa WS-tunnustaan ja varmennettaan. Asiakas ei tarvitse
+              aktivointikoodia.
+            </dd>
+            <dt>Mikä voi katkaista yhteyden?</dt>
+            <dd>
+              Ongelma ohjelmistotalon varmenteessa voi vaikuttaa useaan saman
+              pankin asiakkaaseen. Ohjelmistotalon vastuulla on pitää
+              asiakkaiden aineistot erillään.
+            </dd>
+            <dt>Kun asiakas vaihtaa ohjelmistotaloa</dt>
+            <dd>
+              Perukaa vanha valtuutus pankissa ja sopikaa uudesta yhteydestä.
+              Tarkistakaa tiliotteiden päivämäärät, jotta yhtään ei jää väliin
+              tai tule kahdesti.
+            </dd>
+          </dl>
+          <p class="pick">
+            Helpompi ottaa käyttöön, jos pankki hyväksyy ohjelmistotalon ja
+            kokonaishinta sopii asiakkaalle.
+          </p>
+        </article>
+      </div>
+      <p class="note">
+        <strong>Kenelle aktivointikoodi tulee?</strong> Ilmoittakaa yrityksen
+        nimenkirjoittajan ja teknisen yhteyshenkilön tiedot erikseen. Käyttäkää
+        ohjelmistotalon puhelinnumeroa tai sähköpostia vain pankin hyväksymässä
+        tehtävässä. Nordea lähettää koodin tekstiviestillä sopimukseen
+        merkitylle pääkäyttäjälle. OP antaa siirtoavaimen kahdessa osassa.
+        Nimetty käyttäjä syöttää koodin suoraan ohjelmistoon. Älkää pyytäkö
+        PIN-koodia sähköpostitse. <sup>[1–3]</sup>
+      </p>
+      <section>
+        <h2>Esimerkki · Asiakas haluaa vain yhden tilin tiliotteet</h2>
+        <ol>
+          <li>
+            <strong>Asiakas</strong> tilaa kuukausittaisen XML-tiliotteen
+            (<code>camt.053</code>) ja ilmoittaa IBANin, aloituspäivän sekä
+            vastaanottajan. Maksuaineistojen lähetystä (<code>pain.001</code>)
+            ei oteta käyttöön.
+          </li>
+          <li>
+            <strong>Ohjelmistotalo</strong> auttaa täyttämään pankin lomakkeen.
+            Yhteistä kanavaa varten lomakkeelle merkitään ohjelmistotalon
+            tunniste. Asiakasyrityksen nimenkirjoittajat allekirjoittavat pankin
+            ohjeiden mukaan.
+          </li>
+          <li>
+            <strong>Pankki</strong> avaa palvelun ja ohjaa tiliotteet sovittuun
+            kanavaan. Tarkistakaa, että ensimmäinen tiliote saapuu ja että tili
+            ja ajanjakso ovat oikein. Toimiva varmenne ei yksin takaa
+            tiliotteiden saapumista.
+          </li>
+        </ol>
+      </section>
+      <section id="cost">
+        <h2>Paljonko asiakas maksaa?</h2>
+        <p>
+          Asiakas maksaa joko uudesta omasta kanavasta tai ohjelmistotalolle
+          annetusta valtuutuksesta. Molempiin lisätään tiliotteiden hinta.
+          Vertailuun valittiin pankkeja, joiden hinnastoista löytyivät molemmat
+          maksut.
+        </p>
+        <div class="calc">
+          <div class="controls">
+            <label
+              >XML-tiliotteita kuukaudessa<input
+                id="count"
+                type="number"
+                min="0"
+                max="31"
+                step="1"
+                value="1"
+                required
+            /></label>
+            <label
+              >Lisämaksu yhteisestä kanavasta (€/kk)<input
+                id="extra"
+                type="text"
+                inputmode="decimal"
+                pattern="[0-9]{1,4}([,.][0-9]{1,2})?"
+                value="0"
+                required
+            /></label>
+          </div>
+          <noscript
+            >Esimerkissä tiliote tulee kerran kuussa eikä ohjelmistotalo peri
+            lisämaksua. Laskurin käyttö vaatii JavaScriptin.</noscript
+          >
+          <p id="scenario" class="fine"></p>
+          <table
+            aria-label="Arvio yhden asiakkaan säännöllisistä kuluista euroina"
+          >
+            <thead>
+              <tr>
+                <th scope="col">Pankki</th>
+                <th scope="col">Oma kanava / kk</th>
+                <th scope="col">Yhteinen kanava / kk</th>
+                <th scope="col">Yhteisen kanavan hintaero / vuosi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  Pohjanmaan Osuuspankki (POP) <sup>[5]</sup
+                  ><small>Oma 10 € · Valtuutus 10 €</small>
+                </th>
+                <td data-label="Oma kanava / kk">12,30 €</td>
+                <td data-label="Yhteinen kanava / kk">12,30 €</td>
+                <td data-label="Yhteisen kanavan hintaero / vuosi">
+                  Sama hinta
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  OmaSp <sup>[6]</sup><small>Oma 10 € · Valtuutus 7 €</small>
+                </th>
+                <td data-label="Oma kanava / kk">12,80 €</td>
+                <td data-label="Yhteinen kanava / kk">9,80 €</td>
+                <td data-label="Yhteisen kanavan hintaero / vuosi">
+                  36 € vähemmän
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Someron Säästöpankki <sup>[7]</sup
+                  ><small>Oma 10 € · Valtuutus 8 €</small>
+                </th>
+                <td data-label="Oma kanava / kk">13,90 €</td>
+                <td data-label="Yhteinen kanava / kk">11,90 €</td>
+                <td data-label="Yhteisen kanavan hintaero / vuosi">
+                  24 € vähemmän
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p id="explain" aria-live="polite">
+            OmaSp:n asiakas säästää yhteisellä kanavalla 3 € kuukaudessa.
+          </p>
+          <p class="fine">
+            Laskelma koskee yhtä yritystä ja yhtä tiliä. Yhteiselle kanavalle
+            lasketaan yksi valtuutus. Oletuksena on, että pankki veloittaa
+            asiakkaalta hinnaston mukaan. Tarkistakaa pankilta, mistä maksu
+            peritään, kuka maksaa ja saako asiakas alennuksia. Laskelmasta
+            puuttuvat tilimaksut, avausmaksut, maksuliikenteen kulut ja
+            molemmille malleille yhteiset ohjelmistokulut.
+          </p>
+          <details open>
+            <summary>Miten hinta lasketaan?</summary>
+            <p class="fine">
+              Tiliotteiden hintaan lisätään omalla kanavalla kanavamaksu ja
+              yhteisellä kanavalla valtuutusmaksu sekä mahdollinen
+              ohjelmistotalon lisämaksu. Pohjanmaan Osuuspankki veloittaa
+              XML-tiliotteista 2 €/kk ja 0,30 €/tiliote, OmaSp 2 €/kk ja 0,80
+              €/tiliote sekä Someron Säästöpankki 3 €/kk ja 0,90 €/tiliote.
+              Paikallispankin hinnat koskevat vain kyseistä pankkia.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section>
+        <h2>Hyväksyykö pankki ohjelmistotalon oman valtakirjan?</h2>
+        <p style="margin-bottom: 14px">
+          <strong>Osa pankeista hyväksyy. Varmistakaa asia etukäteen.</strong>
+          Kaikille pankeille yhteistä kolmen osapuolen lomaketta ei ole. Asiakas
+          sopii tilipalveluista suoraan pankin kanssa. Pelkkä ohjelmistosopimus
+          ei anna pääsyä tilille. Aktian ja Säästöpankin ehtojen mukaan
+          <strong
+            >asiakas voi vastata myös ohjelmistotalon toiminnasta ja
+            kuluista.</strong
+          >
+          <sup>[11, 13]</sup>
+        </p>
+        <div class="sheet">
+          <div class="entry">
+            <strong>Aktia <sup>[4, 13]</sup></strong>
+            <p>
+              Ohjelmistotalo voi täyttää pankin lomakkeen tai toimittaa oman
+              valtakirjansa Aktian ohjeiden mukaan. Pankki tarvitsee tiedot
+              nimenkirjoittajista, tileistä ja palveluista sekä ohjelmistotalon
+              WS-sopimusnumeron.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>Nordea <sup>[3, 14]</sup></strong>
+            <p>
+              Asiakas tai ohjelmistotalo voi aloittaa sähköisen valtuutuksen.
+              Asiakas allekirjoittaa Nordean sopimukset sähköisesti. Käsittely
+              vie arviolta kymmenen pankkipäivää. Ohjelmistotalon on sovittava
+              PDF-lomakkeen käytöstä erikseen.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>OmaSp <sup>[8]</sup></strong>
+            <p>
+              Asiakas voi valtuuttaa ohjelmistotalon hoitamaan valitsemiaan
+              palveluja ja poistaa samalla edellisen toimittajan oikeudet.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>OP <sup>[2, 9]</sup></strong>
+            <p>
+              Ohjelmistotalo on merkittävä asiakkaan maksuliikesopimukseen
+              aineiston sallituksi lähettäjäksi tai vastaanottajaksi.
+              Valtuutuksen voi tehdä verkossa.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>POP Pankki <sup>[10]</sup></strong>
+            <p>
+              Ohjelmistotalon pitää kanavaa avatessaan ilmoittaa, että se hoitaa
+              muiden asiakkaiden aineistoja. Varmistakaa, että pankki on
+              myöntänyt sille aineistonhoitajan oikeudet.
+            </p>
+          </div>
+          <div class="entry">
+            <strong
+              >Säästöpankki <sup>[11]</sup><br />Danske Bank
+              <sup>[12]</sup></strong
+            >
+            <p>
+              Säästöpankin ehdoissa kerrotaan, miten tilit liitetään
+              aineistonhoitajan yhteyteen. Dansken ehdoissa mainitaan
+              valtuutettu edustaja. Varmistakaa pankilta, voiko ohjelmistotalo
+              toimia tässä roolissa ja mikä lomake tarvitaan.
+            </p>
+          </div>
+          <div class="entry">
+            <strong>S-Pankki <sup>[15]</sup><br />Ålandsbanken</strong>
+            <p>
+              Julkisista ohjeista ei selvinnyt, miten uusi ohjelmistotalo saa
+              yhteisen WS-kanavan käyttöön. Varmistakaa asia pankilta ennen kuin
+              tarjoatte tätä vaihtoehtoa.
+            </p>
+          </div>
+        </div>
+        <p class="note">
+          <strong>Näin asiakas voi kysyä pankilta ennen päätöstä</strong
+          ><br />”Voimmeko valtuuttaa ohjelmistotalon hoitamaan tilimme
+          aineistoja sen omalla WS-kanavalla? Minkä lomakkeen hyväksytte? Kuka
+          allekirjoittaa sen ja toimittaa sen pankkiin? Mitä kumpikin vaihtoehto
+          maksaa meille? Jos avaamme oman kanavan, kenelle voitte lähettää
+          aktivointikoodin?”
+        </p>
+      </section>
+      <details class="refs">
+        <summary>Pankkien ohjeet, lomakkeet ja hinnastot · 15 lähdettä</summary>
+        <ol>
+          <li>
+            Nordea · WS-varmenne ja aktivointikoodin toimitus tekstiviestillä<a
+              href="https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/web-services.html"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/web-services.html</a
+            >
+          </li>
+          <li>
+            OP · WS-kanavan sovellusohje, kohdat 1.2 ja 3.7<a
+              href="https://www.op.fi/documents/10208/2980783/WebServices_sovellusohje%20helmikuu%202026%20suomi.pdf/dcc66747-f139-3efc-de52-8a57ee4d9a06?t=1729664070975"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.op.fi/documents/10208/2980783/WebServices_sovellusohje%20helmikuu%202026%20suomi.pdf/dcc66747-f139-3efc-de52-8a57ee4d9a06?t=1729664070975</a
+            >
+          </li>
+          <li>
+            Nordea · Sähköinen valtakirja, allekirjoitus ja PDF-lomakkeen
+            käyttö<a
+              href="https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/valtakirja.html"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.nordea.fi/yritysasiakkaat/palvelumme/verkko-mobiilipalvelut/valtakirja.html</a
+            >
+          </li>
+          <li>
+            Aktia · Valtuutuksen toimittaminen ja tarvittavat tiedot<a
+              href="https://www.aktia.fi/fi/yritysasiakkaat/usein-kysytyt-kysymykset/kategoria/maksuliikenne/maksuliikenne/miten-tilinkayttovaltuutus-yritysten-valilla-tehdaan"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.aktia.fi/fi/yritysasiakkaat/usein-kysytyt-kysymykset/kategoria/maksuliikenne/maksuliikenne/miten-tilinkayttovaltuutus-yritysten-valilla-tehdaan</a
+            >
+          </li>
+          <li>
+            Pohjanmaan Osuuspankki (POP) · Yritysten hinnasto, WS-yhteys ja
+            eräsiirtotiliotteet<a
+              href="https://www.poppankki.fi/pohjanmaan-osuuspankki/hinnasto"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.poppankki.fi/pohjanmaan-osuuspankki/hinnasto</a
+            >
+          </li>
+          <li>
+            OmaSp · Yritysasiakkaiden hinnasto 1.11.2025, sivu 4<a
+              href="https://www.omasp.fi/asiakirjat/hinnastot/yritysasiakkaiden-paivittaiset-raha-asiat-1112025-alkaen"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.omasp.fi/asiakirjat/hinnastot/yritysasiakkaiden-paivittaiset-raha-asiat-1112025-alkaen</a
+            >
+          </li>
+          <li>
+            Someron Säästöpankki · Yritysasiakkaiden hinnasto 1.1.2026<a
+              href="https://www.saastopankki.fi/-/media/files/pankit/somero/hinnasto/hinnasto_yritykset.pdf?r=6390338938"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.saastopankki.fi/-/media/files/pankit/somero/hinnasto/hinnasto_yritykset.pdf?r=6390338938</a
+            >
+          </li>
+          <li>
+            OmaSp · Ohjelmistotalon valtuuttaminen ja aiempien oikeuksien
+            poistaminen<a
+              href="https://www.omasp.fi/yritysasiakas/arjen-raha-asiat/tilit-ja-maksuliikenne/pankkiyhteysvaltuutus"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.omasp.fi/yritysasiakas/arjen-raha-asiat/tilit-ja-maksuliikenne/pankkiyhteysvaltuutus</a
+            >
+          </li>
+          <li>
+            OP · Sähköinen pankkiyhteysvaltuutus, vaatii kirjautumisen<a
+              href="https://www.op.fi/yritykset/maksuliike-ja-kassanhallinta/yrityksen-sahkoiset-palvelut/pankkiyhteysvaltuutus"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.op.fi/yritykset/maksuliike-ja-kassanhallinta/yrityksen-sahkoiset-palvelut/pankkiyhteysvaltuutus</a
+            >
+          </li>
+          <li>
+            POP Pankki · Aineistosiirtopalvelun ehdot ja aineistonhoitajan
+            tehtävät<a
+              href="https://www.poppankki.fi/ehdot/aineistosiirtopalvelun-ehdot"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.poppankki.fi/ehdot/aineistosiirtopalvelun-ehdot</a
+            >
+          </li>
+          <li>
+            Säästöpankki · Pankkiyhteyssopimuksen ehdot, tilinkäyttöoikeudet ja
+            vastuut<a
+              href="https://www.saastopankki.fi/-/media/ehdot/ehdot-fi/sp_pankkiyhteyssopimus_fi_saav.pdf?r=63843567411"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.saastopankki.fi/-/media/ehdot/ehdot-fi/sp_pankkiyhteyssopimus_fi_saav.pdf?r=63843567411</a
+            >
+          </li>
+          <li>
+            Danske Bank · Aineistosiirron ehdot ja valtuutetun edustajan
+            tehtävät<a
+              href="https://www.danskebank.fi/PDF/fi/Yritysasiakkaat/Maksuliike/Aineistosiirtopalvelu_sopimusehdotFI.pdf"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.danskebank.fi/PDF/fi/Yritysasiakkaat/Maksuliike/Aineistosiirtopalvelu_sopimusehdotFI.pdf</a
+            >
+          </li>
+          <li>
+            Aktia · Aineistosiirron ehdot sekä asiakkaan ja aineistonhoitajan
+            vastuut<a
+              href="https://www.aktia.fi/docs/default-source/yritysasiakkaat/maksuliikenne/aineistosiirto-yleiset-ehdot.pdf"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.aktia.fi/docs/default-source/yritysasiakkaat/maksuliikenne/aineistosiirto-yleiset-ehdot.pdf</a
+            >
+          </li>
+          <li>
+            Nordea · Valtakirjamalli, välittäjän tiedot, WS-sopimus ja
+            palveluvalinnat<a
+              href="https://www.nordea.fi/Images/146-417493/valtakirja-yrityksen-maksuliikepalvelut.pdf"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://www.nordea.fi/Images/146-417493/valtakirja-yrityksen-maksuliikepalvelut.pdf</a
+            >
+          </li>
+          <li>
+            S-Pankki · Yritysasiakkaiden hinnasto, niukasti tietoa kolmannen
+            osapuolen käyttöoikeuksista<a
+              href="https://dokumentit.s-pankki.fi/tiedostot/maksuliikepalveluiden-palveluhinnasto-yritysasiakkaille-fi"
+              target="_blank"
+              rel="noreferrer noopener"
+              >https://dokumentit.s-pankki.fi/tiedostot/maksuliikepalveluiden-palveluhinnasto-yritysasiakkaille-fi</a
+            >
+          </li>
+        </ol>
+      </details>
+      <footer class="fine">
+        <strong>ISECure</strong
+        ><span
+          >Hinnat ovat esimerkkejä. Tarkistakaa asiakkaan hinnat pankilta ennen
+          tarjousta.</span
+        >
+      </footer>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const count = byId("count"),
+        extra = byId("extra");
+      const rows = document.querySelectorAll("tbody tr");
+      const fees = [
+        [1000, 1000, 200, 30],
+        [1000, 700, 200, 80],
+        [1000, 800, 300, 90],
+      ];
+      const money = (c, short = false) =>
+        (c / 100).toLocaleString("fi-FI", {
+          minimumFractionDigits: short && c % 100 === 0 ? 0 : 2,
+          maximumFractionDigits: 2,
+        }) + "\u00a0€";
+      function render() {
+        const surcharge = Math.round(
+          Number(extra.value.replace(",", ".")) * 100,
+        );
+        const valid =
+          count.validity.valid && extra.validity.valid && surcharge <= 999900;
+        byId("scenario").textContent = valid
+          ? count.valueAsNumber +
+            (count.valueAsNumber === 1 ? " XML-tiliote" : " XML-tiliotetta") +
+            " kuukaudessa · Lisämaksu yhteisestä kanavasta " +
+            money(surcharge, true) +
+            "/kk"
+          : "";
+        const diffs = fees.map(([ws, mandate, base, unit], i) => {
+          const statements = base + unit * count.valueAsNumber;
+          const own = ws + statements,
+            shared = mandate + statements + surcharge;
+          const diff = own - shared;
+          const result =
+            diff === 0
+              ? "Sama hinta"
+              : money(12 * Math.abs(diff), true) +
+                (diff > 0 ? " vähemmän" : " enemmän");
+          [money(own), money(shared), result].forEach(
+            (value, k) =>
+              (rows[i].cells[k + 1].textContent = valid ? value : "—"),
+          );
+          return diff;
+        });
+        byId("explain").textContent = !valid
+          ? "Syötä tiliotteiden määrä kokonaislukuna väliltä 0–31 ja lisämaksu väliltä 0–9 999 euroa enintään kahden desimaalin tarkkuudella."
+          : diffs[1] === 0
+            ? "OmaSp:n asiakkaalle molemmat vaihtoehdot maksavat yhtä paljon."
+            : diffs[1] > 0
+              ? "OmaSp:n asiakas säästää yhteisellä kanavalla " +
+                money(diffs[1], true) +
+                " kuukaudessa."
+              : "OmaSp:n asiakas säästää omalla kanavalla " +
+                money(-diffs[1], true) +
+                " kuukaudessa.";
+      }
+      [count, extra].forEach((el) => el.addEventListener("input", render));
+      render();
+      const refs = document.querySelector(".refs");
+      let wasOpen;
+      window.addEventListener("beforeprint", () => {
+        wasOpen = refs.open;
+        refs.open = true;
+      });
+      window.addEventListener("afterprint", () => {
+        refs.open = wasOpen;
+      });
+    </script>
+  </body>
+</html>
