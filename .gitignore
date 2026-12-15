@@ -70,3 +70,4 @@ gsc-key*.json
 
 # Python deployment helper bytecode
 __pycache__/
+.contact-service-build/

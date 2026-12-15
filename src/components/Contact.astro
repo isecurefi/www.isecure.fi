@@ -10,6 +10,11 @@ interface Props {
 const { lang = "fi" } = Astro.props;
 const copy = {
   fi: {
+    limited:
+      "Liian monta viestiä. Yritä myöhemmin uudelleen tai lähetä sähköpostia.",
+    verify: "Vahvista ensin, ettet ole robotti.",
+    unavailable:
+      "Vahvistusta ei voitu ladata. Yritä uudelleen tai lähetä sähköpostia.",
     email: "myynti@isecure.fi",
     supportEmail: "tuki@isecure.fi",
     profileLabel: "Yhteystiedot",
@@ -34,6 +39,10 @@ const copy = {
       "Mitkä pankit ja kuinka monta pankkitiliä? Millä teknologialla integroitte (esim. TypeScript, Python, C#, PHP)?",
   },
   en: {
+    limited: "Too many messages. Try again later or contact us by email.",
+    verify: "Please complete the verification first.",
+    unavailable:
+      "Verification could not load. Try again or contact us by email.",
     email: "sales@isecure.fi",
     supportEmail: "support@isecure.fi",
     profileLabel: "Contact details",
@@ -58,6 +67,11 @@ const copy = {
       "Which banks and how many bank accounts? What technology are you integrating with (e.g. TypeScript, Python, C#, PHP)?",
   },
   se: {
+    limited:
+      "För många meddelanden. Försök igen senare eller kontakta oss via e-post.",
+    verify: "Slutför verifieringen först.",
+    unavailable:
+      "Verifieringen kunde inte laddas. Försök igen eller kontakta oss via e-post.",
     email: "sales@isecure.fi",
     supportEmail: "support@isecure.fi",
     profileLabel: "Kontaktuppgifter",
@@ -133,7 +147,7 @@ const copy = {
         <h3>{copy.formTitle}</h3>
       </div>
 
-      <form class="contact-form" id="contactForm" novalidate>
+      <form class="contact-form" id="contactForm" method="post" novalidate>
         <div class="contact-field-grid">
           <div class="form-group">
             <label for="name">{getText("contactForm.name", lang)}</label>
@@ -157,6 +171,7 @@ const copy = {
             <label for="email">{getText("contactForm.email", lang)}</label>
             <input
               type="email"
+              maxlength="254"
               id="email"
               name="email"
               placeholder={copy.emailPlaceholder}
@@ -209,6 +224,23 @@ const copy = {
           </div>
         </div>
 
+        <input
+          type="text"
+          name="website"
+          id="contactWebsite"
+          hidden
+          aria-hidden="true"
+          tabindex="-1"
+          autocomplete="off"
+        />
+        <div
+          id="contactCaptcha"
+          tabindex="-1"
+          data-verify={copy.verify}
+          data-limited={copy.limited}
+          data-unavailable={copy.unavailable}
+        >
+        </div>
         <div class="contact-actions">
           <button
             class="btn btn-primary contact-submit"
@@ -234,6 +266,8 @@ const copy = {
   import type { Lang } from "../types";
   import { trackLead } from "../utils/analytics";
   import { submitWebsiteLead } from "../utils/leadDelivery";
+  import { createCaptcha } from "../utils/captcha";
+  import { apiUrl } from "../data/contact-service.json";
 
   // Get the current language from the URL
   const pathSegments = window.location.pathname.split("/");
@@ -241,6 +275,37 @@ const copy = {
     pathSegments[1] && ["fi", "en", "se"].includes(pathSegments[1])
       ? (pathSegments[1] as Lang)
       : "fi";
+
+  const captcha = document.getElementById("contactCaptcha")!;
+  function verificationError(
+    reason: "verify" | "limited" | "unavailable",
+  ): void {
+    const status = document.getElementById("result")!;
+    status.className = "error";
+    status.textContent = captcha.dataset[reason] || "";
+  }
+  const check = createCaptcha(
+    captcha,
+    apiUrl + "/challenge",
+    lang === "se" ? "sv" : lang,
+    () => verificationError("unavailable"),
+  );
+  document
+    .getElementById("contactForm")
+    ?.addEventListener("focusin", check.load, { once: true });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          void check.load();
+        }
+      },
+      { rootMargin: "250px" },
+    );
+    observer.observe(captcha);
+  } else void check.load();
+  let busy = false;
 
   function validateInput(
     input: HTMLInputElement | HTMLTextAreaElement,
@@ -329,6 +394,7 @@ const copy = {
     .getElementById("contactForm")
     ?.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (busy) return;
 
       const result = document.getElementById("result");
       if (!validateForm()) {
@@ -375,7 +441,8 @@ const copy = {
         return;
       }
 
-      // Disable button and show spinner
+      busy = true;
+      let delivered = false;
       if (button) button.disabled = true;
       if (spinner) spinner.classList.remove("d-none");
       if (buttonText) buttonText.style.display = "none";
@@ -386,11 +453,31 @@ const copy = {
       }
 
       try {
-        await submitWebsiteLead({
-          message: `From: ${name} <${email}>\nCompany: ${company || "-"}\nTopic: ${topic || "-"}\nMessage:\n${msg}`,
-          subject: `ISECure contact [${topic || "-"}]: ${name} <${email}>`,
+        await check.load();
+        const token = check.token();
+        if (!token) {
+          verificationError(token === undefined ? "unavailable" : "verify");
+          captcha.focus();
+          return;
+        }
+        const outcome = await submitWebsiteLead({
+          name,
+          email,
+          company: company || "",
+          topic: topic || "",
+          message: msg,
+          captcha: token,
+          website: (
+            document.getElementById("contactWebsite") as HTMLInputElement
+          ).value,
         });
-
+        if (outcome !== "sent") {
+          check.reset();
+          verificationError(outcome);
+          captcha.focus();
+          return;
+        }
+        delivered = true;
         if (result) {
           result.className = "success";
           result.textContent = getText("contactForm.success", lang as Lang);
@@ -406,15 +493,16 @@ const copy = {
               ? "/thankyou/index.html"
               : `/${lang}/thankyou/index.html`;
         }, 1500);
-      } catch (err) {
-        console.error("Error sending message:", err);
+      } catch {
+        if (delivered) return;
+        check.reset();
         if (result) {
           result.className = "error";
           result.textContent = getText("contactForm.error", lang as Lang);
         }
       } finally {
-        // Re-enable button and hide spinner
-        if (button) button.disabled = false;
+        busy = delivered;
+        if (button) button.disabled = delivered;
         if (spinner) spinner.classList.add("d-none");
         if (buttonText) buttonText.style.display = "inline";
       }

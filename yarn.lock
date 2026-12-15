@@ -379,19 +379,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/credential-provider-cognito-identity@npm:^3.972.65":
-  version: 3.972.65
-  resolution: "@aws-sdk/credential-provider-cognito-identity@npm:3.972.65"
-  dependencies:
-    "@aws-sdk/nested-clients": "npm:^3.997.40"
-    "@aws-sdk/types": "npm:^3.974.2"
-    "@smithy/core": "npm:^3.31.1"
-    "@smithy/types": "npm:^4.16.1"
-    tslib: "npm:^2.6.2"
-  checksum: 10c0/e640a8a937144016a2a9dbe354e45fbe6d502e1827affc1006941afb15c9df500577ead661383d196b650440c97956c3e42a4b3142785a3ca79639615c3b2f96
-  languageName: node
-  linkType: hard
-
 "@aws-sdk/credential-provider-env@npm:^3.972.66":
   version: 3.972.66
   resolution: "@aws-sdk/credential-provider-env@npm:3.972.66"
@@ -3589,6 +3576,68 @@ __metadata:
   languageName: node
   linkType: hard
 
+"altcha-lib@npm:2.10.0":
+  version: 2.10.0
+  resolution: "altcha-lib@npm:2.10.0"
+  peerDependencies:
+    "@fastify/cookie": ^11.0.0
+    "@fastify/cors": ^11.0.0
+    "@fastify/formbody": ^8.0.0 || ^9.0.0
+    "@nestjs/common": ^10.0.0 || ^11.0.0 || ^12.0.0
+    "@nestjs/core": ^10.0.0 || ^11.0.0 || ^12.0.0
+    "@nestjs/platform-express": ^10.0.0 || ^11.0.0 || ^12.0.0
+    "@nestjs/platform-fastify": ^10.0.0 || ^11.0.0 || ^12.0.0
+    "@sveltejs/kit": ^2.0.0 || ^3.0.0
+    cookie-parser: ^1.0.0
+    cors: ^2.0.0
+    express: ^4.0.0 || ^5.0.0
+    fastify: ^5.0.0
+    h3: ^1.15.0 || ^2.0.0
+    hono: ^4.0.0
+  peerDependenciesMeta:
+    "@fastify/cookie":
+      optional: true
+    "@fastify/cors":
+      optional: true
+    "@fastify/formbody":
+      optional: true
+    "@nestjs/common":
+      optional: true
+    "@nestjs/core":
+      optional: true
+    "@nestjs/platform-express":
+      optional: true
+    "@nestjs/platform-fastify":
+      optional: true
+    "@sveltejs/kit":
+      optional: true
+    cookie-parser:
+      optional: true
+    cors:
+      optional: true
+    express:
+      optional: true
+    fastify:
+      optional: true
+    h3:
+      optional: true
+    hono:
+      optional: true
+  bin:
+    altcha-lib: bin/cli.mjs
+  checksum: 10c0/397889174be5264588936212129ff1cf75027c5f40050e73d9e7d60cc397820432461964c896458f420e975baca43c58bd5e691ba95a0902eca6368ae4fbab13
+  languageName: node
+  linkType: hard
+
+"altcha@npm:3.9.0":
+  version: 3.9.0
+  resolution: "altcha@npm:3.9.0"
+  dependencies:
+    hash-wasm: "npm:^4.13.0"
+  checksum: 10c0/e4144e4c64fe5370c116cdbd90697915c02654e3fb829910396db31edcd6b430bfa9ad506c0dc3664185a35c95629655f2c114c20630d6988ed0eedc3922f59f
+  languageName: node
+  linkType: hard
+
 "am-i-vibing@npm:^0.4.0":
   version: 0.4.0
   resolution: "am-i-vibing@npm:0.4.0"
@@ -5435,6 +5484,13 @@ __metadata:
   dependencies:
     has-symbols: "npm:^1.0.3"
   checksum: 10c0/a8b166462192bafe3d9b6e420a1d581d93dd867adb61be223a17a8d6dad147aa77a8be32c961bb2f27b3ef893cae8d36f564ab651f5e9b7938ae86f74027c48c
+  languageName: node
+  linkType: hard
+
+"hash-wasm@npm:^4.13.0":
+  version: 4.13.0
+  resolution: "hash-wasm@npm:4.13.0"
+  checksum: 10c0/9dd3e8a360b4c333b5d59bf54d592c496a79b6d7ce25092d5509917e739dd1391fe3a92a22834828c69e87e5e97b4b7dad84e81378a80e92d1ae438d620ad305
   languageName: node
   linkType: hard
 
@@ -9252,7 +9308,6 @@ __metadata:
     "@aws-sdk/client-sesv2": "npm:3.1189.0"
     "@aws-sdk/client-sns": "npm:^3.1102.0"
     "@aws-sdk/client-sqs": "npm:3.1189.0"
-    "@aws-sdk/credential-provider-cognito-identity": "npm:^3.972.65"
     "@aws-sdk/lib-dynamodb": "npm:3.1189.0"
     "@aws-sdk/s3-request-presigner": "npm:3.1189.0"
     "@aws-sdk/util-dynamodb": "npm:3.996.10"
@@ -9261,6 +9316,8 @@ __metadata:
     "@scalar/api-reference": "npm:1.66.1"
     "@types/qrcode": "npm:^1"
     ajv: "npm:^6.14.0"
+    altcha: "npm:3.9.0"
+    altcha-lib: "npm:2.10.0"
     astro: "npm:^7.1.6"
     autoprefixer: "npm:^10.5.4"
     bootstrap: "npm:^5.3.8"

@@ -1,0 +1,196 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ISECure website contact form with self-hosted ALTCHA and SNS delivery
+Parameters:
+  Artifact:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[0-9a-f]{64}$'
+  Delivery:
+    Type: String
+    Default: verify
+    AllowedValues: [verify, enabled]
+  BlockBrowserPublish:
+    Type: String
+    Default: 'no'
+    AllowedValues: ['no', 'yes']
+Rules:
+  Website:
+    Assertions:
+      - Assert: !And
+          - !Equals [!Ref AWS::AccountId, '589434896614']
+          - !Equals [!Ref AWS::Region, eu-west-1]
+  Cutover:
+    RuleCondition: !Equals [!Ref BlockBrowserPublish, 'yes']
+    Assertions:
+      - Assert: !And
+          - !Equals [!Ref Delivery, enabled]
+          - !Not [!Equals [!Ref Artifact, '']]
+Conditions:
+  Built: !Not [!Equals [!Ref Artifact, '']]
+  Deliver: !Equals [!Ref Delivery, enabled]
+  CutoverActive: !Equals [!Ref BlockBrowserPublish, 'yes']
+Resources:
+  Artifacts:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: {Status: Enabled}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+  SigningKey:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Website contact challenge signing key
+      GenerateSecretString: {PasswordLength: 64, ExcludePunctuation: true}
+  Limits:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id, KeyType: HASH}
+      TimeToLiveSpecification: {AttributeName: ttl, Enabled: true}
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 14
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ContactForm
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref SigningKey
+              - Effect: Allow
+                Action: [dynamodb:UpdateItem, dynamodb:PutItem]
+                Resource: !GetAtt Limits.Arn
+              - !If
+                - Deliver
+                - Effect: Allow
+                  Action: sns:Publish
+                  Resource: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:ISECureWebsiteSnsToEmail'
+                - !Ref AWS::NoValue
+  Verifier:
+    Type: AWS::Lambda::Function
+    Condition: Built
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Architectures: [arm64]
+      Runtime: nodejs24.x
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      MemorySize: 256
+      Timeout: 12
+      Code:
+        S3Bucket: !Ref Artifacts
+        S3Key: !Sub '${Artifact}.zip'
+      Environment:
+        Variables:
+          KEY_ARN: !Ref SigningKey
+          TABLE: !Ref Limits
+          TOPIC: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:ISECureWebsiteSnsToEmail'
+          DELIVERY: !Ref Delivery
+  Release:
+    Type: AWS::Lambda::Version
+    Condition: Built
+    UpdateReplacePolicy: Retain
+    Properties:
+      FunctionName: !Ref Verifier
+      Description: !Sub '${Delivery}-${Artifact}'
+  Current:
+    Type: AWS::Lambda::Alias
+    Condition: Built
+    Properties:
+      FunctionName: !Ref Verifier
+      FunctionVersion: !GetAtt Release.Version
+      Name: current
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      ProtocolType: HTTP
+      Name: !Ref AWS::StackName
+      CorsConfiguration:
+        AllowOrigins: ['https://www.isecure.fi']
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: '$default'
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 5
+        ThrottlingBurstLimit: 10
+  ApiPermission:
+    Type: AWS::Lambda::Permission
+    Condition: Built
+    Properties:
+      FunctionName: !Ref Current
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*/*'
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Condition: Built
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Ref Current
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 14000
+  Challenge:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: Built
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /challenge
+      Target: !Sub 'integrations/${Integration}'
+  Contact:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: Built
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: POST /contact
+      Target: !Sub 'integrations/${Integration}'
+  # Reversible cutover. The original Cognito policy stays intact for rollback.
+  BrowserBlock:
+    Type: AWS::IAM::Policy
+    Condition: CutoverActive
+    Properties:
+      PolicyName: RequireVerifiedContactForm
+      Roles: [Cognito_ISECureWebPageSNSAnonymousUnauth_Role]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Action: sns:Publish
+            Resource: !Sub 'arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:ISECureWebsiteSnsToEmail'
+Outputs:
+  Bucket: {Value: !Ref Artifacts}
+  Endpoint: {Value: !GetAtt Api.ApiEndpoint}
+  VerifierRole: {Value: !GetAtt Role.Arn}

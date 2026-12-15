@@ -9,9 +9,9 @@
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "3.1102.0",
     "@aws-sdk/client-sns": "^3.1102.0",
-    "@aws-sdk/credential-provider-cognito-identity": "^3.972.65",
     "@popperjs/core": "^2.11.8",
     "@scalar/api-reference": "1.66.1",
+    "altcha": "3.9.0",
     "bootstrap": "^5.3.8",
     "highlight.js": "^11.11.1",
     "isecure-ts-client": "6.1.0"
@@ -28,6 +28,7 @@
     "@eslint/js": "^10.0.1",
     "@types/qrcode": "^1",
     "ajv": "^6.14.0",
+    "altcha-lib": "2.10.0",
     "astro": "^7.1.6",
     "autoprefixer": "^10.5.4",
     "cssnano": "^8.0.2",
@@ -75,7 +76,9 @@
     "api:generate:products": "node scripts/platform-api-docs.mjs && yarn prettier --write src/data/processing.openapi.json src/data/bank-simulator.openapi.json",
     "build:orders": "node scripts/order-service/build.mjs",
     "test:order-service": "node --test scripts/order-service.test.mjs",
-    "test:order-packages": "node scripts/order-service/smoke-packages.mjs"
+    "test:order-packages": "node scripts/order-service/smoke-packages.mjs",
+    "test:contact": "node --test scripts/contact-service.test.mjs",
+    "build:contact": "node scripts/contact-service/build.mjs"
   },
   "repository": {
     "type": "git",
