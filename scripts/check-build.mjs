@@ -1014,6 +1014,26 @@ for (const sitemapFile of sitemapFiles) {
 const sitemapText = sitemapFiles
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
+// The Odoo page is available for direct review only.
+const odooReview = readFileSync(join(dist, "odoo/index.html"), "utf8");
+if (
+  !odooReview.includes('<meta name="robots" content="noindex, nofollow">') ||
+  sitemapText.includes("/odoo/")
+) {
+  failures.push("Keep the Odoo review page noindex and outside sitemaps");
+}
+for (const file of htmlFiles) {
+  if (
+    file !== join(dist, "odoo/index.html") &&
+    /href="(?:https:\/\/www\.isecure\.fi)?\/odoo(?:[/?#"])/u.test(
+      readFileSync(file, "utf8"),
+    )
+  ) {
+    failures.push(
+      `${relative(dist, file)} must not link to the Odoo review page`,
+    );
+  }
+}
 if (sitemapText.includes("/preview/")) {
   failures.push("Preview routes must remain outside sitemaps");
 }

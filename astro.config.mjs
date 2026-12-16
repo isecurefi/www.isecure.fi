@@ -18,6 +18,7 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !new URL(page).pathname.startsWith("/preview/") &&
+        new URL(page).pathname !== "/odoo/" &&
         !page.includes("/thankyou/") &&
         !["/tilaa/", "/oma-tilaus/"].some((path) =>
           new URL(page).pathname.startsWith(path),
