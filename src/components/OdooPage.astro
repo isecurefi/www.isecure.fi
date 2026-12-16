@@ -7,117 +7,94 @@ import PageHero from "./ui/PageHero.astro";
 import Section from "./ui/Section.astro";
 import Steps from "./ui/Steps.astro";
 
-// Keep the cover art identical to each add-on's static/description/example.png.
-const apps = [
-  {
-    key: "bank_statement",
-    name: "Bank Statements",
-    example:
-      "A €125.50 payout and €200 in payments bring the balance from €1,000 to €925.50.",
-    description:
-      "Download euro statements from your Finnish bank. Check each transaction and the opening and closing balances, then choose which statements to import into Odoo.",
-  },
-  {
-    key: "bank_payment",
-    name: "Payment Uploads",
-    example:
-      "Two supplier bills of €125.50 and €74.50 make one €200 payment file.",
-    description:
-      "Group supplier payments into one SEPA file. Review the recipients and amounts, sign in Odoo and send the file to your bank. Check the bank’s reply before posting the payments.",
-  },
-  {
-    key: "maventa",
-    name: "Maventa",
-    example: "A €100 purchase plus €25.50 VAT becomes a €125.50 draft bill.",
-    description:
-      "Bring supplier e-invoices and credit notes into Odoo as drafts. Check the VAT against the original invoice. You can also review and approve customer invoices and credit notes for delivery through Maventa.",
-  },
-  {
-    key: "mobilepay",
-    name: "Vipps MobilePay",
-    example:
-      "€150 in sales minus €20 in refunds and €4.50 in fees leaves a €125.50 payout.",
-    description:
-      "See how much Vipps MobilePay paid into your bank account each day. Odoo brings sales, refunds and fees together in one draft entry so you can check the payout before posting it.",
-  },
-  {
-    key: "reconciliation",
-    name: "Reconciliation",
-    example:
-      "The €125.50 payout matches a €125.50 bank deposit with a difference of €0.",
-    description:
-      "Match bank transactions to entries you’ve already posted in Odoo. The app checks the reference, amount and date. If a customer pays several invoices at once, you can review how to split the payment.",
-  },
-] as const;
+import Layout from "../layouts/Layout.astro";
+import { apps, odoo } from "../data/odoo";
+import { localizedRoutes, alternateLinks } from "../lib/seo";
+import type { Lang } from "../types";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const copy = odoo[lang];
 ---
 
-<PageHero
-  eyebrow="Finland · Odoo 19 Community"
-  title="ISECure apps for Odoo"
-  lead="Bring Finnish bank statements, payments, e-invoices and MobilePay payouts into Odoo. Start with Bank Statements and add the apps you need."
-  align="center"
-  compact
+<Layout
+  lang={lang}
+  title={copy.title + " · Odoo 19 Community"}
+  description={copy.meta}
+  alternateLinks={alternateLinks(localizedRoutes("odoo"))}
+  showContact={false}
+  fullWidth
 >
-  <p class="terms">
-    All five apps are free. Live connections require a paid ISECure
-    subscription.
-  </p>
-</PageHero>
-
-<Section spacing="compact" aria-label="Odoo apps and setup">
-  <CardGrid columns={2}>
-    {
-      apps.map(({ key, name, example, description }, i) => (
-        <Card
-          title={`ISECure ${name}`}
-          headingLevel={2}
-          href={`https://apps.odoo.com/apps/modules/19.0/isecure_${key}`}
-          linkLabel="View on Odoo Apps"
-          external
-        >
-          <img
-            slot="header"
-            class="cover"
-            src={`/images/odoo/${key}.png`}
-            width="1280"
-            height="640"
-            alt={example}
-            loading={i < 2 ? "eager" : "lazy"}
-          />
-          <p>{description}</p>
-        </Card>
-      ))
-    }
-    <Card title="Getting started" headingLevel={2} tone="accent">
-      <Steps
-        direction="column"
-        steps={[
-          {
-            title: "Install Bank Statements",
-            text: "Use a self-hosted Odoo 19 Community installation with the ISECure Python SDK 2.3.0. Your Odoo administrator can install the required add-ons.",
-          },
-          {
-            title: "Try a sample statement",
-            text: "In Odoo, go to Invoicing → ISECure → ISECure Setup. Choose Bank Simulator and use a separate test company to practise without moving money.",
-          },
-          {
-            title: "Connect your services",
-            text: "We tested payments with Bank Simulator and invoice delivery with Maventa Stage. Confirm live access with your bank or provider before sending.",
-          },
-        ]}
-      />
-      <Actions>
-        <Button
-          href="https://github.com/dforsber/isecure-odoo-connector/tree/19.0#guided-setup"
-          external>Setup guide</Button
-        >
-        <Button href="/en/#contact" variant="secondary">Contact ISECure</Button>
-      </Actions>
-    </Card>
-  </CardGrid>
-</Section>
-
+  <PageHero
+    eyebrow={copy.country + " · Odoo 19 Community"}
+    title={copy.title}
+    lead={copy.lead}
+    align="center"
+    compact
+  >
+    <p class="terms">{copy.terms}</p>
+  </PageHero>
+  <Section spacing="compact" aria-label={copy.region}>
+    <CardGrid columns={2}>
+      {
+        apps.map(({ key, name }, i) => (
+          <Card
+            title={`ISECure ${name}`}
+            headingLevel={2}
+            href={`https://apps.odoo.com/apps/modules/19.0/isecure_${key}`}
+            linkLabel={copy.store}
+            data-analytics-source="odoo"
+            data-analytics-content-type="odoo_app"
+            data-analytics-item-id={key}
+            external
+          >
+            <img
+              slot="header"
+              class="cover"
+              src={`/images/odoo/${key}.png`}
+              width="1280"
+              height="640"
+              alt={copy.cards[key].example}
+              loading={i < 2 ? "eager" : "lazy"}
+            />
+            <p>{copy.cards[key].description}</p>
+          </Card>
+        ))
+      }
+      <Card title={copy.setup} headingLevel={2} tone="accent">
+        <div id="setup">
+          <Steps direction="column" steps={copy.steps} />
+          <Actions>
+            <Button
+              href="https://github.com/dforsber/isecure-odoo-connector/tree/19.0#guided-setup"
+              data-analytics-source="odoo"
+              data-analytics-content-type="guide"
+              data-analytics-item-id="odoo_setup"
+              external>{copy.guide}</Button
+            >
+            <Button
+              href={localizedRoutes()[lang] + "#contact"}
+              variant="secondary"
+              data-analytics-source="odoo"
+              data-analytics-content-type="contact"
+              data-analytics-item-id="odoo_contact">{copy.contact}</Button
+            >
+          </Actions>
+        </div>
+      </Card>
+    </CardGrid>
+  </Section>
+  <script>
+    import { trackOdooJourney } from "../scripts/odooJourney";
+    trackOdooJourney();
+  </script>
+</Layout>
 <style>
+  #setup {
+    scroll-margin-top: 110px;
+  }
   .terms {
     color: var(--landing-ink);
     margin: 16px 0 0;

@@ -397,3 +397,9 @@ regression to RC targeting or missing authorization/lock fields. Its schemas ori
 from the upstream `pgp-policy-api.json`, generated from a recorded backend revision.
 After building, compile all File Exchange and PGP samples against the released SDK:
 `node scripts/check-file-exchange-sdk-samples.mjs /path/to/isecure-ts-client`.
+
+## Odoo registration reporting
+
+Run `corepack yarn odoo:report` with the existing GA4 Viewer configuration. The report counts first visits from Odoo Apps (`odoo_apps`) separately from tagged module links without an Apps referrer (`odoo_module`). A browser can count once per 30 days for each of referral, simulator signup and live signup. The report covers the last 30 complete days. A signup can follow an earlier reporting period's visit, so these totals do not represent a cohort conversion rate.
+
+The optional return link is shown after successful authentication of a newly registered Admin. The landing page uses a local referral record and sends `sign_up` for live and `odoo_simulator_signup` for practice. The return is a browser signal, unsuitable for billing or proof of account ownership. Declined sharing, blocked analytics, switching browsers and clearing site data can all reduce the count. The setup guide, store and contact buttons emit `select_content`. A successful contact form is still a lead. The report uses GA4 event counts independently of key-event settings.

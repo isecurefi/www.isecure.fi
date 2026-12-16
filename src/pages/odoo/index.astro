@@ -1,17 +1,7 @@
 ---
-import Layout from "../../layouts/Layout.astro";
 import OdooPage from "../../components/OdooPage.astro";
+
+const lang = "fi";
 ---
 
-<Layout
-  lang="en"
-  title="ISECure apps for Odoo 19 Community in Finland"
-  description="Compare five free Odoo apps for Finnish bank statements, SEPA payments, Maventa e-invoices, Vipps MobilePay payouts and reconciliation."
-  robots="noindex, nofollow"
-  showLanguageSwitcher={false}
-  showContact={false}
-  enableAnalytics={false}
-  fullWidth
->
-  <OdooPage />
-</Layout>
+<OdooPage lang={lang} />

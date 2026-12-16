@@ -45,14 +45,14 @@ async function main() {
       request(`${property}/userProvidedDataSettings`),
     ]);
   const changes = [];
-  if (
-    !keyEvents.keyEvents?.some((entry) => entry.eventName === "generate_lead")
-  ) {
+  for (const eventName of ["generate_lead", "sign_up"]) {
+    if (keyEvents.keyEvents?.some((entry) => entry.eventName === eventName))
+      continue;
     changes.push({
       path: `${property}/keyEvents`,
       method: "POST",
       data: {
-        eventName: "generate_lead",
+        eventName,
         countingMethod: "ONCE_PER_EVENT",
       },
     });

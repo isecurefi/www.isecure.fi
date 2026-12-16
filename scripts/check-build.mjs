@@ -1014,25 +1014,51 @@ for (const sitemapFile of sitemapFiles) {
 const sitemapText = sitemapFiles
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
-// The Odoo page is available for direct review only.
-const odooReview = readFileSync(join(dist, "odoo/index.html"), "utf8");
-if (
-  !odooReview.includes('<meta name="robots" content="noindex, nofollow">') ||
-  sitemapText.includes("/odoo/")
-) {
-  failures.push("Keep the Odoo review page noindex and outside sitemaps");
-}
-for (const file of htmlFiles) {
+// Odoo is indexable in three languages but is not promoted on the homepages.
+const odooPaths = { fi: "/odoo/", en: "/en/odoo/", sv: "/se/odoo/" };
+for (const [lang, path] of Object.entries(odooPaths)) {
+  const url = "https://www.isecure.fi" + path;
+  const html = readFileSync(join(dist, path, "index.html"), "utf8");
   if (
-    file !== join(dist, "odoo/index.html") &&
-    /href="(?:https:\/\/www\.isecure\.fi)?\/odoo(?:[/?#"])/u.test(
-      readFileSync(file, "utf8"),
-    )
+    !html.includes(`<html lang="${lang}"`) ||
+    !html.includes('<meta name="robots" content="index, follow">') ||
+    !html.includes(`rel="canonical" href="${url}"`) ||
+    !sitemapText.includes(`<loc>${url}</loc>`)
   ) {
     failures.push(
-      `${relative(dist, file)} must not link to the Odoo review page`,
+      `${path}: Odoo locale, canonical, robots or sitemap entry missing`,
     );
   }
+  for (const [code, route] of Object.entries({
+    ...odooPaths,
+    "x-default": odooPaths.en,
+  })) {
+    if (
+      !html.includes(`hreflang="${code}" href="https://www.isecure.fi${route}"`)
+    )
+      failures.push(`${path}: missing ${code} alternate`);
+  }
+  for (const app of [
+    "bank_statement",
+    "bank_payment",
+    "maventa",
+    "mobilepay",
+    "reconciliation",
+  ]) {
+    if (
+      !html.includes(
+        `href="https://apps.odoo.com/apps/modules/19.0/isecure_${app}"`,
+      ) ||
+      !html.includes(`src="/images/odoo/${app}.png"`)
+    )
+      failures.push(`${path}: missing ${app} card`);
+  }
+  const home = readFileSync(
+    join(dist, path.replace("odoo/", ""), "index.html"),
+    "utf8",
+  );
+  if (/href="[^"]*\/odoo(?:[/?#"])/u.test(home))
+    failures.push("Keep Odoo off the homepages");
 }
 if (sitemapText.includes("/preview/")) {
   failures.push("Preview routes must remain outside sitemaps");
