@@ -1,0 +1,156 @@
+---
+const examples = [10, 20, 50, 100];
+---
+
+<section class="bank-cost" aria-labelledby="cost-title">
+  <h2 id="cost-title">Mitä pankkiyhteys maksaa?</h2>
+  <p>
+    Perusmaksu on 18 €/kk ohjelmistoyritystä kohden riippumatta siitä, kuinka
+    monta asiakasta sillä on. Jokainen 10 tililisenssin paketti maksaa lisäksi
+    20 €/kk.
+  </p>
+  <div class="estimate">
+    <div class="controls">
+      <label for="licences">Tililisenssejä yhteensä</label>
+      <select id="licences" aria-describedby="fee-note">
+        {examples.map((n) => <option value={n}>{n} lisenssiä</option>)}
+      </select>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <dl>
+        <div><dt>Kuukaudessa</dt><dd id="monthly">38 €</dd></div>
+        <div><dt>Ensimmäinen vuosi</dt><dd id="initial">656 €</dd></div>
+        <div><dt>Seuraavat vuodet</dt><dd id="annual">456 € / vuosi</dd></div>
+      </dl>
+      <p class="details" id="fee-note">
+        Ensimmäisen vuoden hintaan sisältyy 200 euron käyttöönottomaksu.
+        Laskutamme vuosittain. Hintoihin lisätään ALV.
+      </p>
+    </div>
+  </div>
+  <p>
+    Laske mukaan kaikkien loppuasiakkaidesi pankkitilit. Jokainen
+    loppuasiakastili tarvitsee vähintään yhden lisenssin myös ilman
+    pankkiyhteyttä. Esimerkiksi 11 tilille tarvitset 20 lisenssiä.
+  </p>
+  <h3>Oma toteutus vai valmis rajapinta?</h3>
+  <p>
+    Jos rakennat yhteydet itse, arvioi erikseen kunkin pankin liitäntätyö,
+    testaus, varmenteiden uusiminen ja ylläpito. Valmiissa palvelussa ISECure
+    hoitaa pankkikohtaiset yhteydet ja varmenteet. Oman ohjelmistosi liittäminen
+    rajapintaan jää sinulle.
+  </p>
+  <a href="/#pricing">Katso hinnasto ja palvelun sisältö →</a>
+</section>
+<script>
+  const select = document.querySelector<HTMLSelectElement>("#licences");
+  if (select) {
+    const update = () => {
+      const packs = Math.ceil(Number(select.value) / 10);
+      const monthly = 18 + packs * 20;
+      const euros = (n: number) =>
+        new Intl.NumberFormat("fi-FI").format(n) + " €";
+      document.getElementById("monthly")!.textContent = euros(monthly);
+      document.getElementById("initial")!.textContent = euros(
+        monthly * 12 + 200,
+      );
+      document.getElementById("annual")!.textContent =
+        euros(monthly * 12) + " / vuosi";
+    };
+    select.addEventListener("change", update);
+    update();
+  }
+</script>
+<style>
+  @media (max-width: 390px) {
+    :global(body:has(.bank-cost) .ui-hero h1) {
+      font-size: clamp(1.6rem, 8.6vw, 2.2rem);
+      text-wrap: balance;
+    }
+  }
+  .bank-cost {
+    margin-bottom: 2.4em;
+  }
+  .bank-cost .estimate {
+    background: var(--landing-card);
+    border: 1px solid var(--landing-line);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-block: 1.4rem;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--landing-soft);
+    padding: 16px 22px;
+    font-weight: 650;
+  }
+  .controls select {
+    font: inherit;
+    font-weight: 550;
+    padding: 8px 14px;
+    border: 1px solid var(--landing-line);
+    border-radius: 8px;
+    background: var(--landing-card);
+    color: var(--landing-ink);
+    cursor: pointer;
+  }
+  .controls select:focus-visible {
+    outline: 3px solid var(--landing-accent);
+    outline-offset: 3px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 20px 22px 14px;
+    margin: 0;
+  }
+  dt {
+    font-size: 0.92rem;
+    color: var(--landing-muted);
+  }
+  dd {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.4vw, 1.58rem);
+    font-weight: 680;
+    line-height: 1.4;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  dl div:first-child dd {
+    color: var(--landing-accent);
+  }
+  .bank-cost .details {
+    margin: 0;
+    padding: 0 22px 18px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 660px) {
+    dl {
+      grid-template-columns: 1fr;
+      padding: 16px;
+      gap: 10px;
+    }
+    dl div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px 8px;
+    }
+    dd {
+      font-size: 1.12rem;
+    }
+    .controls {
+      padding: 14px 16px;
+    }
+    .bank-cost .details {
+      padding: 0 16px 16px;
+    }
+  }
+</style>

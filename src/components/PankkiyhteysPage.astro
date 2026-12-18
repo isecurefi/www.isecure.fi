@@ -1,4 +1,5 @@
 ---
+import BankConnectionPrice from "./BankConnectionPrice.astro";
 import GuidePage from "./GuidePage.astro";
 import type { Lang } from "../types";
 
@@ -6,12 +7,13 @@ const { lang } = Astro.props;
 
 const content = {
   fi: {
-    title: "Pankkiyhteysohjelma – rakentaa itse vai ostaa? | ISECure",
+    title:
+      "Pankkiyhteysohjelma suomalaisille yrityksille – hinnat ja vaihtoehdot",
     description:
-      "Vertaa omaa toteutusta ja valmista rajapintaa suomalaisiin pankkeihin. Katso, mitä pankkiyhteys maksaa ja kuka hoitaa varmenteet ja ylläpidon.",
-    h1: "Pankkiyhteysohjelma: suomalaiset pankit yhdellä API:lla",
+      "Laske pankkiyhteyden hinta tilimäärän mukaan. ISECuren rajapinta maksaa alkaen 38 €/kk. Vertaa palvelua omaan toteutukseen ja arvioi ylläpidon kustannukset.",
+    h1: "Pankkiyhteysohjelma suomalaisille yrityksille – hinnat ja vaihtoehdot",
     intro:
-      "Kun ERP-, taloushallinto- tai rahoitustuotteesi tarvitsee suomalaiset pankkiyhteydet, edessä on valinta: rakentaa pankkiyhteysohjelma itse jokaiseen pankkiin vai käyttää yhtä valmista API-palvelua. Tämä sivu vertailee vaihtoehtoja ohjelmistoyrityksen näkökulmasta.",
+      "Voit rakentaa pankkiyhteydet itse tai liittää taloushallinto- tai ERP-ohjelmistoosi ISECuren rajapinnan. Palvelun hinta alkaa 38 eurosta kuukaudessa ja sisältää 10 tililisenssiä.",
     sections: [
       {
         h2: "Mikä pankkiyhteysohjelma on ja mitä se tekee",
@@ -223,9 +225,8 @@ const related = [
 ];
 ---
 
-<GuidePage
-  lang={lang}
-  slug="pankkiyhteys"
-  content={content}
-  related={related}
-/>
+<GuidePage lang={lang} slug="pankkiyhteys" content={content} related={related}>
+  <Fragment slot="before-sections"
+    >{lang === "fi" && <BankConnectionPrice />}</Fragment
+  >
+</GuidePage>

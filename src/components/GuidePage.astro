@@ -145,6 +145,7 @@ const exampleCopy = {
   <Section>
     <article class="guide-page">
       <Prose>
+        <slot name="before-sections" />
         {
           t.sections.map((s, sectionIndex) => (
             <section>
