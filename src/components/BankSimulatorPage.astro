@@ -1,4 +1,5 @@
 ---
+import OdooGuideLink from "./OdooGuideLink.astro";
 import ProductApiLinks from "./ProductApiLinks.astro";
 import OrderOffer from "./OrderOffer.astro";
 import { bankSimulatorContent } from "../data/bankSimulator";
@@ -64,6 +65,7 @@ const csharpExampleUrl =
     <OrderOffer source="simulator" {lang} />
     <CatalogStatus {lang} {record} />
     <ProductApiLinks {lang} kind="bank-simulator" />
+    <p><OdooGuideLink {lang} source="bank-simulator" /></p>
   </Section>
 
   <Section tone="band">

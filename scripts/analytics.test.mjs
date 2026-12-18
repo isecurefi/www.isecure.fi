@@ -135,3 +135,28 @@ test("preview and legacy hosts do not load the production analytics tag", () => 
     assert.equal(context.window.gtag, undefined);
   }
 });
+
+test("journey clicks remain distinct from registrations, orders and payments", () => {
+  const { context, listeners, analytics } = browser();
+  analytics.initAnalytics();
+  for (const [type, action] of Object.entries({
+    site_navigation: "navigation_click",
+    simulator_order: "simulator_order_click",
+    odoo_guide: "odoo_guide_click",
+    odoo_app: "odoo_app_click",
+  })) {
+    const target = new context.Element();
+    target.dataset = {
+      analyticsContentType: type,
+      analyticsSource: "products",
+      analyticsItemId: "sample",
+    };
+    const before = commands(context).length;
+    listeners.click({ target });
+    const rows = commands(context).slice(before);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0][1], action);
+    assert.equal(rows[0][2].page_path, "/en/");
+    assert.equal(JSON.stringify(rows).includes("private"), false);
+  }
+});

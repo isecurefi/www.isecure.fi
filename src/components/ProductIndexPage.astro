@@ -1,4 +1,5 @@
 ---
+import OdooGuideLink from "./OdooGuideLink.astro";
 import {
   catalogUi,
   getCatalogRecord,
@@ -177,6 +178,7 @@ const breadcrumbs = [
       >
     </p>
     <Callout tone="note">{copy.journeyLimit}</Callout>
+    <p><OdooGuideLink {lang} source="products" /></p>
   </Section>
 
   <Section tone="band" aria-label={ui.catalogEntries}>

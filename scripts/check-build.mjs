@@ -1018,6 +1018,15 @@ const sitemapText = sitemapFiles
 const odooPaths = { fi: "/odoo/", en: "/en/odoo/", sv: "/se/odoo/" };
 for (const [lang, path] of Object.entries(odooPaths)) {
   const url = "https://www.isecure.fi" + path;
+  for (const source of ["products", "bank-simulator"]) {
+    const from = path.replace("odoo/", source + "/");
+    const page = readFileSync(join(dist, from, "index.html"), "utf8");
+    if (
+      !page.includes(`href="${path}"`) ||
+      !page.includes('data-analytics-content-type="odoo_guide"')
+    )
+      failures.push(`${from} needs a tracked link to ${path}`);
+  }
   const html = readFileSync(join(dist, path, "index.html"), "utf8");
   if (
     !html.includes(`<html lang="${lang}"`) ||

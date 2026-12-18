@@ -88,7 +88,18 @@ function installJourneyTracking(): void {
     const sourceSurface = link.dataset.analyticsSource;
     if (!contentType || !itemId || !sourceSurface) return;
 
-    globalThis.window.gtag?.("event", "select_content", {
+    // Keep navigation and buying intent separate from product selections.
+    const action =
+      contentType === "site_navigation"
+        ? "navigation_click"
+        : contentType === "simulator_order"
+          ? "simulator_order_click"
+          : contentType === "odoo_guide"
+            ? "odoo_guide_click"
+            : contentType === "odoo_app"
+              ? "odoo_app_click"
+              : "select_content";
+    globalThis.window.gtag?.("event", action, {
       content_type: contentType,
       item_id: itemId,
       source_surface: sourceSurface,

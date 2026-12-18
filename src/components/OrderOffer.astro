@@ -29,6 +29,11 @@ const enabled = lang === "fi" && (preview || config.promoteCheckout);
             tilataan erikseen.
           </p>
           <Button
+            data-analytics-content-type={
+              preview ? undefined : "simulator_order"
+            }
+            data-analytics-item-id="bank-simulation"
+            data-analytics-source={source}
             href={`${preview ? "/__review/orders/" : "/tilaa/"}?source=${encodeURIComponent(source)}`}
           >
             Tutustu ja tilaa →

@@ -1,0 +1,22 @@
+---
+import { localizedRoutes } from "../lib/seo";
+import type { Lang } from "../types";
+
+interface Props {
+  lang: Lang;
+  source: "products" | "bank-simulator";
+}
+const { lang, source } = Astro.props;
+const label = {
+  fi: "Tutustu viiteen Odoo 19 Community -sovellukseen",
+  en: "Explore five apps for Odoo 19 Community",
+  se: "Utforska fem appar för Odoo 19 Community",
+};
+---
+
+<a
+  href={localizedRoutes("odoo")[lang]}
+  data-analytics-source={source}
+  data-analytics-content-type="odoo_guide"
+  data-analytics-item-id="odoo">{label[lang]}</a
+>
