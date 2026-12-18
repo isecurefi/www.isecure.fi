@@ -5,8 +5,9 @@ import type { Lang } from "../types";
 
 interface Props {
   lang: Lang;
+  homepage?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, homepage = false } = Astro.props;
 const t = pricingCopy[lang];
 const locale = localeTag(lang);
 const offers = [
@@ -20,9 +21,16 @@ const offers = [
     id: "licences",
     count: 10,
     monthly: 38,
-    link: localizedRoutes()[lang] + "#pricing",
+    link: homepage
+      ? localizedRoutes("pankkiyhteys")[lang]
+      : localizedRoutes()[lang] + "#pricing",
   },
 ] as const;
+const guideLabel = {
+  fi: "Vertaa pankkiyhteyksiä →",
+  en: "Compare bank connection options →",
+  se: "Jämför bankförbindelser →",
+}[lang];
 const price = (amount: number) =>
   amount.toLocaleString(locale, {
     style: "currency",
@@ -31,8 +39,14 @@ const price = (amount: number) =>
   });
 ---
 
-<section class="bank-cost" aria-labelledby="cost-title" data-locale={locale}>
-  <h2 id="cost-title">{t.heading}</h2>
+<div
+  class:list={[
+    "bank-cost",
+    { "home-pricing": homepage, "guide-pricing": !homepage },
+  ]}
+  data-locale={locale}
+>
+  {!homepage && <h2 id="cost-title">{t.heading}</h2>}
   <div class="offers">
     {
       offers.map(({ id, count, monthly, link }) => (
@@ -83,7 +97,24 @@ const price = (amount: number) =>
             </div>
           </div>
           <p>{t[id].note}</p>
-          <a href={link}>{t[id].action}</a>
+          <a
+            href={link}
+            data-analytics-source={
+              homepage ? "homepage-pricing" : "pankkiyhteys"
+            }
+            data-analytics-content-type={
+              id === "accounts" ? "odoo_guide" : "site_navigation"
+            }
+            data-analytics-item-id={
+              id === "accounts"
+                ? "odoo"
+                : homepage
+                  ? "bank-guide"
+                  : "integrator-pricing"
+            }
+          >
+            {homepage && id === "licences" ? guideLabel : t[id].action}
+          </a>
         </div>
       ))
     }
@@ -93,10 +124,20 @@ const price = (amount: number) =>
     <summary>{t.question}</summary>
     <p>{t.answer}</p>
   </details>
-  <h3>{t.compare}</h3>
-  <p><strong>{t.own}</strong> {t.upkeep}</p>
-  <p><strong>{t.api}</strong> {t.included}</p>
-</section>
+  {
+    !homepage && (
+      <>
+        <h3>{t.compare}</h3>
+        <p>
+          <strong>{t.own}</strong> {t.upkeep}
+        </p>
+        <p>
+          <strong>{t.api}</strong> {t.included}
+        </p>
+      </>
+    )
+  }
+</div>
 <script>
   const locale =
     document.querySelector<HTMLElement>(".bank-cost")?.dataset.locale;
@@ -140,14 +181,39 @@ const price = (amount: number) =>
   }
 </script>
 <style>
-  :global(body:has(.bank-cost) .ui-hero) {
+  :global(body:has(.guide-pricing) .ui-hero) {
     padding-bottom: 20px;
   }
   @media (max-width: 390px) {
-    :global(body:has(.bank-cost) .ui-hero h1) {
+    :global(body:has(.guide-pricing) .ui-hero h1) {
       font-size: clamp(1.6rem, 8.6vw, 2.2rem);
       text-wrap: balance;
     }
+  }
+  .home-pricing {
+    max-width: 980px;
+    margin-inline: auto;
+    color: var(--landing-ink);
+  }
+  .home-pricing .offer {
+    box-shadow: 0 12px 28px rgba(16, 24, 32, 0.06);
+  }
+  .home-pricing .offer h3 {
+    font-size: 1.28rem;
+  }
+  .home-pricing p {
+    color: var(--landing-muted);
+  }
+  .home-pricing .offer a {
+    color: var(--landing-accent);
+    font-weight: 650;
+    text-underline-offset: 0.2em;
+  }
+  .home-pricing .rate {
+    font-size: clamp(1.35rem, 2.45vw, 1.8rem);
+  }
+  .home-pricing details {
+    line-height: 1.55;
   }
   .offers {
     display: grid;

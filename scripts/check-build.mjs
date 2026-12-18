@@ -1051,7 +1051,7 @@ for (const sitemapFile of sitemapFiles) {
 const sitemapText = sitemapFiles
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
-// Odoo is indexable in three languages but is not promoted on the homepages.
+// Each homepage and bank connection guide must promote its own Odoo locale.
 const odooPaths = { fi: "/odoo/", en: "/en/odoo/", sv: "/se/odoo/" };
 for (const [lang, path] of Object.entries(odooPaths)) {
   const url = "https://www.isecure.fi" + path;
@@ -1103,8 +1103,52 @@ for (const [lang, path] of Object.entries(odooPaths)) {
     join(dist, path.replace("odoo/", ""), "index.html"),
     "utf8",
   );
-  if (/href="[^"]*\/odoo(?:[/?#"])/u.test(home))
-    failures.push("Keep Odoo off the homepages");
+  const root = path.replace("odoo/", "");
+  const guidePath = root + "pankkiyhteys/";
+  const guide = readFileSync(join(dist, guidePath, "index.html"), "utf8");
+  const expectedRates = {
+    fi: [
+      "7,90 € / pankkitili / kk",
+      "Alkaen 38 € / kk",
+      "100 euron",
+      "200 euron",
+    ],
+    en: ["€7.90 per account per month", "From €38 a month", "€100", "€200"],
+    sv: ["7,90 € per konto och månad", "Från 38 € i månaden", "100 €", "200 €"],
+  }[lang];
+  for (const [route, page] of [
+    [root, home],
+    [guidePath, guide],
+  ]) {
+    const links = [...page.matchAll(/<a\s[^>]*>/gu)].map((match) => match[0]);
+    const expectedSource = route === root ? "homepage-pricing" : "pankkiyhteys";
+    if (
+      !links.some(
+        (link) =>
+          link.includes('href="' + path + '"') &&
+          link.includes('data-analytics-content-type="odoo_guide"') &&
+          link.includes('data-analytics-source="' + expectedSource + '"'),
+      )
+    )
+      failures.push(route + ": missing localised Odoo link in pricing");
+    const content = page
+      .replace(/<script[^>]*>.*?<\/script>/gsu, "")
+      .replace(/\s+/gu, " ");
+    if (
+      ![...expectedRates, 'data-plan="accounts"', 'data-plan="licences"'].every(
+        (text) => content.includes(text),
+      ) ||
+      /Ehdotettu hinta|proposed rate|proposed price|föreslagna priset/iu.test(
+        content,
+      )
+    )
+      failures.push(route + ": check both price tiers and launch terms");
+  }
+  if (
+    !home.includes('href="' + guidePath + '"') ||
+    !guide.includes('href="' + root + '#pricing"')
+  )
+    failures.push(root + ": pricing and guide links must be reciprocal");
   for (const id of ["all-products", "bank-guide", "pricing-contact"]) {
     if (!home.includes(`data-analytics-item-id="${id}"`))
       failures.push(`${lang} homepage needs tracked navigation for ${id}`);

@@ -9,6 +9,7 @@ import {
   localizedRoutes,
 } from "../lib/seo";
 import type { Lang } from "../types";
+import { pricingCopy } from "../data/bankConnectionPrice";
 import { bankingFaqs } from "../data/bankingFaqs";
 import BankingApiLanding from "./BankingApiLanding.astro";
 
@@ -69,37 +70,54 @@ const softwareApplication = {
     "PGP-signed file material support",
     "Hosted separation from customer software teams",
   ],
-  offers: {
-    "@type": "Offer",
-    priceCurrency: "EUR",
-    category: "Bank integration API",
-    availability: "https://schema.org/InStock",
-    priceSpecification: [
-      {
+  offers: [
+    {
+      "@type": "Offer",
+      name: pricingCopy[lang].accounts.title,
+      description: pricingCopy[lang].accounts.terms,
+      url: pageUrl + "#pricing",
+      priceCurrency: "EUR",
+      priceSpecification: {
         "@type": "UnitPriceSpecification",
-        name: "Base fee",
-        price: 18,
-        priceCurrency: "EUR",
-        unitText: "month",
-        valueAddedTaxIncluded: false,
-      },
-      {
-        "@type": "UnitPriceSpecification",
-        name: "Bank account license (sold in packages of 10)",
-        price: 2,
+        price: 7.9,
         priceCurrency: "EUR",
         unitText: "bank account per month",
         valueAddedTaxIncluded: false,
       },
-      {
-        "@type": "UnitPriceSpecification",
-        name: "Production onboarding (one-time)",
-        price: 200,
-        priceCurrency: "EUR",
-        valueAddedTaxIncluded: false,
-      },
-    ],
-  },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "EUR",
+      name: pricingCopy[lang].licences.title,
+      category: "Bank integration API",
+      availability: "https://schema.org/InStock",
+      priceSpecification: [
+        {
+          "@type": "UnitPriceSpecification",
+          name: "Base fee",
+          price: 18,
+          priceCurrency: "EUR",
+          unitText: "month",
+          valueAddedTaxIncluded: false,
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          name: "Bank account license (sold in packages of 10)",
+          price: 2,
+          priceCurrency: "EUR",
+          unitText: "bank account per month",
+          valueAddedTaxIncluded: false,
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          name: "Production onboarding (one-time)",
+          price: 200,
+          priceCurrency: "EUR",
+          valueAddedTaxIncluded: false,
+        },
+      ],
+    },
+  ],
 };
 ---
 

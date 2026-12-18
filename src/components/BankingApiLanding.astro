@@ -1,6 +1,8 @@
 ---
 import type { Lang } from "../types";
 import { bankingFaqs } from "../data/bankingFaqs";
+import BankConnectionPrice from "./BankConnectionPrice.astro";
+import OdooGuideLink from "./OdooGuideLink.astro";
 import BankLogos from "./BankLogos.astro";
 import OrderOffer from "./OrderOffer.astro";
 import OurProducts from "./OurProducts.astro";
@@ -29,7 +31,8 @@ const content = {
     eyebrow: "Valmiit pankkiyhteydet – nopeammin tuotantoon",
     title: "Pankit ja talouspalvelut – yksi API",
     lead: "Maksuaineistot, tiliotteet, Maventan laskutiedot ja Vipps MobilePay -raportit yhden API:n kautta. Me huolehdimme yhteyksistä ja avainten turvallisesta säilytyksestä. Teillä säilyvät maksujen hyväksyntä ja omat allekirjoitusavaimet.",
-    icp: "Suunniteltu ohjelmistoyrityksille: taloushallinnon, ERP:n, laskutuksen ja rahoituksen tuotteille, jotka tarvitsevat pankkiyhteydet.",
+    audience:
+      "Lisää pankkiyhteydet taloushallinto-, laskutus- tai ERP-ohjelmistoosi.",
     primaryCta: "Aloita testirajapinnalla",
     secondaryCta: "Katso OpenAPI-dokumentaatio",
     themeLabel: "Teema",
@@ -102,41 +105,9 @@ const content = {
       "ISECure yhdistää samaan integraatiomalliin pankit kuten Nordea, OP, Danske Bank, S-Pankki ja Ålandsbanken sekä Samlink- ja Crosskey-yhteyksien kautta Aktian, POP Pankin, Säästöpankin ja OmaSP:n. Pankkiaineistot kulkevat palvelun läpi ilman aineistotyyppikohtaista suodatusta tai prosessointia.",
     pricingEyebrow: "Hinnoittelu",
     pricingTitle: "File Exchange API:n hinnoittelu",
-    pricingLead:
-      "Hinnat ovat integraattoria kohden. Kiinteä perusmaksu ja lisenssit loppuasiakkaiden tileistä. Ei transaktio- eikä volyymimaksuja.",
-    pricingFromLabel: "Alkaen",
-    pricingFrom: "38 € / kk",
-    pricingFromNote:
-      "Integraattoria kohden. Sisältää perusmaksun ja 10 tililisenssiä.",
-    pricingAnalogy: "Pankkiyhteydet laajakaistaliittymän hinnalla.",
-    pricingIncluded: [
-      "Testiympäristö ja SDK:t ilman maksua",
-      "Pankit, Vipps MobilePay ja Maventa samalla integraatiolla ja hinnalla.",
-      "Varmenteiden elinkaari ja uusinnat",
-      "Ei transaktio- tai volyymimaksuja",
-    ],
+    pricingIntro:
+      "Pankkiyhteydet, Maventan laskutiedot ja Vipps MobilePay -raportit sisältyvät molempiin vaihtoehtoihin. ISECure ei veloita tapahtumien määrän perusteella.",
     pricingContactCta: "Ota yhteyttä",
-    pricing: [
-      {
-        value: "18 € / kk",
-        label: "Perusmaksu",
-        text: "Yksi per integraattori, loppuasiakkaiden määrästä riippumatta.",
-      },
-      {
-        value: "2 € / tili / kk",
-        label: "Pankkitililisenssi",
-        text: "Loppuasiakkaidenne pankkitileistä; jokainen tili on vähintään 1 lisenssi myös ilman pankkiyhteyttä. 10 tilin paketeissa.",
-      },
-      {
-        value: "200 €",
-        label: "Tuotantokäyttöönotto",
-        text: "Kertaluonteinen, per integraattori. Ei peritä loppuasiakkaista.",
-      },
-    ],
-    pricingExample:
-      "Esimerkki: loppuasiakkailla yhteensä 20 tiliä = 18 € + 40 € = 58 €/kk.",
-    pricingNote:
-      "Vuosilaskutus · Tililisenssit 10 lisenssin paketeissa · Hintoihin lisätään ALV",
     faqTitle: "Hyviä kysymyksiä",
     faqEyebrow: "Kysymykset",
     docsCta: "WSAPI v2 dokumentaatio",
@@ -145,7 +116,8 @@ const content = {
     eyebrow: "Ready-made bank connections – go live faster",
     title: "Banks and financial services – one API",
     lead: "Payment files, bank statements, Maventa invoice data and Vipps MobilePay reports through one API. We take care of the connections and secure key storage. You retain control of payment approval and your own signing keys.",
-    icp: "Built for software companies: accounting, ERP, invoicing, and finance products that need bank connectivity.",
+    audience:
+      "Add bank connections to your accounting, invoicing or ERP software.",
     primaryCta: "Start with the test API",
     secondaryCta: "View OpenAPI docs",
     themeLabel: "Theme",
@@ -218,41 +190,9 @@ const content = {
       "ISECure connects the same integration model to banks such as Nordea, OP, Danske Bank, S-Bank, and Ålandsbanken, plus Aktia, POP Bank, Savings Bank, and OmaSP through Samlink and Crosskey connections. Bank files pass through the service without file-type-specific filtering or processing.",
     pricingEyebrow: "Pricing",
     pricingTitle: "File Exchange API pricing",
-    pricingLead:
-      "Priced per integrator. A fixed base fee plus licenses for your end customers' accounts. No transaction or volume fees.",
-    pricingFromLabel: "From",
-    pricingFrom: "38 € / month",
-    pricingFromNote:
-      "Per integrator. Includes the base fee and 10 account licenses.",
-    pricingAnalogy: "Bank connectivity for the price of a broadband line.",
-    pricingIncluded: [
-      "Free test environment and SDKs",
-      "Banks, Vipps MobilePay and Maventa through one integration at one price.",
-      "Certificate lifecycle and renewals included",
-      "No transaction or volume fees",
-    ],
+    pricingIntro:
+      "Both plans include bank connections, Maventa invoice data and Vipps MobilePay reports. ISECure charges no transaction or volume fees.",
     pricingContactCta: "Contact us",
-    pricing: [
-      {
-        value: "18 € / month",
-        label: "Base fee",
-        text: "One per integrator, regardless of how many end customers.",
-      },
-      {
-        value: "2 € / account / month",
-        label: "Bank account license",
-        text: "For your end customers' bank accounts; every account is at least 1 license, even without a bank connection. Sold in packages of 10.",
-      },
-      {
-        value: "200 €",
-        label: "Production onboarding",
-        text: "One-time, per integrator. Never charged for adding end customers.",
-      },
-    ],
-    pricingExample:
-      "Example: 20 end-customer accounts in total = 18 € + 40 € = 58 €/month.",
-    pricingNote:
-      "Annual billing · Account licenses in packages of 10 · VAT added on top",
     faqTitle: "Good questions",
     faqEyebrow: "FAQ",
     docsCta: "WSAPI v2 documentation",
@@ -261,7 +201,8 @@ const content = {
     eyebrow: "Färdiga bankförbindelser – snabbare till produktion",
     title: "Banker och ekonomitjänster – ett API",
     lead: "Betalningsfiler, kontoutdrag, fakturauppgifter från Maventa och rapporter från Vipps MobilePay via ett API. Vi tar hand om förbindelserna och säker förvaring av nycklar. Ni behåller kontrollen över godkännandet av betalningar och era egna signeringsnycklar.",
-    icp: "Byggt för mjukvarubolag: bokföring, ERP, fakturering och finansprodukter som behöver bankförbindelser.",
+    audience:
+      "Lägg till bankförbindelser i ditt ekonomi-, fakturerings- eller ERP-program.",
     primaryCta: "Börja med test-API:t",
     secondaryCta: "Visa OpenAPI-dokumentation",
     themeLabel: "Tema",
@@ -334,41 +275,9 @@ const content = {
       "ISECure kopplar samma integrationsmodell till banker som Nordea, OP, Danske Bank, S-Bank och Ålandsbanken samt Aktia, POP Banken, Sparbanken och OmaSP via Samlink- och Crosskey-förbindelser. Bankfiler passerar genom tjänsten utan filtypsspecifik filtrering eller bearbetning.",
     pricingEyebrow: "Prissättning",
     pricingTitle: "Priser för File Exchange API",
-    pricingLead:
-      "Pris per integratör. Fast grundavgift plus licenser för era slutkunders konton. Inga transaktions- eller volymavgifter.",
-    pricingFromLabel: "Från",
-    pricingFrom: "38 € / mån",
-    pricingFromNote:
-      "Per integratör. Inkluderar grundavgiften och 10 kontolicenser.",
-    pricingAnalogy: "Bankförbindelser till priset av en bredbandsanslutning.",
-    pricingIncluded: [
-      "Testmiljö och SDK:er utan avgift",
-      "Banker, Vipps MobilePay och Maventa med samma integration och till samma pris.",
-      "Certifikatens livscykel och förnyelser ingår",
-      "Inga transaktions- eller volymavgifter",
-    ],
+    pricingIntro:
+      "I båda alternativen ingår bankförbindelser, fakturauppgifter från Maventa och rapporter från Vipps MobilePay. ISECure tar inte ut några transaktions- eller volymavgifter.",
     pricingContactCta: "Kontakta oss",
-    pricing: [
-      {
-        value: "18 € / mån",
-        label: "Grundavgift",
-        text: "En per integratör, oavsett antal slutkunder.",
-      },
-      {
-        value: "2 € / konto / mån",
-        label: "Bankkontolicens",
-        text: "För era slutkunders bankkonton; varje konto är minst 1 licens, även utan bankanslutning. Säljs i paket om 10.",
-      },
-      {
-        value: "200 €",
-        label: "Produktionsonboarding",
-        text: "Engångsavgift per integratör. Tas aldrig ut för nya slutkunder.",
-      },
-    ],
-    pricingExample:
-      "Exempel: 20 slutkundskonton totalt = 18 € + 40 € = 58 €/mån.",
-    pricingNote:
-      "Årsfakturering · Kontolicenser i paket om 10 · Moms tillkommer",
     faqTitle: "Bra frågor",
     faqEyebrow: "FAQ",
     docsCta: "WSAPI v2 dokumentation",
@@ -386,7 +295,10 @@ const t = content[lang];
         <p class="eyebrow">{t.eyebrow}</p>
         <h1>{t.title}</h1>
         <p class="lead">{t.lead}</p>
-        <p class="hero-icp">{t.icp}</p>
+        <p class="hero-icp">
+          {t.audience}
+          <OdooGuideLink {lang} source="homepage-hero" />
+        </p>
         <Actions>
           <Button
             href="#quickstart"
@@ -584,50 +496,24 @@ const t = content[lang];
       align="center"
       eyebrow={t.pricingEyebrow}
       title={t.pricingTitle}
-      lead={t.pricingLead}
+      lead={t.pricingIntro}
     />
-    <div class="pricing-panel">
-      <div class="pricing-main">
-        <p class="pricing-from-label">{t.pricingFromLabel}</p>
-        <p class="pricing-price">{t.pricingFrom}</p>
-        <p class="pricing-from-note">{t.pricingFromNote}</p>
-        <p class="pricing-analogy">{t.pricingAnalogy}</p>
-        <ul class="pricing-included">
-          {t.pricingIncluded.map((item) => <li>{item}</li>)}
-        </ul>
-        <Actions>
-          <Button
-            href="#quickstart"
-            data-analytics-content-type="product_action"
-            data-analytics-item-id="bank-connectivity-quickstart"
-            data-analytics-source="homepage-pricing">{t.primaryCta}</Button
-          >
-          <Button
-            variant="secondary"
-            href="#contact"
-            data-analytics-content-type="product_access"
-            data-analytics-item-id="bank-connectivity"
-            data-analytics-source="homepage-pricing"
-            >{t.pricingContactCta}</Button
-          >
-        </Actions>
-      </div>
-      <div class="pricing-breakdown">
-        {
-          t.pricing.map((item) => (
-            <div class="pricing-row">
-              <div>
-                <strong>{item.label}</strong>
-                <p>{item.text}</p>
-              </div>
-              <span>{item.value}</span>
-            </div>
-          ))
-        }
-        <p class="pricing-example">{t.pricingExample}</p>
-        <p class="pricing-note">{t.pricingNote}</p>
-      </div>
-    </div>
+    <BankConnectionPrice {lang} homepage />
+    <Actions align="center">
+      <Button
+        href="#quickstart"
+        data-analytics-content-type="product_action"
+        data-analytics-item-id="bank-connectivity-quickstart"
+        data-analytics-source="homepage-pricing">{t.primaryCta}</Button
+      >
+      <Button
+        variant="secondary"
+        href="#contact"
+        data-analytics-content-type="product_access"
+        data-analytics-item-id="bank-connectivity"
+        data-analytics-source="homepage-pricing">{t.pricingContactCta}</Button
+      >
+    </Actions>
   </Section>
 
   <Section id="faq">
@@ -1147,99 +1033,12 @@ const t = content[lang];
     opacity: 1;
   }
 
-  .pricing-panel {
-    background: var(--landing-card);
-    border: 1px solid var(--landing-line);
-    border-radius: 14px;
-    box-shadow: 0 18px 40px rgba(16, 24, 32, 0.08);
-    display: grid;
-    gap: 40px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    margin-top: 30px;
-    padding: 36px;
-  }
-
-  .pricing-from-label {
-    color: var(--landing-muted);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    margin: 0;
-    text-transform: uppercase;
-  }
-
-  .pricing-price {
-    color: var(--landing-accent);
-    font-size: clamp(2.4rem, 4vw, 3.4rem);
-    font-weight: 800;
-    line-height: 1.05;
-    margin: 6px 0 0;
-  }
-
-  .pricing-from-note {
-    color: var(--landing-muted);
-    font-weight: 700;
-    margin: 8px 0 0;
-  }
-
-  .pricing-analogy {
-    color: var(--landing-ink);
-    font-size: 1.06rem;
-    font-weight: 750;
-    margin: 12px 0 0;
-  }
-
-  .pricing-included {
-    color: var(--landing-muted);
-    line-height: 1.8;
-    list-style: none;
-    margin: 18px 0 0;
-    padding: 0;
-  }
-
-  .pricing-included li::before {
-    color: var(--landing-accent);
-    content: "\2713\00a0\00a0";
-    font-weight: 800;
-  }
-
-  .pricing-row {
-    border-bottom: 1px solid var(--landing-line);
-    display: flex;
-    gap: 16px;
-    justify-content: space-between;
-    padding: 14px 0;
-  }
-
-  .pricing-row:first-child {
-    padding-top: 0;
-  }
-
-  .pricing-row strong {
+  .hero-icp :global(a) {
     display: block;
-  }
-
-  .pricing-row p {
-    color: var(--landing-muted);
-    font-size: 0.92rem;
-    margin: 4px 0 0;
-  }
-
-  .pricing-row span {
+    width: fit-content;
+    margin-top: 4px;
     color: var(--landing-accent);
-    flex: 0 0 auto;
-    font-weight: 800;
-  }
-
-  .pricing-example {
-    color: var(--landing-muted);
-    margin: 16px 0 0;
-  }
-
-  .pricing-note {
-    color: var(--landing-muted);
-    font-size: 0.88rem;
-    margin: 10px 0 0;
+    text-underline-offset: 0.2em;
   }
 
   @media (max-width: 980px) {
@@ -1250,10 +1049,6 @@ const t = content[lang];
 
     .hero-network {
       opacity: 0.2;
-    }
-
-    .pricing-panel {
-      grid-template-columns: 1fr;
     }
   }
 
@@ -1273,10 +1068,6 @@ const t = content[lang];
 
     .admin-downloads {
       grid-template-columns: 1fr;
-    }
-
-    .pricing-panel {
-      padding: 24px;
     }
   }
 </style>

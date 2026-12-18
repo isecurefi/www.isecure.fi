@@ -1,5 +1,6 @@
 ---
 import BankConnectionPrice from "./BankConnectionPrice.astro";
+import { bankingPricingFaq } from "../data/bankingPricing";
 import GuidePage from "./GuidePage.astro";
 import type { Lang } from "../types";
 
@@ -61,7 +62,7 @@ const content = {
       },
       {
         q: "Mitä pankkiyhteysohjelma maksaa palveluna?",
-        a: "Oman yrityksen käyttöön ehdotettu hinta on 7,90 €/kk pankkitililtä. Integraattorin hinta alkaa 38 eurosta kuukaudessa. Se sisältää 18 euron perusmaksun ja 10 tililisenssiä. Jokainen seuraava 10 lisenssin paketti maksaa 20 €/kk. Integraattorilta veloitetaan lisäksi 200 euron kertamaksu käyttöönotosta. Hintoihin lisätään ALV.",
+        a: bankingPricingFaq.fi,
       },
       {
         q: "Miten pankkiyhteysohjelman käyttöönotto etenee?",
@@ -124,7 +125,7 @@ const content = {
       },
       {
         q: "How much does a bank connection cost?",
-        a: "The proposed price for your company’s own accounts is €7.90 per bank account per month. Integrators pay from €38 a month, including the €18 base fee and 10 account licences. Each additional pack of 10 licences costs €20 a month. Integrators also pay a one-off setup fee of €200. All prices exclude VAT.",
+        a: bankingPricingFaq.en,
       },
       {
         q: "How do I get started?",
@@ -187,7 +188,7 @@ const content = {
       },
       {
         q: "Vad kostar en bankförbindelse?",
-        a: "För företagets egna konton är det föreslagna priset 7,90 € per bankkonto och månad. För integratörer börjar priset på 38 € i månaden. Då ingår grundavgiften på 18 € och 10 kontolicenser. För varje extra paket med 10 licenser betalar du 20 € i månaden. Dessutom tillkommer en engångsavgift på 200 € när du börjar använda tjänsten. Moms tillkommer.",
+        a: bankingPricingFaq.se,
       },
       {
         q: "Hur kommer jag igång?",

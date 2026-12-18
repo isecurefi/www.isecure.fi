@@ -39,7 +39,7 @@ export const pricingCopy: Record<Lang, Copy> = {
         "Liität oman yrityksesi pankkitilit taloushallinto-ohjelmaasi.",
       rate: "7,90 € / pankkitili / kk",
       terms:
-        "Ehdotettu hinta yhdestä tilistä. Kahdella tilillä hinta olisi 15,80 €/kk.",
+        "Lanseerauksen aikana emme peri yrityskohtaista 100 euron avausmaksua. Laskutamme vuosittain.",
       label: "Omat pankkitilit",
       note: "Käytätkö Odoota? ISECuren viisi Odoo-sovellusta ovat maksuttomia. Tuotantoyhteys vaatii maksullisen tilauksen.",
       action: "Tutustu Odoo-sovelluksiin →",
@@ -50,7 +50,7 @@ export const pricingCopy: Record<Lang, Copy> = {
         "Tarjoat pankkiyhteyksiä asiakkaillesi osana omaa ohjelmistoasi.",
       rate: "Alkaen 38 € / kk",
       terms:
-        "Perusmaksu 18 €/kk ja 2 €/kk lisenssiltä. Lisenssit myydään 10 kappaleen paketeissa.",
+        "Perusmaksu 18 €/kk ja 2 €/kk tililisenssiltä. Lisenssit myydään 10 kappaleen paketeissa.",
       label: "Tarvittavat tililisenssit",
       note: "Laskutamme vuosittain. Ensimmäisen vuoden hintaan sisältyy 200 euron käyttöönottomaksu.",
       action: "Katso integraattorin hinnasto →",
@@ -80,7 +80,8 @@ export const pricingCopy: Record<Lang, Copy> = {
       description:
         "Connect your company’s bank accounts to your accounting software.",
       rate: "€7.90 per account per month",
-      terms: "At this proposed rate, two accounts would cost €15.80 a month.",
+      terms:
+        "We bill annually. During the launch, we waive the one-off €100 activation fee per company.",
       label: "Bank accounts",
       note: "Using Odoo? All five ISECure apps are free. You need a paid subscription to connect to your bank.",
       action: "Explore the Odoo apps →",
@@ -122,7 +123,7 @@ export const pricingCopy: Record<Lang, Copy> = {
         "Du ansluter företagets bankkonton till ditt ekonomiprogram.",
       rate: "7,90 € per konto och månad",
       terms:
-        "Det föreslagna priset gäller ett konto. Två konton skulle kosta 15,80 € i månaden.",
+        "Vi fakturerar årsvis. Under lanseringen slopar vi startavgiften på 100 € per företag.",
       label: "Antal bankkonton",
       note: "Använder du Odoo? Alla fem appar från ISECure är gratis. För att ansluta till banken behöver du ett betalt abonnemang.",
       action: "Se apparna för Odoo →",

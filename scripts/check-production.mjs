@@ -1,6 +1,22 @@
 import { validateOpenApi } from "./openapi-utils.mjs";
 
 const checks = [
+  ...["/", "/en/", "/se/"].flatMap((root) =>
+    ["", "pankkiyhteys/"].map((slug) => ({
+      name: root + slug + " has both price tiers and a local Odoo link",
+      url: "https://www.isecure.fi" + root + slug,
+      status: 200,
+      contentType: "text/html",
+      contains: [
+        'data-plan="accounts"',
+        'data-plan="licences"',
+        'href="' + root + 'odoo/"',
+        root === "/en/" ? "€7.90" : "7,90 €",
+        root === "/en/" ? "€38" : "38 €",
+      ],
+    })),
+  ),
+
   ...["processing", "bank-simulator"].flatMap((kind) => [
     {
       name: `${kind} API reference is published`,
