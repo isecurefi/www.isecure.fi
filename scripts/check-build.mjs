@@ -1068,6 +1068,10 @@ for (const [lang, path] of Object.entries(odooPaths)) {
   );
   if (/href="[^"]*\/odoo(?:[/?#"])/u.test(home))
     failures.push("Keep Odoo off the homepages");
+  for (const id of ["all-products", "bank-guide", "pricing-contact"]) {
+    if (!home.includes(`data-analytics-item-id="${id}"`))
+      failures.push(`${lang} homepage needs tracked navigation for ${id}`);
+  }
 }
 if (sitemapText.includes("/preview/")) {
   failures.push("Preview routes must remain outside sitemaps");

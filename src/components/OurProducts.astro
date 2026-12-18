@@ -58,7 +58,12 @@ const indexHref = lang === "fi" ? "/products/" : `/${lang}/products/`;
 >
   <div class="products-heading">
     <h2 id="products-title">{copy.title}</h2>
-    <a href={indexHref}>{copy.all} →</a>
+    <a
+      href={indexHref}
+      data-analytics-source="products"
+      data-analytics-content-type="site_navigation"
+      data-analytics-item-id="all-products">{copy.all} →</a
+    >
   </div>
   <ul class="product-list">
     {

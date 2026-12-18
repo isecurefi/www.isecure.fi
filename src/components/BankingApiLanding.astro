@@ -492,7 +492,11 @@ const t = content[lang];
         lead={t.whyLead}
       >
         <p>
-          <a href={lang === "fi" ? "/pankkiyhteys/" : `/${lang}/pankkiyhteys/`}
+          <a
+            data-analytics-source="bank-guide"
+            data-analytics-content-type="site_navigation"
+            data-analytics-item-id="bank-guide"
+            href={lang === "fi" ? "/pankkiyhteys/" : `/${lang}/pankkiyhteys/`}
             >{t.whyLink}</a
           >
         </p>
@@ -630,7 +634,13 @@ const t = content[lang];
     <Split sticky>
       <SectionHeading slot="side" eyebrow={t.faqEyebrow} title={t.faqTitle}>
         <Actions>
-          <Button variant="link" href="#contact">{t.pricingContactCta} →</Button
+          <Button
+            variant="link"
+            href="#contact"
+            data-analytics-source="contact"
+            data-analytics-content-type="site_navigation"
+            data-analytics-item-id="pricing-contact"
+            >{t.pricingContactCta} →</Button
           >
         </Actions>
       </SectionHeading>
