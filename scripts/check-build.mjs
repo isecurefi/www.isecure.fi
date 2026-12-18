@@ -350,6 +350,43 @@ for (const [
   }
 }
 
+// Keep the worked examples and displayed XML together.
+for (const [page, firstHeading, terms] of [
+  [
+    "pain-002",
+    "Why was my payment rejected?",
+    ["AC01", "AM04", "AM05", "DT01", "SUP-20772", "SUP-20771"],
+  ],
+  [
+    "camt-054",
+    "How to match the €1,240 payment to an invoice",
+    ["INV-10452", "RF7010452", "€3,480", "€2,240", "CRDT", "BOOK"],
+  ],
+]) {
+  const html = readFileSync(join(dist, "en", page, "index.html"), "utf8");
+  const article = html.split('<article class="guide-page"')[1] ?? "";
+  const [lead, example = ""] = article.split('id="xml-example"');
+  const xml = example.match(/<pre[^>]*>(.*?)<\/pre>/su)?.[1] ?? "";
+  const sampleValues =
+    page === "pain-002"
+      ? ["SUP-20772", "RJCT", "AC01", "SUP-20771", "ACCP", "PART"]
+      : [
+          "INV-10452",
+          "RF7010452",
+          "3480.00",
+          "1240.00",
+          "2240.00",
+          "CRDT",
+          "BOOK",
+        ];
+  if (
+    sampleValues.some((value) => !xml.includes(value)) ||
+    !lead.match(/<h2[^>]*>([^<]+)<\/h2>/u)?.[1]?.includes(firstHeading) ||
+    terms.some((term) => !lead.includes(term))
+  )
+    failures.push(`English ${page} worked example missing before XML`);
+}
+
 const dailyCashPages = [
   ["daily-cash/index.html", "/daily-cash/", "fi"],
   ["en/daily-cash/index.html", "/en/daily-cash/", "en"],

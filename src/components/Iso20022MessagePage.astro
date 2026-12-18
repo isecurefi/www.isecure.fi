@@ -419,13 +419,45 @@ const content = {
       },
     },
     en: {
-      title: "pain.002 Status Codes & XML Example | ISECure",
+      title: "pain.002 Rejection Codes, Fixes & XML Example | ISECure",
       description:
-        "Read pain.002 status codes, inspect an XML example, and match responses to a pain.001 payment file. Understand acceptance, rejection and bank-specific limits.",
+        "Find out why a bank rejected a payment. Check AC01, AM04, AM05 and DT01, then use a pain.002 XML example to identify the affected payment in your pain.001 file.",
       h1: "pain.002 payment status: codes and XML example",
       intro:
-        "pain.002 is the ISO 20022 Customer Payment Status Report. A bank uses it to report whether a pain.001 payment file was received, accepted for processing, or rejected. ISECure's File Exchange API retrieves the response made available by the bank.",
+        "A pain.002 report tells you how the bank handled your pain.001 payment file. If you see RJCT, check whether the bank rejected the whole file, a batch or a single payment.",
       sections: [
+        {
+          h2: "Why was my payment rejected?",
+          paras: [
+            "Look for the reason in StsRsnInf/Rsn/Cd at the level marked RJCT. Read any additional bank message in AddtlInf. These examples use codes documented by OP. Your bank may supply different details.",
+          ],
+          fieldsHeaders: ["Reason", "What to check before trying again"],
+          fields: [
+            [
+              "AC01",
+              "Incorrect account number. Check which account the bank flagged. Verify the IBAN against a trusted record before correcting it.",
+            ],
+            [
+              "AM04",
+              "Insufficient funds. Check the available balance on the debit account. If the status is PDNG, the bank may retry. Wait for a final status before sending another payment.",
+            ],
+            [
+              "AM05",
+              "Possible duplicate. Check the original payment and the account statement. If the first payment went through, do not send it again.",
+            ],
+            [
+              "DT01",
+              "Invalid execution date. Check the requested date against the bank’s processing calendar and choose a date the bank accepts.",
+            ],
+          ],
+        },
+        {
+          h2: "Which payment needs fixing?",
+          paras: [
+            "In the XML example, PART means the bank accepted only part of the file. The payment with OrgnlEndToEndId SUP-20772 has status RJCT and reason AC01. Match that ID to the original payment in batch BATCH-1 and verify the account number.",
+            "The other payment, SUP-20771, has status ACCP. Leave it out of any replacement file. Check the bank’s booking report or statement separately to confirm the debit.",
+          ],
+        },
         {
           h2: "pain.002, pain002, or pain 002?",
           paras: [
@@ -582,6 +614,11 @@ const content = {
           href: "https://www.finanssiala.fi/wp-content/uploads/2025/06/iso-20022-payments-guide-2025-en.pdf",
           label:
             "Finance Finland: ISO 20022 Payments Guide, 18 June 2025, section 6",
+        },
+        {
+          href: "https://www.op.fi/documents/10208/2980783/C2B%2Basiakasohje%2Bpain%2B03%2Bkesakuu%2B2025%2Benglanti.pdf/48522a5e-8351-d7a3-8df1-726bd3b0e653?t=1749471568604#page=69",
+          label:
+            "OP C2B services · Rejection reasons for instant payments, page 69",
         },
         {
           href: "https://www.op.fi/documents/10208/2980783/C2B%20asiakasohje%20pain%2003%20joulukuu%202025.pdf/1072228b-be9e-ae4f-3d5b-40edce4b9052?t=1764683634504",
@@ -1016,14 +1053,42 @@ const content = {
       },
     },
     en: {
-      title:
-        "camt.054 Notification: XML Example & camt.053 Comparison | ISECure",
+      title: "camt.054 XML Example for Invoice Matching | ISECure",
       description:
-        "Inspect a camt.054 XML example and its key fields. Compare debit and credit notifications with camt.053 bank statements and learn how files are retrieved.",
+        "Match an incoming payment to an invoice using a camt.054 credit notification. See the XML fields, split a batch and avoid posting the same credit again from camt.053.",
       h1: "camt.054 notifications: XML example and camt.053 comparison",
       intro:
-        "camt.054 is the ISO 20022 Bank-to-Customer Debit/Credit Notification message. A bank can use it to report account debits and credits before the next end-of-day statement. ISECure's File Exchange API retrieves files offered by the bank through the same integration as other bank files.",
+        "Your bank reports a €3,480 credit in camt.054. You have an open invoice for €1,240. The bank grouped two payments into one entry, so you need the individual payment details to find the match.",
       sections: [
+        {
+          h2: "How to match the €1,240 payment to an invoice",
+          paras: [
+            "Example Oy owes €1,240 on invoice INV-10452. Its payment reference is RF7010452. Follow that reference through the XML example below.",
+          ],
+          fieldsHeaders: ["Check", "What the notification shows"],
+          fieldsCode: false,
+          fields: [
+            [
+              "Bank entry",
+              "The bank booked a credit of €3,480. CRDT means money came in and BOOK means the bank posted it. NbOfTxs shows two payments.",
+            ],
+            [
+              "Payment reference",
+              "The first TxDtls record contains RF7010452 in CdtrRefInf/Ref. Look for an open invoice with that reference in the receiving company’s accounts.",
+            ],
+            [
+              "Amount and currency",
+              "The transaction amount is EUR 1,240. It matches the balance on INV-10452. Apply that amount to the invoice and match the remaining €2,240 separately.",
+            ],
+          ],
+        },
+        {
+          h2: "What if the reference is missing?",
+          paras: [
+            "If several invoices could match, or the bank supplies only a batch total, leave the payment for review. A matching amount alone can point to the wrong invoice.",
+            "When the camt.053 statement arrives, reconcile its booked credit against the entry you already recorded. Posting the credit again would count the same money twice.",
+          ],
+        },
         {
           h2: "camt.054, camt054, or camt 054?",
           paras: [
@@ -1100,6 +1165,11 @@ const content = {
         },
       ],
       sources: [
+        {
+          href: "https://www.nordea.com/en/doc/nordea-functional-specification-credit-advice.pdf",
+          label:
+            "Nordea · Functional specification for credit advice, incoming payments and reconciliation",
+        },
         {
           href: "https://www.iso20022.org/iso-20022-message-definitions?search=camt.054",
           label:
