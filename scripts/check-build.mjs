@@ -1148,14 +1148,20 @@ for (const [lang, path] of Object.entries(odooPaths)) {
       ![...expectedRates, 'data-plan="accounts"', 'data-plan="licences"'].every(
         (text) => content.includes(text),
       ) ||
-      /data-first\b|data-year\b|Lanseerauksen aikana|during (?:the )?launch|under lanseringen|Miten integraattorin tililisenssit lasketaan|How many account licences do integrators need|Hur många kontolicenser behöver en integratör/iu.test(
+      (content.match(/<dd\b[^>]*\bdata-year\b/gu) ?? []).length !== 2 ||
+      !(lang === "en" ? ["€94.80", "€456"] : ["94,80 €", "456 €"]).every(
+        (total) => content.includes(total),
+      ) ||
+      /data-first\b|Lanseerauksen aikana|during (?:the )?launch|under lanseringen|Miten integraattorin tililisenssit lasketaan|How many account licences do integrators need|Hur många kontolicenser behöver en integratör/iu.test(
         page,
       ) ||
       /Ehdotettu hinta|proposed rate|proposed price|föreslagna priset/iu.test(
         content,
       )
     )
-      failures.push(route + ": check monthly rates and one-time setup fees");
+      failures.push(
+        route + ": check monthly and annual rates and one-time setup fees",
+      );
   }
   if (
     !home.includes('href="' + guidePath + '"') ||

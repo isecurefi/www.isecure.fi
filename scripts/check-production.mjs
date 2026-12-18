@@ -9,6 +9,7 @@ const checks = [
       contentType: "text/html",
       contains: [
         'data-plan="accounts"',
+        "data-year",
         'data-plan="licences"',
         'href="' + root + 'odoo/"',
         root === "/en/" ? "€7.90" : "7,90 €",
@@ -18,7 +19,6 @@ const checks = [
       ],
       excludes: [
         "data-first",
-        "data-year",
         "Lanseerauksen aikana",
         "During the launch",
         "Under lanseringen",

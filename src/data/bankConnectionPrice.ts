@@ -17,6 +17,7 @@ type Copy = {
   error: string;
   billed: string;
   monthly: string;
+  annual: string;
   fees: string;
   compare: string;
   own: string;
@@ -53,6 +54,7 @@ export const pricingCopy: Record<Lang, Copy> = {
     error: "Anna tilimäärä kokonaislukuna yhdestä alkaen.",
     billed: "Laskutettavat lisenssit",
     monthly: "Kuukaudessa",
+    annual: "Vuodessa",
     fees: "Laskutamme vuosittain. Hintoihin lisätään ALV. Pankkien ja muiden palveluntarjoajien mahdolliset maksut tulevat erikseen.",
     compare: "Oma toteutus vai valmis rajapinta?",
     own: "Oma toteutus.",
@@ -89,6 +91,7 @@ export const pricingCopy: Record<Lang, Copy> = {
     error: "Enter a whole number greater than zero.",
     billed: "Licences billed",
     monthly: "Monthly cost",
+    annual: "Annual cost",
     fees: "We bill annually. Prices exclude VAT and any fees charged by banks or other service providers.",
     compare: "Build your own bank connections or use an API?",
     own: "Your own integration.",
@@ -125,6 +128,7 @@ export const pricingCopy: Record<Lang, Copy> = {
     error: "Ange ett heltal som är större än noll.",
     billed: "Licenser som faktureras",
     monthly: "Per månad",
+    annual: "Per år",
     fees: "Vi fakturerar årsvis. Moms tillkommer. Banker och andra tjänsteleverantörer kan ta ut egna avgifter.",
     compare: "Bygga egna bankförbindelser eller använda ett färdigt API?",
     own: "Egen lösning.",

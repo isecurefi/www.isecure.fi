@@ -83,6 +83,10 @@ const price = (amount: number) =>
                   <dt>{t.monthly}</dt>
                   <dd data-month>{price(monthly)}</dd>
                 </div>
+                <div>
+                  <dt>{t.annual}</dt>
+                  <dd data-year>{price(monthly * 12)}</dd>
+                </div>
               </dl>
             </div>
           </div>
@@ -145,12 +149,13 @@ const price = (amount: number) =>
       const n = input.valueAsNumber;
       const units = integrator ? 10 * Math.ceil(n / 10) : n;
       const cents = integrator ? 1800 + 200 * units : 790 * units;
-      const valid = input.validity.valid && Number.isSafeInteger(cents);
+      const valid = input.validity.valid && Number.isSafeInteger(cents * 12);
       input.setAttribute("aria-invalid", String(!valid));
       offer.querySelector("dl")!.hidden = !valid;
       offer.querySelector<HTMLElement>(".error")!.hidden = valid;
       if (!valid) return;
       offer.querySelector("[data-month]")!.textContent = money(cents);
+      offer.querySelector("[data-year]")!.textContent = money(cents * 12);
       if (integrator) {
         offer.querySelector("[data-units]")!.textContent =
           units.toLocaleString(locale);
