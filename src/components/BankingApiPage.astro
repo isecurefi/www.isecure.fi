@@ -74,21 +74,31 @@ const softwareApplication = {
     {
       "@type": "Offer",
       name: pricingCopy[lang].accounts.title,
-      description: pricingCopy[lang].accounts.terms,
+      description: pricingCopy[lang].accounts.note,
       url: pageUrl + "#pricing",
       priceCurrency: "EUR",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: 7.9,
-        priceCurrency: "EUR",
-        unitText: "bank account per month",
-        valueAddedTaxIncluded: false,
-      },
+      priceSpecification: [
+        {
+          "@type": "UnitPriceSpecification",
+          price: 7.9,
+          priceCurrency: "EUR",
+          unitText: "bank account per month",
+          valueAddedTaxIncluded: false,
+        },
+        {
+          "@type": "UnitPriceSpecification",
+          name: "One-time setup per company",
+          price: 100,
+          priceCurrency: "EUR",
+          valueAddedTaxIncluded: false,
+        },
+      ],
     },
     {
       "@type": "Offer",
       priceCurrency: "EUR",
       name: pricingCopy[lang].licences.title,
+      description: pricingCopy[lang].licences.note,
       category: "Bank integration API",
       availability: "https://schema.org/InStock",
       priceSpecification: [

@@ -17,12 +17,7 @@ type Copy = {
   error: string;
   billed: string;
   monthly: string;
-  first: string;
-  annual: string;
-  recurring: string;
   fees: string;
-  question: string;
-  answer: string;
   compare: string;
   own: string;
   upkeep: string;
@@ -39,9 +34,9 @@ export const pricingCopy: Record<Lang, Copy> = {
         "Liität oman yrityksesi pankkitilit taloushallinto-ohjelmaasi.",
       rate: "7,90 € / pankkitili / kk",
       terms:
-        "Lanseerauksen aikana emme peri yrityskohtaista 100 euron avausmaksua. Laskutamme vuosittain.",
+        "Käytätkö Odoota? ISECuren viisi Odoo-sovellusta ovat maksuttomia. Tuotantoyhteys vaatii maksullisen tilauksen.",
       label: "Omat pankkitilit",
-      note: "Käytätkö Odoota? ISECuren viisi Odoo-sovellusta ovat maksuttomia. Tuotantoyhteys vaatii maksullisen tilauksen.",
+      note: "Kertaluonteinen käyttöönottomaksu on 100 € yritystä kohden.",
       action: "Tutustu Odoo-sovelluksiin →",
     },
     licences: {
@@ -52,19 +47,13 @@ export const pricingCopy: Record<Lang, Copy> = {
       terms:
         "Perusmaksu 18 €/kk ja 2 €/kk tililisenssiltä. Lisenssit myydään 10 kappaleen paketeissa.",
       label: "Tarvittavat tililisenssit",
-      note: "Laskutamme vuosittain. Ensimmäisen vuoden hintaan sisältyy 200 euron käyttöönottomaksu.",
+      note: "Kertaluonteinen käyttöönottomaksu on 200 € integraattoria kohden.",
       action: "Katso integraattorin hinnasto →",
     },
     error: "Anna tilimäärä kokonaislukuna yhdestä alkaen.",
     billed: "Laskutettavat lisenssit",
     monthly: "Kuukaudessa",
-    first: "Ensimmäinen vuosi",
-    annual: "Vuodessa",
-    recurring: "Jatkossa vuodessa",
-    fees: "Hintoihin lisätään ALV. Pankkien ja muiden palveluntarjoajien mahdolliset maksut tulevat erikseen.",
-    question: "Miten integraattorin tililisenssit lasketaan?",
-    answer:
-      "Laske yhteen loppuasiakkaidesi pankkitilit. Jokainen loppuasiakastili tarvitsee vähintään yhden lisenssin myös ilman pankkiyhteyttä. Jos tarvitset 11 lisenssiä, maksat kahdesta 10 lisenssin paketista. Perusmaksun kanssa hinta on 58 €/kk.",
+    fees: "Laskutamme vuosittain. Hintoihin lisätään ALV. Pankkien ja muiden palveluntarjoajien mahdolliset maksut tulevat erikseen.",
     compare: "Oma toteutus vai valmis rajapinta?",
     own: "Oma toteutus.",
     upkeep:
@@ -81,9 +70,9 @@ export const pricingCopy: Record<Lang, Copy> = {
         "Connect your company’s bank accounts to your accounting software.",
       rate: "€7.90 per account per month",
       terms:
-        "We bill annually. During the launch, we waive the one-off €100 activation fee per company.",
+        "Using Odoo? All five ISECure apps are free. You need a paid subscription to connect to your bank.",
       label: "Bank accounts",
-      note: "Using Odoo? All five ISECure apps are free. You need a paid subscription to connect to your bank.",
+      note: "One-time setup fee of €100 per company.",
       action: "Explore the Odoo apps →",
     },
     licences: {
@@ -94,19 +83,13 @@ export const pricingCopy: Record<Lang, Copy> = {
       terms:
         "The monthly fee is €18 plus €2 per account licence. Licences come in packs of 10.",
       label: "Licences needed",
-      note: "We bill annually. The first year includes a one-off setup fee of €200.",
+      note: "One-time setup fee of €200 per integrator.",
       action: "See integrator pricing →",
     },
     error: "Enter a whole number greater than zero.",
     billed: "Licences billed",
     monthly: "Monthly cost",
-    first: "First year",
-    annual: "Annual cost",
-    recurring: "Annual cost from year 2",
-    fees: "Prices exclude VAT and any fees charged by banks or other service providers.",
-    question: "How many account licences do integrators need?",
-    answer:
-      "Count one licence per bank account across all your customers. Each customer account needs at least one licence, even if no bank account is connected. If you need 11 licences, you pay for two packs of 10. With the base fee, that comes to €58 a month.",
+    fees: "We bill annually. Prices exclude VAT and any fees charged by banks or other service providers.",
     compare: "Build your own bank connections or use an API?",
     own: "Your own integration.",
     upkeep:
@@ -123,9 +106,9 @@ export const pricingCopy: Record<Lang, Copy> = {
         "Du ansluter företagets bankkonton till ditt ekonomiprogram.",
       rate: "7,90 € per konto och månad",
       terms:
-        "Vi fakturerar årsvis. Under lanseringen slopar vi startavgiften på 100 € per företag.",
+        "Använder du Odoo? Alla fem appar från ISECure är gratis. För att ansluta till banken behöver du ett betalt abonnemang.",
       label: "Antal bankkonton",
-      note: "Använder du Odoo? Alla fem appar från ISECure är gratis. För att ansluta till banken behöver du ett betalt abonnemang.",
+      note: "Varje företag betalar en engångsavgift på 100 € vid start.",
       action: "Se apparna för Odoo →",
     },
     licences: {
@@ -136,19 +119,13 @@ export const pricingCopy: Record<Lang, Copy> = {
       terms:
         "Grundavgiften är 18 € i månaden. Varje kontolicens kostar 2 € i månaden. Licenserna säljs i paket om 10.",
       label: "Licenser du behöver",
-      note: "Vi fakturerar årsvis. I priset för det första året ingår en startavgift på 200 €.",
+      note: "Varje integratör betalar en engångsavgift på 200 € vid start.",
       action: "Se priserna för integratörer →",
     },
     error: "Ange ett heltal som är större än noll.",
     billed: "Licenser som faktureras",
     monthly: "Per månad",
-    first: "Första året",
-    annual: "Per år",
-    recurring: "Därefter per år",
-    fees: "Moms tillkommer. Banker och andra tjänsteleverantörer kan ta ut egna avgifter.",
-    question: "Hur många kontolicenser behöver en integratör?",
-    answer:
-      "Räkna ihop dina kunders bankkonton. Varje kundkonto kräver minst en licens, även om kontot saknar bankförbindelse. Behöver du 11 licenser betalar du för två paket med 10 licenser i varje. Med grundavgiften blir det 58 € i månaden.",
+    fees: "Vi fakturerar årsvis. Moms tillkommer. Banker och andra tjänsteleverantörer kan ta ut egna avgifter.",
     compare: "Bygga egna bankförbindelser eller använda ett färdigt API?",
     own: "Egen lösning.",
     upkeep:

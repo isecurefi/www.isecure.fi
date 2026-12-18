@@ -83,16 +83,6 @@ const price = (amount: number) =>
                   <dt>{t.monthly}</dt>
                   <dd data-month>{price(monthly)}</dd>
                 </div>
-                {id === "licences" && (
-                  <div>
-                    <dt>{t.first}</dt>
-                    <dd data-first>{price(monthly * 12 + 200)}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>{id === "accounts" ? t.annual : t.recurring}</dt>
-                  <dd data-year>{price(monthly * 12)}</dd>
-                </div>
               </dl>
             </div>
           </div>
@@ -120,10 +110,6 @@ const price = (amount: number) =>
     }
   </div>
   <p class="note">{t.fees}</p>
-  <details>
-    <summary>{t.question}</summary>
-    <p>{t.answer}</p>
-  </details>
   {
     !homepage && (
       <>
@@ -159,20 +145,15 @@ const price = (amount: number) =>
       const n = input.valueAsNumber;
       const units = integrator ? 10 * Math.ceil(n / 10) : n;
       const cents = integrator ? 1800 + 200 * units : 790 * units;
-      const valid =
-        input.validity.valid && Number.isSafeInteger(cents * 12 + 20000);
+      const valid = input.validity.valid && Number.isSafeInteger(cents);
       input.setAttribute("aria-invalid", String(!valid));
       offer.querySelector("dl")!.hidden = !valid;
       offer.querySelector<HTMLElement>(".error")!.hidden = valid;
       if (!valid) return;
       offer.querySelector("[data-month]")!.textContent = money(cents);
-      offer.querySelector("[data-year]")!.textContent = money(12 * cents);
       if (integrator) {
         offer.querySelector("[data-units]")!.textContent =
           units.toLocaleString(locale);
-        offer.querySelector("[data-first]")!.textContent = money(
-          12 * cents + 20000,
-        );
       }
     };
     input.addEventListener("input", update);
@@ -211,9 +192,6 @@ const price = (amount: number) =>
   }
   .home-pricing .rate {
     font-size: clamp(1.35rem, 2.45vw, 1.8rem);
-  }
-  .home-pricing details {
-    line-height: 1.55;
   }
   .offers {
     display: grid;
@@ -298,13 +276,6 @@ const price = (amount: number) =>
   .bank-cost .note {
     font-size: 0.93rem;
     margin: 14px 0;
-  }
-  summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-  details p {
-    margin: 8px 0;
   }
   @media (max-width: 740px) {
     .offers {

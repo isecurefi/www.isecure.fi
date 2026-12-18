@@ -1110,11 +1110,21 @@ for (const [lang, path] of Object.entries(odooPaths)) {
     fi: [
       "7,90 € / pankkitili / kk",
       "Alkaen 38 € / kk",
-      "100 euron",
-      "200 euron",
+      "100 € yritystä kohden",
+      "200 € integraattoria kohden",
     ],
-    en: ["€7.90 per account per month", "From €38 a month", "€100", "€200"],
-    sv: ["7,90 € per konto och månad", "Från 38 € i månaden", "100 €", "200 €"],
+    en: [
+      "€7.90 per account per month",
+      "From €38 a month",
+      "€100 per company",
+      "€200 per integrator",
+    ],
+    sv: [
+      "7,90 € per konto och månad",
+      "Från 38 € i månaden",
+      "Varje företag betalar en engångsavgift på 100 €",
+      "Varje integratör betalar en engångsavgift på 200 €",
+    ],
   }[lang];
   for (const [route, page] of [
     [root, home],
@@ -1138,11 +1148,14 @@ for (const [lang, path] of Object.entries(odooPaths)) {
       ![...expectedRates, 'data-plan="accounts"', 'data-plan="licences"'].every(
         (text) => content.includes(text),
       ) ||
+      /data-first\b|data-year\b|Lanseerauksen aikana|during (?:the )?launch|under lanseringen|Miten integraattorin tililisenssit lasketaan|How many account licences do integrators need|Hur många kontolicenser behöver en integratör/iu.test(
+        page,
+      ) ||
       /Ehdotettu hinta|proposed rate|proposed price|föreslagna priset/iu.test(
         content,
       )
     )
-      failures.push(route + ": check both price tiers and launch terms");
+      failures.push(route + ": check monthly rates and one-time setup fees");
   }
   if (
     !home.includes('href="' + guidePath + '"') ||
