@@ -10,23 +10,16 @@ const content = {
     title:
       "Pankkiyhteysohjelma suomalaisille yrityksille – hinnat ja vaihtoehdot",
     description:
-      "Laske pankkiyhteyden hinta tilimäärän mukaan. ISECuren rajapinta maksaa alkaen 38 €/kk. Vertaa palvelua omaan toteutukseen ja arvioi ylläpidon kustannukset.",
+      "Vertaa oman yrityksen ja integraattorin pankkiyhteyksiä. Laske kustannukset tilimäärän mukaan ja tutustu ISECuren Odoo-sovelluksiin.",
     h1: "Pankkiyhteysohjelma suomalaisille yrityksille – hinnat ja vaihtoehdot",
     intro:
-      "Voit rakentaa pankkiyhteydet itse tai liittää taloushallinto- tai ERP-ohjelmistoosi ISECuren rajapinnan. Palvelun hinta alkaa 38 eurosta kuukaudessa ja sisältää 10 tililisenssiä.",
+      "Hae tiliotteet ja lähetä maksut omasta taloushallinto-ohjelmastasi. Hinta riippuu siitä, käytätkö yhteyttä itse vai tarjoatko sitä asiakkaillesi.",
     sections: [
       {
-        h2: "Mikä pankkiyhteysohjelma on ja mitä se tekee",
+        h2: "Mitä pankkiyhteysohjelma tekee?",
         paras: [
-          "Pankkiyhteysohjelma on ohjelmisto tai palvelu, joka hoitaa yrityksen ja pankin välisen aineistoliikenteen. Se lähettää maksuaineistot (pain.001) pankkiin ja noutaa pankista tiliotteet (camt.053), saapuvien viitemaksujen ja muiden tapahtumien ilmoitukset (camt.054) sekä maksupalautteet (pain.002). Suomessa liikenne kulkee pankkien Web Services -kanavan kautta, ja jokainen sanoma allekirjoitetaan pankin myöntämällä varmenteella.",
-          "Perinteinen pankkiyhteysohjelma asennetaan yrityksen omalle koneelle tai palvelimelle ja ajetaan ajastetusti. Ohjelmistoyritys, joka tarjoaa taloushallinnon, laskutuksen tai ERP:n tuotetta sadoille asiakkaille, tarvitsee saman toiminnallisuuden tuotteen sisään: jokaisen loppuasiakkaan pankkiyhteydet, varmenteet ja aineistot on hallittava keskitetysti ja turvallisesti.",
-        ],
-        list: [
-          "Tuki kaikille asiakkaidesi pankeille yhdellä rajapinnalla",
-          "Varmenteiden haku, uusinta ja säilytys ilman manuaalityötä",
-          "Aineistojen nouto ja lähetys ajastetusti tai API-kutsulla",
-          "Lokitus ja valvonta, josta näkee mikä aineisto on noudettu ja milloin",
-          "Yksityiset avaimet erillään tuotteen omasta ympäristöstä",
+          "Pankkiyhteysohjelma siirtää aineistoja yrityksen ja pankin välillä. Voit lähettää maksuaineistoja (pain.001) ja noutaa maksupalautteita (pain.002), tiliotteita (camt.053) sekä ilmoituksia esimerkiksi saapuneista viitemaksuista (camt.054).",
+          "Jos käytät Odoota, voit tuoda tiliotteet suoraan kirjanpitoon ja tarkistaa pankin palautteen lähetetyistä maksuista. Jos kehität omaa ohjelmistoa, voit toteuttaa samat toiminnot ISECuren rajapinnan avulla.",
         ],
       },
       {
@@ -42,16 +35,16 @@ const content = {
         ],
       },
       {
-        h2: "Mitä ostaminen palveluna tarkoittaa",
+        h2: "Mitä ISECure hoitaa puolestasi?",
         paras: [
-          "ISECure tarjoaa tukemamme suomalaiset pankkiyhteydet yhtenä REST-rajapintana. Hoidamme varmenteet, avainten hallinnan ja pankkikohtaiset erot, ja yksityiset avaimet säilytetään AWS KMS -salauksella PCI DSS -tason ympäristössä erillään ohjelmistotiimistäsi.",
+          "ISECure ylläpitää yhteyksiä pankkien Web Services -kanaviin ja huolehtii pankkiyhteyksien varmenteista. Yrityksesi päättää, kuka saa hyväksyä ja allekirjoittaa maksut.",
           "Yhdellä integraatiolla katat Nordean, OP:n, Danske Bankin, S-Pankin, Ålandsbankenin sekä Samlinkin ja Crosskeyn kautta Aktian, POP Pankin, Säästöpankin ja OmaSp:n. Käytössäsi ovat TypeScript-, Python-, C#- ja PHP-SDK:t sekä OpenAPI-kuvaus.",
         ],
       },
       {
-        h2: "Milloin kumpikin kannattaa",
+        h2: "Milloin oma toteutus kannattaa?",
         paras: [
-          "Oma toteutus voi olla perusteltu, jos tarvitset vain yhden pankin ja sinulla on resurssit ylläpitää sitä pitkään. Jos taas tuotteesi tarvitsee useita pankkeja, nopean käyttöönoton ja pienemmän compliance-taakan, palveluna ostaminen on yleensä nopeampi ja edullisempi tie tuotantoon.",
+          "Jos tarvitset vain yhden pankin ja tiimisi pystyy ylläpitämään yhteyttä pitkään, oma toteutus voi olla perusteltu. Jos asiakkaasi käyttävät useita pankkeja, vertaa palvelun vuosihintaa siihen, paljonko tiimiltäsi kuluisi aikaa kaikkien yhteyksien ylläpitoon.",
         ],
       },
     ],
@@ -74,7 +67,7 @@ const content = {
       },
       {
         q: "Mitä pankkiyhteysohjelma maksaa palveluna?",
-        a: "Hinnat ovat integraattoria kohden: perusmaksu 18 €/kk kattaa kaikki loppuasiakkaanne, pankkitililisenssi on 2 €/tili/kk 10 tilin paketeissa ja tuotantokäyttöönotto 200 € peritään kerran. Laskutus on vuosittainen, ja hintoihin lisätään arvonlisävero. Ajantasainen hinnoittelu on etusivulla.",
+        a: "Oman yrityksen käyttöön ehdotettu hinta on 7,90 €/kk pankkitililtä. Integraattorin hinta alkaa 38 eurosta kuukaudessa. Se sisältää 18 euron perusmaksun ja 10 tililisenssiä. Jokainen seuraava 10 lisenssin paketti maksaa 20 €/kk. Integraattorilta veloitetaan lisäksi 200 euron kertamaksu käyttöönotosta. Hintoihin lisätään ALV.",
       },
       {
         q: "Miten pankkiyhteysohjelman käyttöönotto etenee?",

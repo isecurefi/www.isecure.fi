@@ -1,38 +1,139 @@
 ---
-const examples = [10, 20, 50, 100];
+const offers = [
+  {
+    id: "accounts",
+    title: "Yrityksen omat tilit",
+    description:
+      "Liität oman yrityksesi pankkitilit taloushallinto-ohjelmaasi.",
+    rate: "7,90 € / pankkitili / kk",
+    label: "Omat pankkitilit",
+    count: 1,
+    monthly: "7,90 €",
+    annual: "94,80 €",
+    link: "/odoo/",
+    action: "Tutustu Odoo-sovelluksiin →",
+  },
+  {
+    id: "licences",
+    title: "Integraattori",
+    description:
+      "Tarjoat pankkiyhteyksiä asiakkaillesi osana omaa ohjelmistoasi.",
+    rate: "Alkaen 38 € / kk",
+    label: "Tarvittavat tililisenssit",
+    count: 10,
+    monthly: "38 €",
+    annual: "456 €",
+    link: "/#pricing",
+    action: "Katso integraattorin hinnasto →",
+  },
+];
 ---
 
 <section class="bank-cost" aria-labelledby="cost-title">
   <h2 id="cost-title">Mitä pankkiyhteys maksaa?</h2>
-  <p>
-    Perusmaksu on 18 €/kk ohjelmistoyritystä kohden riippumatta siitä, kuinka
-    monta asiakasta sillä on. Jokainen 10 tililisenssin paketti maksaa lisäksi
-    20 €/kk.
-  </p>
-  <div class="estimate">
-    <div class="controls">
-      <label for="licences">Tililisenssejä yhteensä</label>
-      <select id="licences" aria-describedby="fee-note">
-        {examples.map((n) => <option value={n}>{n} lisenssiä</option>)}
-      </select>
-    </div>
-    <div aria-live="polite" aria-atomic="true">
-      <dl>
-        <div><dt>Kuukaudessa</dt><dd id="monthly">38 €</dd></div>
-        <div><dt>Ensimmäinen vuosi</dt><dd id="initial">656 €</dd></div>
-        <div><dt>Seuraavat vuodet</dt><dd id="annual">456 € / vuosi</dd></div>
-      </dl>
-      <p class="details" id="fee-note">
-        Ensimmäisen vuoden hintaan sisältyy 200 euron käyttöönottomaksu.
-        Laskutamme vuosittain. Hintoihin lisätään ALV.
-      </p>
-    </div>
+  <div class="offers">
+    {
+      offers.map(
+        ({
+          id,
+          title,
+          description,
+          rate,
+          label,
+          count,
+          monthly,
+          annual,
+          link,
+          action,
+        }) => (
+          <div class="offer" data-plan={id}>
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <div class="rate">{rate}</div>
+            {id === "accounts" ? (
+              <p>
+                Ehdotettu hinta yhdestä tilistä. Kahdella tilillä hinta olisi
+                15,80 €/kk.
+              </p>
+            ) : (
+              <p>
+                Perusmaksu 18 €/kk ja 2 €/kk lisenssiltä. Lisenssit myydään 10
+                kappaleen paketeissa.
+              </p>
+            )}
+            <div class="calculator">
+              <label for={id}>
+                {label}
+                <input
+                  id={id}
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                  required
+                  value={count}
+                />
+              </label>
+              <div aria-live="polite" aria-atomic="true">
+                <p class="error" hidden>
+                  Anna tilimäärä kokonaislukuna yhdestä alkaen.
+                </p>
+                <dl>
+                  {id === "licences" && (
+                    <div>
+                      <dt>Laskutettavat lisenssit</dt>
+                      <dd data-units>10</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>Kuukaudessa</dt>
+                    <dd data-month>{monthly}</dd>
+                  </div>
+                  {id === "licences" && (
+                    <div>
+                      <dt>Ensimmäinen vuosi</dt>
+                      <dd data-first>656 €</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>
+                      {id === "accounts" ? "Vuodessa" : "Jatkossa vuodessa"}
+                    </dt>
+                    <dd data-year>{annual}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            {id === "accounts" ? (
+              <p>
+                Käytätkö Odoota? ISECuren viisi Odoo-sovellusta ovat
+                maksuttomia. Tuotantoyhteys vaatii maksullisen tilauksen.
+              </p>
+            ) : (
+              <p>
+                Laskutamme vuosittain. Ensimmäisen vuoden hintaan sisältyy 200
+                euron käyttöönottomaksu.
+              </p>
+            )}
+            <a href={link}>{action}</a>
+          </div>
+        ),
+      )
+    }
   </div>
-  <p>
-    Laske mukaan kaikkien loppuasiakkaidesi pankkitilit. Jokainen
-    loppuasiakastili tarvitsee vähintään yhden lisenssin myös ilman
-    pankkiyhteyttä. Esimerkiksi 11 tilille tarvitset 20 lisenssiä.
+  <p class="note">
+    Hintoihin lisätään ALV. Pankkien ja muiden palveluntarjoajien mahdolliset
+    maksut tulevat erikseen.
   </p>
+  <details>
+    <summary>Miten integraattorin tililisenssit lasketaan?</summary>
+    <p>
+      Laske yhteen loppuasiakkaidesi pankkitilit. Jokainen loppuasiakastili
+      tarvitsee vähintään yhden lisenssin myös ilman pankkiyhteyttä. Jos
+      tarvitset 11 lisenssiä, maksat kahdesta 10 lisenssin paketista.
+      Perusmaksun kanssa hinta on 58 €/kk.
+    </p>
+  </details>
   <h3>Oma toteutus vai valmis rajapinta?</h3>
   <p>
     <strong>Oma toteutus.</strong> Laske mukaan myös ylläpito. Tiimisi rakentaa tapahtumalokin
@@ -45,117 +146,156 @@ const examples = [10, 20, 50, 100];
     rajapinnan kautta myös Vipps MobilePay -raportit ja Maventan laskutiedot. Molemmat
     sisältyvät ISECuren palvelun hintaan.
   </p>
-  <a href="/#pricing">Katso hinnasto ja palvelun sisältö →</a>
 </section>
 <script>
-  const select = document.querySelector<HTMLSelectElement>("#licences");
-  if (select) {
+  const currency = { style: "currency", currency: "EUR" } as const;
+  const euros = new Intl.NumberFormat("fi-FI", {
+    ...currency,
+    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+  });
+  const decimals = new Intl.NumberFormat("fi-FI", currency);
+  const money = (cents: number) =>
+    (cents % 100 ? decimals : euros).format(cents / 100);
+  for (const offer of document.querySelectorAll<HTMLElement>(
+    ".bank-cost [data-plan]",
+  )) {
+    const input = offer.querySelector("input")!;
+    const integrator = offer.dataset.plan === "licences";
     const update = () => {
-      const packs = Math.ceil(Number(select.value) / 10);
-      const monthly = 18 + packs * 20;
-      const euros = (n: number) =>
-        new Intl.NumberFormat("fi-FI").format(n) + " €";
-      document.getElementById("monthly")!.textContent = euros(monthly);
-      document.getElementById("initial")!.textContent = euros(
-        monthly * 12 + 200,
-      );
-      document.getElementById("annual")!.textContent =
-        euros(monthly * 12) + " / vuosi";
+      const n = input.valueAsNumber;
+      const units = integrator ? 10 * Math.ceil(n / 10) : n;
+      const cents = integrator ? 1800 + 200 * units : 790 * units;
+      const valid =
+        input.validity.valid && Number.isSafeInteger(cents * 12 + 20000);
+      input.setAttribute("aria-invalid", String(!valid));
+      offer.querySelector("dl")!.hidden = !valid;
+      offer.querySelector<HTMLElement>(".error")!.hidden = valid;
+      if (!valid) return;
+      offer.querySelector("[data-month]")!.textContent = money(cents);
+      offer.querySelector("[data-year]")!.textContent = money(12 * cents);
+      if (integrator) {
+        offer.querySelector("[data-units]")!.textContent =
+          units.toLocaleString("fi-FI");
+        offer.querySelector("[data-first]")!.textContent = money(
+          12 * cents + 20000,
+        );
+      }
     };
-    select.addEventListener("change", update);
+    input.addEventListener("input", update);
+    input.addEventListener("change", update);
     update();
   }
 </script>
 <style>
+  :global(body:has(.bank-cost) .ui-hero) {
+    padding-bottom: 20px;
+  }
   @media (max-width: 390px) {
     :global(body:has(.bank-cost) .ui-hero h1) {
       font-size: clamp(1.6rem, 8.6vw, 2.2rem);
       text-wrap: balance;
     }
   }
-  .bank-cost {
-    margin-bottom: 2.4em;
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
   }
-  .bank-cost .estimate {
+  .offer {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 7;
+    gap: 12px;
     background: var(--landing-card);
     border: 1px solid var(--landing-line);
     border-radius: 16px;
-    overflow: hidden;
-    margin-block: 1.4rem;
+    padding: clamp(16px, 2vw, 24px);
+    font-size: 1rem;
+    line-height: 1.5;
   }
-  .controls {
+  @supports not (grid-template-rows: subgrid) {
+    .offer {
+      grid-template-rows: auto auto auto auto 1fr auto auto;
+      grid-row: auto;
+    }
+  }
+  .offers .offer h3,
+  .offers .offer p {
+    margin: 0;
+  }
+  .rate {
+    font-size: clamp(1.3rem, 2.4vw, 1.55rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--landing-accent);
+  }
+  .calculator {
+    padding: 14px;
+    background: var(--landing-soft);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  label,
+  dl div {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 6px;
     flex-wrap: wrap;
-    background: var(--landing-soft);
-    padding: 16px 22px;
-    font-weight: 650;
   }
-  .controls select {
+  label {
+    font-weight: 600;
+  }
+  input {
     font: inherit;
-    font-weight: 550;
-    padding: 8px 14px;
-    border: 1px solid var(--landing-line);
-    border-radius: 8px;
-    background: var(--landing-card);
+    font-size: 1rem;
     color: var(--landing-ink);
-    cursor: pointer;
+    padding: 6px 8px;
+    width: 5.2rem;
+    background: var(--landing-card);
+    border: 1px solid var(--landing-line);
+    border-radius: 6px;
   }
-  .controls select:focus-visible {
-    outline: 3px solid var(--landing-accent);
-    outline-offset: 3px;
+  input:focus-visible {
+    outline: 2px solid var(--landing-accent);
+    outline-offset: 2px;
   }
   dl {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    padding: 20px 22px 14px;
-    margin: 0;
+    margin: 12px 0 0;
+  }
+  dl div {
+    margin-top: 5px;
   }
   dt {
-    font-size: 0.92rem;
-    color: var(--landing-muted);
+    font-weight: 400;
   }
   dd {
+    font-weight: 650;
     margin: 0;
-    font-size: clamp(1.25rem, 2.4vw, 1.58rem);
-    font-weight: 680;
-    line-height: 1.4;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    max-width: 100%;
   }
-  dl div:first-child dd {
-    color: var(--landing-accent);
+  .bank-cost .note {
+    font-size: 0.93rem;
+    margin: 14px 0;
   }
-  .bank-cost .details {
-    margin: 0;
-    padding: 0 22px 18px;
-    font-size: 0.92rem;
-    line-height: 1.5;
+  summary {
+    cursor: pointer;
+    font-weight: 600;
   }
-  @media (max-width: 660px) {
-    dl {
-      grid-template-columns: 1fr;
-      padding: 16px;
-      gap: 10px;
+  details p {
+    margin: 8px 0;
+  }
+  @media (max-width: 740px) {
+    .offers {
+      grid-template-columns: minmax(0, 1fr);
     }
-    dl div {
+    .offer {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 4px 8px;
-    }
-    dd {
-      font-size: 1.12rem;
-    }
-    .controls {
-      padding: 14px 16px;
-    }
-    .bank-cost .details {
-      padding: 0 16px 16px;
+      flex-direction: column;
+      grid-row: auto;
     }
   }
 </style>
