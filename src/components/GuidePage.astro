@@ -45,6 +45,7 @@ interface LangContent {
   sections: GuideSection[];
   sources?: Source[];
   // Rendered as an accordion and published as FAQPage structured data.
+  faqTitle?: string;
   faq?: Array<{ q: string; a: string }>;
   cta?: {
     title: string;
@@ -235,7 +236,7 @@ const exampleCopy = {
       {
         t.faq && t.faq.length > 0 && (
           <section class="guide-faq">
-            <h2>{faqTitle}</h2>
+            <h2>{t.faqTitle ?? faqTitle}</h2>
             <FaqList items={t.faq} />
           </section>
         )

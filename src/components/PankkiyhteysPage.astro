@@ -70,102 +70,128 @@ const content = {
     ],
   },
   en: {
-    title: "Finnish bank integration – build or buy? | ISECure",
+    title: "Bank connections for businesses in Finland – pricing and options",
     description:
-      "Building bank connections for ERP or accounting software? Compare the work of managing certificates and bank updates yourself with using one API.",
-    h1: "Secure bank integration for software through one API",
+      "Compare prices for connecting your own bank accounts or offering bank connections to customers. Calculate your costs and explore ISECure’s Odoo apps.",
+    h1: "Bank connections for businesses in Finland – pricing and options",
     intro:
-      "When your software product needs Finnish bank connectivity, you face a choice: build the integration to each bank yourself, or buy it as a single service. This page compares the options from a software vendor's perspective.",
+      "Get bank statements and send payments from your accounting software. The price depends on whether you connect your own accounts or offer bank connections to your customers.",
     sections: [
       {
-        h2: "What building it yourself requires",
+        h2: "What can I do with a bank connection?",
         paras: [
-          "An in-house build means constructing a Web Services connection to each bank separately: certificate applications, key management, message signing, and handling bank-specific differences. Certificates also expire and bank interfaces change, so maintenance is continuous.",
-          "This ties up development resources away from your own product and increases your security and compliance responsibility, since you handle private keys and bank traffic yourself.",
+          "Your software can send payment files (pain.001) to the bank and retrieve payment status reports (pain.002), bank statements (camt.053) and transaction notifications (camt.054), for example when a customer pays using a reference number.",
+          "In Odoo, you can import bank statements directly into your accounting records and check the bank’s response to each payment file. If you develop your own software, you can add the same features using the ISECure API.",
+        ],
+      },
+      {
+        h2: "What does it take to maintain your own bank connections?",
+        paras: [
+          "When a customer asks about a payment file, your team needs to be able to check who sent it, when it was sent and how the bank responded. Plan for these tasks from the start.",
         ],
         list: [
-          "Integration and certificates one bank at a time",
-          "Key storage and compliance responsibility on you",
-          "Continuous maintenance as interfaces and certificates change",
-          "Development time away from your core product",
+          "Keep an audit log so you can trace each file and the bank’s response.",
+          "Set up alerts for failed transfers and missing responses. Decide who will investigate.",
+          "Protect private keys and renew certificates before they expire.",
+          "Check bank notices for changes to file formats and interfaces. Update your software and test each affected connection before the changes take effect.",
         ],
       },
       {
-        h2: "What buying it as a service means",
+        h2: "What does ISECure handle?",
         paras: [
-          "ISECure offers its supported Finnish bank connections through a single REST API. We handle certificates, key management, and the bank-specific differences, and private keys are stored with AWS KMS encryption in a PCI DSS level environment, separate from your software team.",
-          "One integration covers Nordea, OP, Danske Bank, S-Pankki, Ålandsbanken, and — via Samlink and Crosskey — Aktia, POP Bank, Savings Bank, and OmaSP. You get TypeScript, Python, C#, and PHP SDKs plus an OpenAPI description.",
-        ],
-      },
-      {
-        h2: "When each makes sense",
-        paras: [
-          "Building it yourself can be justified if you need only one bank and have the resources to maintain it long term. If your product needs several banks, fast onboarding, and a lighter compliance burden, buying it as a service is usually a faster and cheaper path to production.",
+          "ISECure maintains the connections to each bank’s Web Services channel and manages the certificates. Your company decides who can approve and sign payments.",
+          "One integration covers Nordea, OP, Danske Bank, S-Pankki and Ålandsbanken. It also covers Aktia, POP Bank, Savings Bank and OmaSp via Samlink and Crosskey. We provide SDKs for TypeScript, Python, C# and PHP, along with an OpenAPI specification.",
         ],
       },
     ],
+    faqTitle: "Frequently asked questions",
     faq: [
       {
-        q: "What makes a bank integration secure?",
-        a: "Private keys and bank traffic are the sensitive parts. In ISECure's service, private keys are stored with AWS KMS encryption in a PCI DSS level environment, separate from your software team, and bank messages are signed with certificates over the banks' Web Services channel.",
+        q: "How does a bank connection work in Finland?",
+        a: "Your software exchanges payment files, statements and other files with the bank over its Web Services channel. Each message is digitally signed using a certificate.",
       },
       {
-        q: "Should a software company build its own bank integration?",
-        a: "Not necessarily. Bank connectivity can be bought as one REST API, with certificates, key management, and bank-specific differences handled for you. Building in-house mainly makes sense for a single bank and a long-term maintenance commitment.",
+        q: "Do software companies need to build their own bank connections?",
+        a: "No. You can use a single REST API. ISECure manages the bank connection certificates and keys and handles each bank’s technical requirements. Building your own connection may make sense if you only need one bank and can maintain the connection long term.",
       },
       {
-        q: "Which Finnish banks does one integration cover?",
-        a: "Through ISECure: Nordea, OP, Danske Bank, S-Pankki, and Ålandsbanken, plus Aktia, POP Bank, Savings Bank, and OmaSP via Samlink and Crosskey.",
+        q: "Which banks can I connect to?",
+        a: "ISECure supports Nordea, OP, Danske Bank, S-Pankki and Ålandsbanken, as well as Aktia, POP Bank, Savings Bank and OmaSp via Samlink and Crosskey.",
+      },
+      {
+        q: "Which files can I send and receive?",
+        a: "Your Web Services agreement with the bank determines which files you can exchange. Examples include payment files (pain.001), payment status reports (pain.002), bank statements (camt.053) and transaction notifications (camt.054). ISECure transfers the files without changing their contents.",
+      },
+      {
+        q: "How much does a bank connection cost?",
+        a: "The proposed price for your company’s own accounts is €7.90 per bank account per month. Integrators pay from €38 a month, including the €18 base fee and 10 account licences. Each additional pack of 10 licences costs €20 a month. Integrators also pay a one-off setup fee of €200. All prices exclude VAT.",
+      },
+      {
+        q: "How do I get started?",
+        a: "Create a test account, register the Bank Simulator and download a sample bank statement (camt.053). You can do this without a bank agreement. To go live, you need a Web Services agreement with your bank. ISECure manages the bank connection, including its certificates and keys.",
       },
     ],
   },
   se: {
-    title: "Bankförbindelser i Finland – bygga själv eller köpa? | ISECure",
+    title: "Bankförbindelser för företag i Finland – priser och alternativ",
     description:
-      "Jämför arbetet med certifikat och underhåll när du bygger egna bankförbindelser eller använder ett färdigt API för finländska banker.",
-    h1: "Bankkonto-API för programvara och finländska banker",
+      "Jämför priser för företagets egna konton och för bankförbindelser som du erbjuder dina kunder. Beräkna kostnaden och se ISECures appar för Odoo.",
+    h1: "Bankförbindelser för företag i Finland – priser och alternativ",
     intro:
-      "När din programvaruprodukt behöver finländska bankförbindelser står du inför ett val: bygga integrationen till varje bank själv, eller köpa den som en enda tjänst. Den här sidan jämför alternativen ur ett mjukvarubolags perspektiv.",
+      "Hämta kontoutdrag och skicka betalningar direkt från ditt ekonomiprogram. Priset beror på om du ansluter företagets egna konton eller erbjuder dina kunder bankförbindelser.",
     sections: [
       {
-        h2: "Vad det kräver att bygga själv",
+        h2: "Vad kan jag göra med en bankförbindelse?",
         paras: [
-          "En egen lösning innebär att bygga en Web Services-anslutning till varje bank separat: certifikatansökningar, nyckelhantering, meddelandesignering och hantering av bankspecifika skillnader. Certifikat går dessutom ut och bankernas gränssnitt ändras, så underhållet är kontinuerligt.",
-          "Detta binder utvecklingsresurser bort från din egen produkt och ökar ditt säkerhets- och compliance-ansvar, eftersom du hanterar privata nycklar och banktrafik själv.",
+          "Du kan skicka betalningsfiler (pain.001) till banken och hämta statusrapporter för betalningar (pain.002), kontoutdrag (camt.053) och meddelanden om till exempel inkomna referensbetalningar (camt.054).",
+          "I Odoo kan du läsa in kontoutdrag direkt i bokföringen och se bankens svar på de betalningar du har skickat. Om du utvecklar ett eget program kan du lägga till samma funktioner med hjälp av ISECures API.",
+        ],
+      },
+      {
+        h2: "Vad krävs för att själv sköta bankförbindelserna?",
+        paras: [
+          "När en kund frågar om en betalningsfil har gått iväg behöver du kunna se vem som skickade den, vid vilken tidpunkt och vad banken svarade. Så här kan du förbereda dig.",
         ],
         list: [
-          "Integration och certifikat en bank i taget",
-          "Nyckellagring och compliance-ansvar på dig",
-          "Kontinuerligt underhåll när gränssnitt och certifikat ändras",
-          "Utvecklingstid bort från din kärnprodukt",
+          "Logga varje filöverföring och bankens svar så att du kan följa upp dem i efterhand.",
+          "Ställ in larm om en överföring misslyckas eller om ett svar uteblir. Bestäm vem som ska utreda felet.",
+          "Skydda de privata nycklarna och förnya certifikaten innan de går ut.",
+          "Håll dig uppdaterad om ändringar i bankernas filformat och gränssnitt. Anpassa programmet och testa de berörda förbindelserna i god tid.",
         ],
       },
       {
-        h2: "Vad det innebär att köpa som tjänst",
+        h2: "Vad sköter ISECure åt dig?",
         paras: [
-          "ISECure erbjuder de finländska bankförbindelser vi stöder via ett enda REST-API. Vi sköter certifikat, nyckelhantering och de bankspecifika skillnaderna, och privata nycklar lagras med AWS KMS-kryptering i en PCI DSS-miljö, åtskilt från ditt programvaruteam.",
-          "En integration täcker Nordea, OP, Danske Bank, S-Pankki, Ålandsbanken och — via Samlink och Crosskey — Aktia, POP Bank, Sparbanken och OmaSp. Du får SDK:er för TypeScript, Python, C# och PHP samt en OpenAPI-beskrivning.",
-        ],
-      },
-      {
-        h2: "När vardera lönar sig",
-        paras: [
-          "Att bygga själv kan vara motiverat om du behöver endast en bank och har resurser att underhålla den på lång sikt. Om din produkt behöver flera banker, snabb driftsättning och en lättare compliance-börda är att köpa som tjänst oftast en snabbare och billigare väg till produktion.",
+          "ISECure sköter anslutningarna till bankernas Web Services-kanaler och hanterar certifikaten. Ditt företag bestämmer vem som får godkänna och signera betalningar.",
+          "Med en enda integration når du Nordea, OP, Danske Bank, S-Banken och Ålandsbanken. Via Samlink och Crosskey når du också Aktia, POP Banken, Sparbanken och OmaSp. Vi erbjuder utvecklingsverktyg (SDK) för TypeScript, Python, C# och PHP samt en OpenAPI-beskrivning.",
         ],
       },
     ],
+    faqTitle: "Vanliga frågor",
     faq: [
       {
-        q: "Vad gör en bankintegration säker?",
-        a: "Privata nycklar och banktrafik är de känsliga delarna. I ISECures tjänst lagras privata nycklar med AWS KMS-kryptering i en PCI DSS-miljö, åtskilt från ditt programvaruteam, och bankmeddelanden signeras med certifikat via bankernas Web Services-kanal.",
+        q: "Hur fungerar en bankförbindelse i Finland?",
+        a: "Ditt ekonomiprogram och banken utbyter betalningsfiler, kontoutdrag och andra filer via bankens Web Services-kanal. Filerna skickas i meddelanden som signeras digitalt med hjälp av certifikat.",
       },
       {
-        q: "Behöver ett mjukvarubolag bygga sin egen bankintegration?",
-        a: "Inte nödvändigtvis. Bankförbindelser kan köpas som ett enda REST-API, där certifikat, nyckelhantering och bankspecifika skillnader sköts åt dig. Att bygga själv är främst motiverat för en enda bank och ett långsiktigt underhållsåtagande.",
+        q: "Behöver ett programvaruföretag bygga egna bankförbindelser?",
+        a: "Nej. Du kan använda ett enda REST-API. ISECure hanterar bankförbindelsernas certifikat och nycklar och anpassar anslutningarna till varje banks krav. En egen lösning kan passa om du bara behöver ansluta till en bank och kan sköta underhållet på lång sikt.",
       },
       {
-        q: "Vilka finländska banker täcker en integration?",
-        a: "Via ISECure: Nordea, OP, Danske Bank, S-Pankki och Ålandsbanken samt Aktia, POP Bank, Sparbanken och OmaSp via Samlink och Crosskey.",
+        q: "Vilka banker kan jag ansluta till?",
+        a: "ISECure stöder Nordea, OP, Danske Bank, S-Banken och Ålandsbanken samt Aktia, POP Banken, Sparbanken och OmaSp via Samlink och Crosskey.",
+      },
+      {
+        q: "Vilka filer kan jag skicka och ta emot?",
+        a: "Ditt Web Services-avtal med banken avgör vilka filer du kan skicka och ta emot. Exempel är betalningsfiler (pain.001), statusrapporter för betalningar (pain.002), kontoutdrag (camt.053) och meddelanden om kontotransaktioner (camt.054). ISECure överför filerna utan att ändra innehållet.",
+      },
+      {
+        q: "Vad kostar en bankförbindelse?",
+        a: "För företagets egna konton är det föreslagna priset 7,90 € per bankkonto och månad. För integratörer börjar priset på 38 € i månaden. Då ingår grundavgiften på 18 € och 10 kontolicenser. För varje extra paket med 10 licenser betalar du 20 € i månaden. Dessutom tillkommer en engångsavgift på 200 € när du börjar använda tjänsten. Moms tillkommer.",
+      },
+      {
+        q: "Hur kommer jag igång?",
+        a: "Skapa ett testkonto, registrera banksimulatorn och hämta ett kontoutdrag med testdata (camt.053). Du kan testa utan bankavtal. För att ansluta företagets konto behöver du ett Web Services-avtal med banken. ISECure sköter bankförbindelsen och hanterar de certifikat och nycklar som behövs för den.",
       },
     ],
   },
@@ -212,7 +238,5 @@ const related = [
 ---
 
 <GuidePage lang={lang} slug="pankkiyhteys" content={content} related={related}>
-  <Fragment slot="before-sections"
-    >{lang === "fi" && <BankConnectionPrice />}</Fragment
-  >
+  <BankConnectionPrice slot="before-sections" lang={lang} />
 </GuidePage>
