@@ -1,0 +1,80 @@
+---
+import Card from "./ui/Card.astro";
+import type { Lang } from "../types";
+import { pricingCopy } from "../data/bankConnectionPrice";
+import { odooFlow } from "../data/odooFlow";
+interface Props {
+  lang: Lang;
+  money: Intl.NumberFormat["format"];
+}
+const { lang, money } = Astro.props;
+const t = odooFlow(lang);
+const price = pricingCopy[lang];
+const annualCents = 790 * 12;
+const openingCents = 10000;
+---
+
+<Card>
+  <div id="odoo-estimate" data-annual={annualCents} data-opening={openingCents}>
+    <div class="rate-head">
+      <span class="overline">{price.accounts.title}</span>
+      <strong>{price.accounts.rate}</strong>
+    </div>
+    <div class="calc-row">
+      <span>{t.count}</span>
+      <div class="counter">
+        <button type="button" aria-label={t.less} disabled data-change="-1">
+          −
+        </button>
+        <output id="quantity" aria-label={t.count}>1</output>
+        <button type="button" aria-label={t.more} data-change="1"> + </button>
+      </div>
+    </div>
+    <div class="calc-row">
+      <span>{t.yearly}</span>
+      <b id="year">{money(annualCents / 100)}</b>
+    </div>
+    <div class="calc-row">
+      <span>{t.setup}</span>
+      <b>{money(openingCents / 100)}</b>
+    </div>
+    <div class="calc-row total" aria-live="polite" aria-atomic="true">
+      <span>{t.first}</span>
+      <strong id="total">{money((openingCents + annualCents) / 100)}</strong>
+    </div>
+    <small>{price.fees}</small>
+  </div>
+</Card>
+<script>
+  const root = document.getElementById("odoo-estimate")!;
+  const annual = Number(root.dataset.annual);
+  const opening = Number(root.dataset.opening);
+  const buttons = root.querySelectorAll<HTMLButtonElement>("[data-change]");
+  const currency = new Intl.NumberFormat(
+    document.documentElement.lang === "en"
+      ? "en-IE"
+      : document.documentElement.lang + "-FI",
+    { style: "currency", currency: "EUR" },
+  );
+  let n = 1;
+  for (const btn of buttons)
+    btn.addEventListener("click", () => {
+      n = Math.max(1, n + Number(btn.dataset.change));
+      buttons[0].disabled = n === 1;
+      root.querySelector("#quantity")!.textContent = String(n);
+      root.querySelector("#year")!.textContent = currency.format(
+        (n * annual) / 100,
+      );
+      root.querySelector("#total")!.textContent = currency.format(
+        (opening + n * annual) / 100,
+      );
+    });
+</script>
+
+<style>
+  @media (scripting: none) {
+    .counter button {
+      display: none;
+    }
+  }
+</style>

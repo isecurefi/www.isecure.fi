@@ -1095,10 +1095,27 @@ for (const [lang, path] of Object.entries(odooPaths)) {
       !html.includes(
         `href="https://apps.odoo.com/apps/modules/19.0/isecure_${app}"`,
       ) ||
-      !html.includes(`src="/images/odoo/${app}.png"`)
+      !html.includes(`src="/images/odoo/${app}.png"`) ||
+      !html.includes(`data-analytics-item-id="${app}"`) ||
+      !html.includes(`aria-controls="art-${app}"`) ||
+      !html.includes(`id="art-${app}"`)
     )
       failures.push(`${path}: missing ${app} card`);
   }
+  if (
+    html.includes("preview/odoo/") ||
+    (html.match(/data-choice="\d+"/g) ?? []).length !== 5 ||
+    (html.match(/data-analytics-content-type="odoo_app"/g) ?? []).length !==
+      5 ||
+    !html.includes('id="setup"') ||
+    !html.includes('data-analytics-item-id="odoo_contact"') ||
+    !html.includes('data-analytics-item-id="odoo_setup"') ||
+    !html.includes('data-annual="9480"') ||
+    !html.includes('data-opening="10000"')
+  )
+    failures.push(
+      `${path}: check the Odoo walkthrough, pricing and setup links`,
+    );
   const home = readFileSync(
     join(dist, path.replace("odoo/", ""), "index.html"),
     "utf8",

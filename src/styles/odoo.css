@@ -1,0 +1,173 @@
+.odoo-page {
+  --ink: var(--landing-ink);
+  --muted: var(--landing-muted);
+  --line: var(--landing-line);
+  --card: var(--landing-card);
+  --accent: var(--landing-accent);
+  --wash: color-mix(in srgb, var(--accent) 8%, var(--card));
+  color: var(--ink);
+  font-size: 1.08rem;
+  line-height: 1.55;
+  & h1,
+  & h2 {
+    text-wrap: balance;
+    font-weight: 750;
+    letter-spacing: -0.032em;
+  }
+  & h2 {
+    font-size: clamp(1.5rem, 2.1vw, 1.9rem);
+    color: var(--ink);
+    margin: 0 0 0.6rem;
+  }
+  & p:not([class]) {
+    margin: 0;
+    color: var(--muted);
+  }
+  & small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+  & .ui-hero-lead {
+    text-wrap: pretty;
+    line-height: 1.48;
+  }
+
+  & .overline {
+    color: var(--accent);
+    font-weight: 750;
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+    font-size: 0.81rem;
+  }
+  & .estimate .ui-card {
+    gap: 0;
+    box-shadow: none;
+  }
+  & .estimate .ui-card-body {
+    display: block;
+  }
+  & .rate-head strong {
+    display: block;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.4rem, 2.25vw, 1.9rem);
+    color: var(--ink);
+    line-height: 1.3;
+    margin: 3px 0 14px;
+  }
+  & .calc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-size: 1.04rem;
+  }
+  & .calc-row b,
+  & .calc-row strong {
+    white-space: nowrap;
+  }
+  & .counter {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  & .counter button {
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--accent);
+    width: 38px;
+    height: 38px;
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  & .counter button:disabled {
+    opacity: 0.5;
+  }
+  & .counter button:enabled:hover {
+    border-color: var(--accent);
+  }
+  & .total {
+    font-weight: 700;
+    background: var(--wash);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 9px 0 14px;
+  }
+  & .total strong {
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+  }
+}
+.odoo-page .ui-section.odoo-setup {
+  background: var(--landing-bg);
+  padding: 0;
+  & details {
+    margin: 0;
+    border-top: 1px solid var(--line);
+    padding: 22px 0;
+  }
+  & details[open] summary {
+    margin-bottom: 20px;
+  }
+  & .ui-steps {
+    margin: 24px 0;
+  }
+  & .ui-button {
+    margin-right: 24px;
+  }
+}
+.odoo-page {
+  & .ui-hero.is-compact.is-start {
+    padding-bottom: 22px;
+  }
+  & .ui-hero .ui-hero-lead {
+    max-width: none;
+    margin-top: 12px;
+    font-size: 1.12rem;
+  }
+  & .ui-section.walk {
+    padding: 8px 0 46px;
+  }
+  & .ui-section.offer {
+    background: var(--landing-band);
+    padding: 42px 0;
+  }
+
+  & .offer .intro p {
+    margin: 14px 0 18px;
+  }
+  & .offer h2 {
+    font-size: clamp(1.7rem, 2.4vw, 2.1rem);
+  }
+  @media (max-width: 760px) {
+    & .ui-section.walk {
+      padding: 0 0 20px;
+    }
+    & .ui-section.offer {
+      padding: 26px 0;
+    }
+  }
+}
+.odoo-page :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .odoo-page .estimate .ui-card {
+    padding: 16px;
+  }
+  .odoo-page .calc-row {
+    font-size: 1rem;
+  }
+  .odoo-page .total strong {
+    font-size: 1.27rem;
+  }
+}
