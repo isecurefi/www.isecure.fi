@@ -166,6 +166,21 @@
   margin-bottom: 1.35rem;
 }
 
+.contact-form #odoo-consent:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--contact-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+#share-odoo {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  accent-color: var(--contact-accent);
+}
 .contact-form {
   display: grid;
   gap: 1rem;

@@ -75,6 +75,38 @@ test("SNS receives only the original contact message, including for Swedish and 
     ]);
   }
 });
+test("Odoo opt-in stays outside subject and free text, invalid categories fail before proof use", async () => {
+  const { run, sent, used } = setup();
+  for (const odoo of [
+    null,
+    1,
+    [],
+    {},
+    "",
+    "page/whatever",
+    "apps/contact@example.org",
+    "page/maventa\nMessage:",
+    "page/none/extra",
+    "url/catalog",
+  ]) {
+    assert.equal((await run(event({ ...form, odoo }))).statusCode, 400);
+  }
+  assert.equal(used.size, 0);
+  assert.equal(
+    (await run(event({ ...form, odoo: "apps/maventa" }))).statusCode,
+    200,
+  );
+  assert.equal(sent.length, 1);
+  assert.equal(
+    sent[0].Subject,
+    "ISECure contact [Sales]: Test Person <tester@example.invalid>",
+  );
+  assert.match(
+    sent[0].Message,
+    /\nTopic: Sales\nOdoo-Context: apps\/maventa\nMessage:\nSynthetic message$/u,
+  );
+});
+
 test("malformed fields, unknown topic, honeypot, oversized body and missing proof are refused", async () => {
   const { run, sent, used } = setup();
   for (const data of [

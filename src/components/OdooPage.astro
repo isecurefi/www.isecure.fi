@@ -193,6 +193,7 @@ const money = new Intl.NumberFormat(
   </div>
 </Layout>
 <script>
+  import { setupOdooLinks } from "../scripts/odooContact.mjs";
   import { trackOdooJourney } from "../scripts/odooJourney";
   if (
     ["#registered-live", "#registered-simulator", "#setup"].includes(
@@ -201,6 +202,7 @@ const money = new Intl.NumberFormat(
   ) {
     document.querySelector<HTMLDetailsElement>("#setup")!.open = true;
   }
+  setupOdooLinks();
   trackOdooJourney();
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     ".trail .art",

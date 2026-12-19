@@ -29,6 +29,8 @@ const copy = {
     businessId: "Y-tunnus",
     formEyebrow: "Viestisi",
     formTitle: "Miten voimme auttaa?",
+    shareOdoo:
+      "Liitä viestiin tieto Odoo-sivulla käynnistä ja viimeksi avatusta sovelluslinkistä. Näin voimme seurata, johtiko yhteydenotto tilaukseen.",
     namePlaceholder: "Etunimi ja sukunimi",
     emailPlaceholder: "nimi@yritys.fi",
     companyLabel: "Yritys",
@@ -57,6 +59,8 @@ const copy = {
     businessId: "Business ID",
     formEyebrow: "Your message",
     formTitle: "How can we help?",
+    shareOdoo:
+      "Include my Odoo page visit and last app link in this message so ISECure can see whether my enquiry leads to an order.",
     namePlaceholder: "First and last name",
     emailPlaceholder: "name@company.com",
     companyLabel: "Company",
@@ -86,6 +90,8 @@ const copy = {
     businessId: "FO-nummer",
     formEyebrow: "Ditt meddelande",
     formTitle: "Hur kan vi hjälpa?",
+    shareOdoo:
+      "Bifoga mitt besök på Odoo-sidan och den senast öppnade applänken så att ISECure kan följa upp om min förfrågan leder till en beställning.",
     namePlaceholder: "För- och efternamn",
     emailPlaceholder: "namn@foretag.fi",
     companyLabel: "Företag",
@@ -224,6 +230,10 @@ const copy = {
           </div>
         </div>
 
+        <label id="odoo-consent" hidden>
+          <input type="checkbox" id="share-odoo" autocomplete="off" />
+          <span>{copy.shareOdoo}</span>
+        </label>
         <input
           type="text"
           name="website"
@@ -264,6 +274,7 @@ const copy = {
 <script>
   import { getText } from "../store/translations";
   import type { Lang } from "../types";
+  import { contactContext } from "../scripts/odooContact.mjs";
   import { trackLead } from "../utils/analytics";
   import { submitWebsiteLead } from "../utils/leadDelivery";
   import { createCaptcha } from "../utils/captcha";
@@ -276,6 +287,17 @@ const copy = {
       ? (pathSegments[1] as Lang)
       : "fi";
 
+  const context = contactContext(location.hash);
+  const share = document.querySelector<HTMLInputElement>("#share-odoo")!;
+  if (context) {
+    document.getElementById("odoo-consent")!.hidden = false;
+    history.replaceState(
+      history.state,
+      "",
+      location.pathname + location.search + "#contact",
+    );
+    document.getElementById("contact")?.scrollIntoView();
+  }
   const captcha = document.getElementById("contactCaptcha")!;
   function verificationError(
     reason: "verify" | "limited" | "unavailable",
@@ -460,7 +482,9 @@ const copy = {
           captcha.focus();
           return;
         }
+        const odoo = share.checked ? context : undefined;
         const outcome = await submitWebsiteLead({
+          odoo,
           name,
           email,
           company: company || "",
@@ -485,6 +509,7 @@ const copy = {
         trackLead({
           formName: "contact_form",
           leadType: "contact",
+          odoo,
           language: lang,
         });
         setTimeout(() => {

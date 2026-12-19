@@ -160,3 +160,21 @@ test("journey clicks remain distinct from registrations, orders and payments", (
     assert.equal(JSON.stringify(rows).includes("private"), false);
   }
 });
+test("Odoo attribution enriches a single successful lead without exposing form details", () => {
+  const { context, analytics } = browser();
+  analytics.initAnalytics();
+  const lead = {
+    formName: "contact_form",
+    leadType: "contact",
+    language: "fi",
+  };
+  analytics.trackLead({ ...lead, odoo: "apps/bank_payment" });
+  analytics.trackLead(lead);
+  const events = commands(context).filter((c) => c[1] === "generate_lead");
+  assert.equal(events.length, 2);
+  assert.equal(events[0][2].source_surface, "odoo_contact");
+  assert.equal(events[0][2].item_id, "apps/bank_payment");
+  assert.equal(events[1][2].source_surface, undefined);
+  assert.equal(events[1][2].item_id, undefined);
+  assert.doesNotMatch(JSON.stringify(events), /example|private|@|#/u);
+});

@@ -12,6 +12,7 @@ declare global {
 }
 
 interface LeadEvent {
+  odoo?: string;
   formName: string;
   leadType: string;
   language: Lang;
@@ -114,11 +115,17 @@ export function initAnalytics(): void {
   installJourneyTracking();
 }
 
-export function trackLead({ formName, leadType, language }: LeadEvent): void {
+export function trackLead({
+  formName,
+  leadType,
+  language,
+  odoo,
+}: LeadEvent): void {
   const browserWindow = globalThis.window;
   if (typeof browserWindow.gtag !== "function") return;
 
   browserWindow.gtag("event", "generate_lead", {
+    ...(odoo ? { source_surface: "odoo_contact", item_id: odoo } : {}),
     form_name: formName,
     lead_type: leadType,
     language,

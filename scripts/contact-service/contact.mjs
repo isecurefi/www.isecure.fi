@@ -1,3 +1,4 @@
+import { isOdooContext } from "../../src/scripts/odooContact.mjs";
 import { proofService } from "./proof.mjs";
 export const origin = "https://www.isecure.fi";
 const topics = new Set([
@@ -44,6 +45,10 @@ function readForm(event) {
     "captcha",
     "website",
   ];
+  if (form && Object.hasOwn(form, "odoo")) {
+    if (!isOdooContext(form.odoo)) return;
+    keys.push("odoo");
+  }
   if (
     !form ||
     Object.keys(form).length !== keys.length ||
@@ -131,6 +136,7 @@ export function contactHandler({
           (company || "-") +
           "\nTopic: " +
           topic +
+          (form.odoo ? "\nOdoo-Context: " + form.odoo : "") +
           "\nMessage:\n" +
           message,
       });

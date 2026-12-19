@@ -1,5 +1,6 @@
 import { apiUrl } from "../data/contact-service.json";
 interface WebsiteLead {
+  odoo?: string;
   name: string;
   email: string;
   topic: string;
