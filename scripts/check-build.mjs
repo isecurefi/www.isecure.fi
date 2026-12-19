@@ -1125,6 +1125,9 @@ for (const [lang, path] of Object.entries(odooPaths)) {
     "utf8",
   );
   const root = path.replace("odoo/", "");
+  const footer = home.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/u)?.[1];
+  if (!footer?.includes(`href="${path}"`))
+    failures.push(root + ": missing localised Odoo link in the footer");
   const guidePath = root + "pankkiyhteys/";
   const guide = readFileSync(join(dist, guidePath, "index.html"), "utf8");
   const expectedRates = {
