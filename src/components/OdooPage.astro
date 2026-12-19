@@ -20,6 +20,23 @@ const { lang } = Astro.props;
 const copy = odoo[lang];
 const t = odooFlow(lang);
 const base = localizedRoutes()[lang];
+const examples = t.examples.map((example) => ({
+  ...example,
+  name: apps.find((app) => app.key === example.key)!.name,
+  url: "https://apps.odoo.com/apps/modules/19.0/isecure_" + example.key,
+}));
+const webPage = {
+  "@type": "CollectionPage",
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: examples.map(({ name, url }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      url,
+    })),
+  },
+};
 const money = new Intl.NumberFormat(
   lang === "en" ? "en-IE" : lang === "fi" ? "fi-FI" : "sv-FI",
   { style: "currency", currency: "EUR" },
@@ -28,7 +45,8 @@ const money = new Intl.NumberFormat(
 
 <Layout
   lang={lang}
-  title={copy.title + " · Odoo 19 Community"}
+  title={copy.title}
+  {webPage}
   description={copy.meta}
   alternateLinks={alternateLinks(localizedRoutes("odoo"))}
   showContact={false}
@@ -44,8 +62,7 @@ const money = new Intl.NumberFormat(
     <Section id="apps" class="walk" spacing="compact" aria-label={copy.region}>
       <div class="trail">
         {
-          t.examples.map(({ key, title, description, rows }, i) => {
-            const { name } = apps.find((app) => app.key === key)!;
+          examples.map(({ key, title, description, rows, name, url }, i) => {
             return (
               <>
                 <button
@@ -115,9 +132,7 @@ const money = new Intl.NumberFormat(
                   </div>
                   <div class="links">
                     <a
-                      href={
-                        "https://apps.odoo.com/apps/modules/19.0/isecure_" + key
-                      }
+                      href={url}
                       data-analytics-source={key}
                       data-analytics-content-type="odoo_app"
                       data-analytics-item-id={key}

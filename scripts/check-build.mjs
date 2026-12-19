@@ -1065,6 +1065,50 @@ for (const [lang, path] of Object.entries(odooPaths)) {
       failures.push(`${from} needs a tracked link to ${path}`);
   }
   const html = readFileSync(join(dist, path, "index.html"), "utf8");
+  const graph = JSON.parse(
+    html.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/u,
+    )?.[1] ?? "{}",
+  )["@graph"];
+  const collection = graph?.find(
+    (node) => node["@type"] === "CollectionPage" && node.url === url,
+  );
+  const items = collection?.mainEntity?.itemListElement;
+  const cards = Array.from(
+    html.matchAll(
+      /<article\b[^>]*id="example-\d+"[^>]*>([\s\S]*?)<\/article>/gu,
+    ),
+    ([, card]) => ({
+      name: card.match(/<h2\b[^>]*>([^<]+)<\/h2>/u)?.[1],
+      url: card.match(
+        /href="(https:\/\/apps\.odoo\.com\/apps\/modules\/[^"]+)"/u,
+      )?.[1],
+    }),
+  );
+  if (
+    !collection?.name?.includes("Odoo") ||
+    !collection.name.includes("SEPA") ||
+    !html.includes(`<title>${collection.name} | ISECure</title>`) ||
+    !html.includes(
+      `<meta name="description" content="${collection.description}">`,
+    ) ||
+    !collection.description.includes("Odoo 19 Community")
+  )
+    failures.push(`${path}: Odoo metadata and page schema must agree`);
+  if (
+    collection?.mainEntity?.["@type"] !== "ItemList" ||
+    cards.length !== 5 ||
+    items?.length !== cards.length ||
+    items.some(
+      (item, index) =>
+        item.position !== index + 1 ||
+        item.url !== cards[index].url ||
+        item.name !== cards[index].name,
+    )
+  )
+    failures.push(
+      `${path}: structured app list must match the visible apps in order`,
+    );
   if (
     !html.includes(`<html lang="${lang}"`) ||
     !html.includes('<meta name="robots" content="index, follow">') ||

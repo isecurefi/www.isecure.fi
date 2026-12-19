@@ -28,9 +28,9 @@ type Page = {
 };
 export const odoo: Record<Lang, Page> = {
   en: {
-    title: "ISECure apps for Odoo",
+    title: "Odoo for Finland – bank statements and SEPA payments",
     country: "Finland",
-    meta: "Compare five free Odoo apps for Finnish bank statements, SEPA payments, Maventa e-invoices, Vipps MobilePay payouts and reconciliation.",
+    meta: "Connect Odoo 19 Community to Finnish banks. Import statements, send SEPA payments and reconcile transactions. Explore five free apps and check connection fees.",
     lead: "Bring Finnish bank statements, payments, e-invoices and MobilePay payouts into Odoo. Start with Bank Statements and add the apps you need.",
     terms:
       "All five apps are free. Live connections require a paid ISECure subscription.",
@@ -87,9 +87,9 @@ export const odoo: Record<Lang, Page> = {
     },
   },
   fi: {
-    title: "ISECuren Odoo-sovellukset",
+    title: "Odoo-pankkiyhteys – tiliotteet ja SEPA-maksut",
     country: "Suomi",
-    meta: "Tutustu viiteen maksuttomaan Odoo-sovellukseen. Hoida tiliotteet, SEPA-maksut, Maventan verkkolaskut, Vipps MobilePayn tilitykset ja täsmäytys Odoossa.",
+    meta: "Tuo tiliotteet suomalaisista pankeista Odoo 19 Communityyn ja lähetä SEPA-maksut pankkiin. Tutustu viiteen maksuttomaan sovellukseen ja pankkiyhteyden hintaan.",
     lead: "Tuo suomalaisten pankkien tiliotteet, maksut, verkkolaskut ja MobilePay-tilitykset Odooseen. Aloita Bank Statements -sovelluksesta ja lisää muut tarpeen mukaan.",
     terms:
       "Kaikki viisi sovellusta ovat maksuttomia. Tuotantokäyttö edellyttää maksullista ISECure-tilausta.",
@@ -146,9 +146,9 @@ export const odoo: Record<Lang, Page> = {
     },
   },
   se: {
-    title: "ISECures appar för Odoo",
+    title: "Odoo i Finland – kontoutdrag och SEPA-betalningar",
     country: "Finland",
-    meta: "Jämför fem kostnadsfria Odoo-appar för finländska kontoutdrag, SEPA-betalningar, e-fakturor via Maventa, utbetalningar från Vipps MobilePay och avstämning.",
+    meta: "Anslut Odoo 19 Community till finländska banker. Hämta kontoutdrag och skicka SEPA-betalningar. Se fem kostnadsfria appar och vad anslutningen kostar.",
     lead: "Hantera finländska kontoutdrag, betalningar, e-fakturor och utbetalningar från MobilePay i Odoo. Börja med Bank Statements och lägg till de appar du behöver.",
     terms:
       "Alla fem appar är kostnadsfria. För att använda tjänsterna i drift behöver du ett betalt ISECure-abonnemang.",
