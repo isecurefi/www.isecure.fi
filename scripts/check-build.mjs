@@ -1108,6 +1108,10 @@ for (const [lang, path] of Object.entries(odooPaths)) {
     (html.match(/data-analytics-content-type="odoo_app"/g) ?? []).length !==
       5 ||
     !html.includes('id="setup"') ||
+    !html.includes(
+      'href="https://apps.odoo.com/apps/browse?repo_maintainer_id=1287832"',
+    ) ||
+    !html.includes('data-analytics-item-id="odoo_all_apps"') ||
     !html.includes('data-analytics-item-id="odoo_contact"') ||
     !html.includes('data-analytics-item-id="odoo_setup"') ||
     !html.includes('data-annual="9480"') ||

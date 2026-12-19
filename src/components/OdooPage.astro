@@ -1,5 +1,6 @@
 ---
 import Estimate from "./OdooEstimate.astro";
+import Actions from "./ui/Actions.astro";
 import Button from "./ui/Button.astro";
 import { odooFlow } from "../data/odooFlow";
 import "../styles/odoo.css";
@@ -150,12 +151,22 @@ const money = new Intl.NumberFormat(
           <h2 id="price-title">{t.price}</h2>
           <p>{t.free}</p>
           <p>{t.services} {t.separate}</p>
-          <Button
-            href={base + "#contact"}
-            data-analytics-source="odoo"
-            data-analytics-content-type="contact"
-            data-analytics-item-id="odoo_contact">{t.contact} →</Button
-          >
+          <Actions>
+            <Button
+              href={base + "#contact"}
+              data-analytics-source="odoo"
+              data-analytics-content-type="contact"
+              data-analytics-item-id="odoo_contact">{t.contact} →</Button
+            >
+            <Button
+              variant="link"
+              external
+              href="https://apps.odoo.com/apps/browse?repo_maintainer_id=1287832"
+              data-analytics-source="odoo"
+              data-analytics-content-type="odoo_catalog"
+              data-analytics-item-id="odoo_all_apps">{t.allApps} ↗</Button
+            >
+          </Actions>
         </div>
         <aside class="estimate"><Estimate lang={lang} money={money} /></aside>
       </div>
@@ -437,8 +448,9 @@ const money = new Intl.NumberFormat(
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   }
 
-  .intro :global(.ui-button) {
-    margin-top: 7px;
+  .intro :global(.ui-actions) {
+    gap: 16px 24px;
+    margin-top: 25px;
   }
   @media (max-width: 760px) {
     .trail,

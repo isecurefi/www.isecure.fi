@@ -30,6 +30,7 @@ type FlowCopy = { examples: Example[] } & Record<
   | "count"
   | "less"
   | "more"
+  | "allApps"
   | "store",
   string
 >;
@@ -184,5 +185,6 @@ export function odooFlow(lang: Lang): FlowCopy {
     less: t("Vähennä tilejä", "Remove account", "Minska antalet konton"),
     more: t("Lisää tili", "Add account", "Lägg till ett konto"),
     store: t("Avaa Odoo Apps", "Open Odoo Apps", "Öppna Odoo Apps"),
+    allApps: t("Kaikki Odoo-sovellukset", "All Odoo apps", "Alla Odoo-appar"),
   };
 }
